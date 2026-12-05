@@ -7,6 +7,7 @@
 ```text
 site/
 ├── index.html          # главная страница
+├── cake/               # интерактивная 3D-реконструкция торта
 ├── home.css
 ├── anagrams/           # Словограф и общие данные графа
 │   ├── index.html
@@ -48,6 +49,7 @@ python3 -m http.server 4173 --directory site
 После запуска доступны:
 
 - главная: http://localhost:4173/
+- Торт в 3D: http://localhost:4173/cake/
 - Словограф: http://localhost:4173/anagrams/
 - Словесный маршрут: http://localhost:4173/word-route/
 - Словесный квадрат: http://localhost:4173/word-grid/

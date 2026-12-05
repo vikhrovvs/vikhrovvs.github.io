@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#11130f">
+    <meta name="description" content="Торт с ягодами и макаронами в 3D. Модель собрана из видео с помощью Gaussian Splatting.">
+    <title>Торт в 3D · vikhrovvs</title>
+    <link rel="icon" href="./cover.jpg">
+    <link rel="stylesheet" href="./viewer.css">
+    <link rel="stylesheet" href="../project-nav.css">
+    <link rel="stylesheet" href="./cake.css">
+    <script type="application/json" id="sse-bootstrap">{
+  "flags": {
+    "lang": "ru",
+    "noanim": true
+  },
+  "settings": {
+    "version": 2,
+    "tonemapping": "none",
+    "highPrecisionRendering": false,
+    "background": {
+      "color": [
+        0.12,
+        0.1,
+        0.11
+      ]
+    },
+    "animTracks": [],
+    "annotations": [],
+    "startMode": "default",
+    "cameras": [
+      {
+        "initial": {
+          "position": [
+            -1.5452078805807572,
+            0.3344555718969469,
+            2.5264816074986225
+          ],
+          "target": [
+            -1.6590967975265523,
+            -6.16645242585064,
+            -0.6554890623204771
+          ],
+          "fov": 66
+        }
+      }
+    ],
+    "postEffectSettings": {
+      "sharpness": {
+        "enabled": false,
+        "amount": 0
+      },
+      "bloom": {
+        "enabled": false,
+        "intensity": 0,
+        "blurLevel": 1
+      },
+      "grading": {
+        "enabled": false,
+        "brightness": 1,
+        "contrast": 1,
+        "saturation": 1,
+        "tint": [
+          1,
+          1,
+          1
+        ]
+      },
+      "vignette": {
+        "enabled": false,
+        "intensity": 0,
+        "inner": 0.5,
+        "outer": 1,
+        "curvature": 1
+      },
+      "fringing": {
+        "enabled": false,
+        "intensity": 0
+      }
+    }
+  },
+  "contentUrl": "./cake.compressed.ply",
+  "contentFilename": "cake.compressed.ply"
+}</script>
+    <script type="module" src="./bootstrap.js"></script>
+    <script type="module" src="./viewer.js"></script>
+  </head>
+  <body>
+    <nav class="cake-nav" aria-label="Навигация по проекту">
+      <a class="projects-back" href="../">← Проекты</a>
+      <a class="photo" href="./cover.jpg">Фото торта</a>
+    </nav>
+    <noscript><img src="./cover.jpg" alt="Розовый торт с ягодами и двумя макаронами"></noscript>
+  </body>
+</html>
