@@ -98,6 +98,40 @@ const scene = document.getElementById('scene');
 const reset = document.getElementById('reset-view');
 const status = document.getElementById('scene-status');
 const hint = document.getElementById('gesture-hint');
+const info = document.getElementById('model-info');
+const fullscreen = document.getElementById('fullscreen');
+const root = document.documentElement;
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+info.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && info.open) {
+        info.open = false;
+        info.querySelector('summary').focus();
+    }
+});
+document.addEventListener('pointerdown', event => {
+    if (info.open && !info.contains(event.target)) info.open = false;
+});
+
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
+    fullscreen.hidden = false;
+    const updateFullscreen = () => {
+        fullscreen.textContent = fullscreenElement() ? 'Выйти из полного экрана' : 'На весь экран';
+    };
+    document.addEventListener('fullscreenchange', updateFullscreen);
+    document.addEventListener('webkitfullscreenchange', updateFullscreen);
+    fullscreen.addEventListener('click', async () => {
+        try {
+            if (fullscreenElement()) {
+                await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            } else {
+                await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+            }
+        } catch {
+            updateFullscreen();
+        }
+    });
+}
 
 async function openCake() {
     const { createViewer } = await import('./viewer.js?v=2');

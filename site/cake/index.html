@@ -9,7 +9,7 @@
     <link rel="icon" href="./cover.jpg">
     <link rel="stylesheet" href="./viewer.css">
     <link rel="stylesheet" href="../project-nav.css">
-    <link rel="stylesheet" href="./cake.css?v=2">
+    <link rel="stylesheet" href="./cake.css?v=3">
     <script type="application/json" id="sse-bootstrap">{
   "flags": {
     "lang": "ru",
@@ -83,7 +83,7 @@
   "contentUrl": "./cake.compressed.ply",
   "contentFilename": "cake.compressed.ply"
 }</script>
-    <script type="module" src="./bootstrap.js?v=2"></script>
+    <script type="module" src="./bootstrap.js?v=3"></script>
   </head>
   <body>
     <nav class="cake-nav" aria-label="Навигация по проекту">
@@ -92,6 +92,16 @@
     </nav>
     <main id="scene" aria-label="Интерактивная модель торта"></main>
     <button id="reset-view" type="button" disabled>Исходный вид</button>
+    <div class="view-tools">
+      <details id="model-info">
+        <summary>О модели</summary>
+        <div class="info-panel">
+          <p>Технология — <a href="https://electronicarts.github.io/perf-gs/" target="_blank" rel="noopener noreferrer">PERF-GS · 3D Gaussian Splatting</a>.</p>
+          <p>COLMAP восстановил положение камеры для <strong>139 из 140 кадров</strong> видео.</p>
+        </div>
+      </details>
+      <button id="fullscreen" type="button" hidden>На весь экран</button>
+    </div>
     <p id="scene-status" role="status">Загружается модель…</p>
     <p id="gesture-hint" hidden>
       <span class="mouse-hint">Тяните мышью, чтобы повернуть. Колесо меняет масштаб.</span>
