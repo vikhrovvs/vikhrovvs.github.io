@@ -65,7 +65,7 @@ const createImage = (url) => {
                 zstdDecoderUrl,
                 poster: posterUrl && createImage(posterUrl),
                 contents: prefetchContent ? fetch(contentUrl) : undefined,
-                ui: has('noui') ? false : flags.ui,
+                ui: false,
                 reticle: flag('reticle'),
                 noanim: flag('noanim'),
                 nofx: flag('nofx'),
@@ -94,7 +94,37 @@ const createImage = (url) => {
                 exposeGlobals: true
             };
 
-            window.sse = {
-                options: sseOptions,
-                settings: bootstrap.settings ?? fetch(settingsUrl).then((response) => response.json())
-            };
+const scene = document.getElementById('scene');
+const reset = document.getElementById('reset-view');
+const status = document.getElementById('scene-status');
+const hint = document.getElementById('gesture-hint');
+
+async function openCake() {
+    const { createViewer } = await import('./viewer.js?v=2');
+    const settings = bootstrap.settings ?? await fetch(settingsUrl).then(r => r.json());
+    const viewer = await createViewer({ container: scene, settings, ...sseOptions });
+    // Let the page own the keyboard. SuperSplat still handles mouse, pen and touch.
+    viewer.state.inputEnabled = false;
+    function ready() {
+        viewer.state.cameraMode = 'orbit';
+        reset.disabled = false;
+        status.hidden = true;
+        hint.hidden = false;
+    }
+    if (viewer.state.loaded) ready();
+    else viewer.events.once('loaded:changed', ready);
+    reset.addEventListener('click', () => viewer.resetCamera());
+    const hideHint = () => { hint.hidden = true; };
+    scene.addEventListener('pointerdown', hideHint);
+    scene.addEventListener('wheel', hideHint, { passive: true });
+}
+
+function showError(error) {
+    status.hidden = false;
+    status.textContent = 'Не удалось открыть 3D. Вверху доступно фото торта.';
+    console.error(error);
+}
+sseOptions.contents?.then(response => {
+    if (!response.ok) showError(new Error('Ошибка загрузки модели: ' + response.status));
+}, showError);
+openCake().catch(showError);

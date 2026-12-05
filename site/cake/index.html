@@ -9,7 +9,7 @@
     <link rel="icon" href="./cover.jpg">
     <link rel="stylesheet" href="./viewer.css">
     <link rel="stylesheet" href="../project-nav.css">
-    <link rel="stylesheet" href="./cake.css">
+    <link rel="stylesheet" href="./cake.css?v=2">
     <script type="application/json" id="sse-bootstrap">{
   "flags": {
     "lang": "ru",
@@ -83,14 +83,20 @@
   "contentUrl": "./cake.compressed.ply",
   "contentFilename": "cake.compressed.ply"
 }</script>
-    <script type="module" src="./bootstrap.js"></script>
-    <script type="module" src="./viewer.js"></script>
+    <script type="module" src="./bootstrap.js?v=2"></script>
   </head>
   <body>
     <nav class="cake-nav" aria-label="Навигация по проекту">
       <a class="projects-back" href="../">← Проекты</a>
       <a class="photo" href="./cover.jpg">Фото торта</a>
     </nav>
+    <main id="scene" aria-label="Интерактивная модель торта"></main>
+    <button id="reset-view" type="button" disabled>Исходный вид</button>
+    <p id="scene-status" role="status">Загружается модель…</p>
+    <p id="gesture-hint" hidden>
+      <span class="mouse-hint">Тяните мышью, чтобы повернуть. Колесо меняет масштаб.</span>
+      <span class="touch-hint">Поворачивайте одним пальцем, масштабируйте двумя.</span>
+    </p>
     <noscript><img src="./cover.jpg" alt="Розовый торт с ягодами и двумя макаронами"></noscript>
   </body>
 </html>

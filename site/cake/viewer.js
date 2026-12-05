@@ -115967,10 +115967,3 @@ const createViewer = async (options) => {
 console.log(`SuperSplat Viewer v${version} | Engine v${version$1} (${revision})`);
 
 export { createViewer };
-
-
-            const { options, settings } = window.sse;
-
-            // the viewer builds its own subtree (canvas, ui, icons) inside the container; the
-            // standalone document's container is the page itself
-            createViewer({ container: document.body, settings, ...options });
