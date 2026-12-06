@@ -14,6 +14,7 @@
   const throughDate = options.throughDate || cutoff;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(throughDate) || throughDate > cutoff || !Number.isInteger(options.afterNumber ?? 0) || (options.afterNumber ?? 0) < 0) throw new Error('Invalid export options or date newer than D−1');
   const months = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  const englishMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const parse = (html) => new DOMParser().parseFromString(html, 'text/html');
   const read = async (url) => {
     const response = await fetch(url, { credentials: 'same-origin' });
@@ -34,11 +35,18 @@
     for (const a of page.querySelectorAll('a[data-daily-archive-day]')) {
       const match = a.getAttribute('href').match(/^\/ladder\/(\d+)\/$/);
       if (!match) continue;
-      const calendarLabel = a.getAttribute('aria-label').split(',')[0];
-      const dateMatch = calendarLabel.match(/^(\d{1,2}) ([а-яё]+) (\d{4})$/u);
-      if (!dateMatch || !months.includes(dateMatch[2])) throw new Error(`Unrecognized calendar date: ${calendarLabel}`);
-      const date = `${dateMatch[3]}-${String(months.indexOf(dateMatch[2]) + 1).padStart(2, '0')}-${dateMatch[1].padStart(2, '0')}`;
-      if (date <= throughDate && Number(match[1]) > (options.afterNumber ?? 0)) entries.set(Number(match[1]), { number: Number(match[1]), url: new URL(a.getAttribute('href'), location.origin).href, calendarLabel, date });
+      const number = Number(match[1]);
+      if (number <= (options.afterNumber ?? 0)) continue;
+      const label = a.getAttribute('aria-label') || '';
+      const russian = label.match(/^(\d{1,2}) ([а-яё]+) (\d{4})(?:,|$)/u);
+      const english = label.match(/^([A-Za-z]+) (\d{1,2}), (\d{4})(?:,|$)/u);
+      const monthIndex = russian ? months.indexOf(russian[2]) : englishMonths.indexOf(english?.[1]);
+      if (monthIndex < 0) throw new Error('Unrecognized calendar date: ' + label);
+      const day = russian ? russian[1] : english[2];
+      const year = (russian || english)[3];
+      const calendarLabel = day + ' ' + months[monthIndex] + ' ' + year;
+      const date = year + '-' + String(monthIndex + 1).padStart(2, '0') + '-' + day.padStart(2, '0');
+      if (date <= throughDate) entries.set(number, { number, url: new URL(a.getAttribute('href'), location.origin).href, calendarLabel, date });
     }
   }
   const games = [], failures = [];
