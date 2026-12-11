@@ -136,6 +136,26 @@ def check_wren_places() -> None:
     assert not list(directory.rglob("result.json")), "Telegram export must stay outside the site"
     places = json.loads((directory / "data" / "places.json").read_text(encoding="utf-8"))
     assert places, "Empty Wren Japan catalog"
+    outlines = json.loads((directory / "data" / "areas.geojson").read_text(encoding="utf-8"))
+    assert outlines["type"] == "FeatureCollection"
+    area_keys = set()
+    for feature in outlines["features"]:
+        props = feature["properties"]
+        key = props["city"], props["name"]
+        assert feature["type"] == "Feature" and key not in area_keys, key
+        area_keys.add(key)
+        if "osm" in props:
+            assert props["osm"] and all(ref.startswith(("way/", "relation/")) and ref.split("/")[-1].isdigit()
+                                        for ref in props["osm"]), key
+        geometry = feature["geometry"]
+        assert geometry["type"] in {"Polygon", "MultiPolygon"}, key
+        polygons = [geometry["coordinates"]] if geometry["type"] == "Polygon" else geometry["coordinates"]
+        assert polygons and all(polygons), key
+        for polygon in polygons:
+            for ring in polygon:
+                assert len(set(map(tuple, ring))) >= 3 and ring[0] == ring[-1], key
+                assert all(122 <= lon <= 154 and 20 <= lat <= 46 for lon, lat in ring), key
+    assert area_keys == {(p["city"], p["name"]) for p in places if p["precision"] == "area"}
     seen = set()
     for p in places:
         identity = p["city"], p["name"]
@@ -155,7 +175,7 @@ def check_wren_places() -> None:
         assert 20 <= p["lat"] <= 46 and 122 <= p["lon"] <= 154, identity
         reference = urlsplit(p["reference"])
         assert reference.scheme == "https" and reference.hostname, identity
-    print(f"OK: Wren Japan catalog has {len(places)} attributed places")
+    print(f"OK: Wren Japan catalog has {len(places)} attributed places and {len(area_keys)} area outlines")
 
 
 def check_ladder_graph() -> None:

@@ -21,3 +21,4 @@ The cake page bundles [SuperSplat Viewer 1.44.0](https://github.com/playcanvas/s
 - Обзорная геометрия подготовлена из границ стран 1:50m и административных границ 1:10m [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) (public domain). Контуры обрезаны по Восточной Азии, границы префектур упрощены.
 - Детальная карта — © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Тайлы загружаются при просмотре согласно [условиям сервиса](https://operations.osmfoundation.org/policies/tiles/).
 - Иллюстрация на обложке создана специально для проекта с помощью ImageGen.
+- Слой территорий [areas.geojson](site/wren-japan/data/areas.geojson) распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Он включает упрощённые контуры © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) и редакционные приближения. Исходные идентификаторы картографических контуров указаны в свойстве `osm`.

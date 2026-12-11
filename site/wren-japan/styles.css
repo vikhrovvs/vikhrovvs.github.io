@@ -79,6 +79,9 @@ option { background: var(--panel); color: var(--paper); }
 .map-action, .leaflet-control-zoom a { background: #f7f7e9 !important; color: #243d35 !important; }
 .map-action { position: absolute; z-index: 700; right: 12px; top: 12px; display: flex; gap: 7px; align-items: center; padding: 8px 11px; border: 1px solid #9aaca0; border-radius: 7px; font: 600 .77rem var(--display); box-shadow: 0 2px 6px #18352a18; }
 .map-action .icon { width: 15px; height: 15px; }
+.area-selection { position: absolute; z-index: 700; left: 10px; bottom: 30px; max-width: calc(100% - 75px); padding: 8px 12px; background: #17241df5; border-radius: 7px; color: var(--paper); font-size: .79rem; }
+.area-selection strong { display: block; }
+.area-selection button { padding: 4px 0; margin-right: 10px; background: transparent; border: 0; color: var(--lime); text-decoration: underline; }
 .map-status { position: absolute; z-index: 700; right: 8px; bottom: 20px; left: 8px; max-width: max-content; margin: 0 auto; padding: 5px 10px; border-radius: 5px; background: #19271fec; font-size: .78rem; }
 .leaflet-container a { color: #2a503f; }
 .leaflet-bar { overflow: hidden; border: 1px solid #98aa9c !important; border-radius: 7px !important; box-shadow: 0 2px 6px #18352a18; }
