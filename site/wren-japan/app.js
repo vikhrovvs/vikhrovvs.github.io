@@ -18,6 +18,9 @@ const plurals = new Intl.PluralRules('ru');
 const words = (n, one, few, many) => ({one, few}[plurals.select(n)] || many);
 const normalize = str => str.toLocaleLowerCase('ru').normalize('NFC').replaceAll('ё', 'е').trim();
 const coordinates = place => [place.lat, place.lon];
+const located = place => Number.isFinite(place.lat) && Number.isFinite(place.lon);
+const newest = place => place.publications?.[0]?.[0] || place.post;
+const newestDate = place => place.publications?.[0]?.[1] || place.date;
 const telegram = place => 'https://t.me/wrenjapan/' + place.post;
 const displayDate = value => formatter.format(new Date(value + 'T12:00:00Z')).replace(/\s*г\.$/, '');
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
@@ -55,7 +58,9 @@ function glyph(name) {
 }
 
 function metadata(place) {
-  return [place.city, categories[place.category].label].join(' · ');
+  const parts = [place.city, categories[place.category].label];
+  if (!located(place)) parts.push('Без координат');
+  return parts.join(' · ');
 }
 
 function sourceLink(place) {
@@ -89,14 +94,32 @@ function detail(place, popup) {
     box.append(history);
   }
   if (place.review) box.append(node('p', 'place-meta', place.review + ' Сверено ' + displayDate(place.checkedAt) + '.'));
-  const osm = new URL('https://www.openstreetmap.org/');
-  osm.searchParams.set('mlat', place.lat);
-  osm.searchParams.set('mlon', place.lon);
-  osm.hash = 'map=' + (place.precision === 'area' ? 13 : 17) + '/' + place.lat + '/' + place.lon;
+  if (place.publications?.length > 1) {
+    const history = node('details', 'post-history');
+    const count = place.publications.length;
+    history.append(node('summary', '', 'Wren Japan · ' + count + ' ' + words(count, 'публикация', 'публикации', 'публикаций') + ' о месте'));
+    const dates = node('ul');
+    for (const [id, date] of place.publications) {
+      const item = node('li');
+      item.append(link(displayDate(date) + ' · №' + id, 'https://t.me/wrenjapan/' + id));
+      dates.append(item);
+    }
+    history.append(dates);
+    box.append(history);
+  }
   const links = node('div', 'reference-links');
-  links.append(link('Сведения о месте', place.reference), link('В OpenStreetMap', osm.href));
+  if (place.reference) links.append(link('Сведения о месте', place.reference));
+  if (place.geoSource) links.append(link('Источник координат', place.geoSource));
+  if (located(place)) {
+    const osm = new URL('https://www.openstreetmap.org/');
+    osm.searchParams.set('mlat', place.lat);
+    osm.searchParams.set('mlon', place.lon);
+    osm.hash = 'map=' + (place.precision === 'point' ? 17 : 13) + '/' + place.lat + '/' + place.lon;
+    links.append(link('В OpenStreetMap', osm.href));
+    if (place.precision === 'anchor') box.append(node('p', 'place-meta', 'Метка показывает ориентир на территории.'));
+  }
   box.append(links);
-  if (!popup && (area || mobile.matches)) {
+  if (!popup && located(place) && (area || mobile.matches)) {
     const show = node('button', '', area ? 'Показать территорию целиком' : 'Показать на карте');
     show.type = 'button';
     show.onclick = () => {
@@ -157,8 +180,15 @@ function renderList() {
     };
     const source = node('div', 'place-links');
     source.append(sourceLink(place));
+    if (newest(place) !== place.post) {
+      source.append(' · ', link('Упоминание ' + displayDate(newestDate(place)), 'https://t.me/wrenjapan/' + newest(place)));
+    }
     if (el('sort').value === 'repeats' && place.postCount) {
       source.append(' · ' + place.postCount + ' ' + words(place.postCount, 'публикация', 'публикации', 'публикаций'));
+    }
+    if (el('sort').value === 'mentions') {
+      const count = place.publications?.length || 1;
+      source.append(' · ' + count + ' ' + words(count, 'упоминание', 'упоминания', 'упоминаний'));
     }
     row.append(button, source);
     rows.set(place, row);
@@ -182,6 +212,10 @@ function openPlace(place, fromMap = false) {
   map.closePopup();
   renderSelection();
   if (fromMap && !mobile.matches) scrollToPlace(place);
+  if (!located(place)) {
+    renderPins();
+    return;
+  }
   if (!mapVisible()) {
     pendingFocus = true;
     return;
@@ -208,10 +242,11 @@ function mapVisible() {
 function fitMatches() {
   if (!mapVisible()) return;
   map.closePopup();
-  if (matches.length) {
+  const mapped = matches.filter(located);
+  if (mapped.length) {
     const pad = Math.min(42, map.getSize().x * .08);
     const bounds = L.latLngBounds([]);
-    for (const place of matches) bounds.extend(areas.get(place)?.bounds || coordinates(place));
+    for (const place of mapped) bounds.extend(areas.get(place)?.bounds || coordinates(place));
     map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 15, animate: false });
   }
 }
@@ -219,8 +254,10 @@ function fitMatches() {
 function applyFilters() {
   const query = normalize(el('search').value);
   const city = el('city').value;
+  const position = el('position').value;
   matches = places.filter(place => (category === 'all' || place.category === category)
     && (!city || place.city === city)
+    && (!position || located(place) === (position === 'mapped'))
     && (!query || normalize([place.name, place.city, place.note, categories[place.category].label].join(' ')).includes(query)));
   selected = null;
   map.closePopup();
@@ -238,7 +275,8 @@ function sortList() {
   matches.sort((a, b) => {
     if (sort === 'name') return a.name.localeCompare(b.name, 'ru');
     if (sort === 'note') return (b.earlierDate || b.date).localeCompare(a.earlierDate || a.date);
-    const recent = b.date.localeCompare(a.date) || b.post - a.post;
+    const recent = newestDate(b).localeCompare(newestDate(a)) || newest(b) - newest(a);
+    if (sort === 'mentions') return (b.publications?.length || b.postCount || 1) - (a.publications?.length || a.postCount || 1) || recent;
     return sort === 'repeats' ? (b.postCount || 1) - (a.postCount || 1) || recent : recent;
   });
   renderList();
@@ -246,7 +284,7 @@ function sortList() {
 
 function resetFilters() {
   category = 'all';
-  el('search').value = el('city').value = '';
+  el('search').value = el('city').value = el('position').value = '';
   applyFilters();
 }
 
@@ -263,10 +301,11 @@ function controls() {
   }
   const cities = [...new Set(places.map(p => p.city))].sort((a, b) => a.localeCompare(b, 'ru'));
   for (const city of cities) el('city').add(new Option(city, city));
-  el('coverage').textContent = places.length + ' ' + words(places.length, 'место', 'места', 'мест')
-    + ' · ' + cities.length + ' ' + words(cities.length, 'направление', 'направления', 'направлений');
+  const mappedCount = places.filter(located).length;
+  el('coverage').textContent = mappedCount + ' на карте · ' + (places.length - mappedCount) + ' без координат';
   el('search').addEventListener('input', applyFilters);
   el('city').addEventListener('change', applyFilters);
+  el('position').addEventListener('change', applyFilters);
   el('sort').addEventListener('change', sortList);
   el('area-selection').querySelector('button').onclick = () => { setView('list'); scrollToPlace(selected); };
   el('area-fit').onclick = () => fitArea(areas.get(selected));
@@ -313,6 +352,7 @@ function renderPins() {
   pins.clearLayers();
   const groups = [];
   for (const place of matches) {
+    if (!located(place)) continue;
     const area = areas.get(place);
     if (area) {
       const span = map.project(area.bounds.getNorthEast()).subtract(map.project(area.bounds.getSouthWest()));
@@ -374,6 +414,13 @@ function mapStatus() {
     const button = node('button', '', 'Сбросить фильтры');
     button.onclick = resetFilters;
     status.append(button);
+  } else if (!matches.some(located)) {
+    status.textContent = 'Для этих мест координаты ещё уточняются.';
+    if (mobile.matches) {
+      const list = node('button', '', 'Открыть список');
+      list.onclick = () => setView('list');
+      status.append(' ', list);
+    }
   } else if (tileErrors && map.hasLayer(tiles)) {
     status.textContent = 'Не все улицы загрузились. Ссылки на места доступны в карточках.';
   } else {
@@ -437,7 +484,8 @@ function initMap(coast) {
 }
 
 async function loadJSON(file) {
-  const response = await fetch('./data/' + file + (file === 'places.json' ? '?v=3' : '?v=1'));
+  const versions = {'places.json': 4, 'areas.geojson': 2, 'coast.json': 1};
+  const response = await fetch('./data/' + file + '?v=' + versions[file]);
   if (!response.ok) throw new Error('HTTP ' + response.status + ' — ' + file);
   return response.json();
 }

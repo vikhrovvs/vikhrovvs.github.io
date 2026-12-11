@@ -50,6 +50,7 @@ def sync_posts(export, catalog):
     """Reconcile selected posts with exact editions in the same public channel."""
     rows = json.loads(catalog.read_text(encoding="utf-8"))
     requested = {row["post"] for row in rows}
+    requested.update(post for row in rows for post, _ in row.get("publications", []))
     known = {}
     editions = {}
     for msg in messages(export):
@@ -77,6 +78,14 @@ def sync_posts(export, catalog):
         if len(group) > 1:
             row["earlierDate"], row["earlierPost"] = min(group)
             row["postCount"] = len(group)
+        history = set(group)
+        for post, date in row.get("publications", []):
+            archived_date, other_key = known[post]
+            if archived_date != date:
+                raise ValueError(f"Publication date mismatch for {post}")
+            history.update(editions[other_key])
+        if len(history) > 1:
+            row["publications"] = [[post, date] for date, post in sorted(history, reverse=True)]
     rows.sort(key=lambda row: (row["date"], row["post"]), reverse=True)
     with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=catalog.parent,
                             suffix=".tmp", delete=False) as output:

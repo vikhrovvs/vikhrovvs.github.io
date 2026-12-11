@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import sys
 from datetime import date
 from html.parser import HTMLParser
@@ -157,6 +158,7 @@ def check_wren_places() -> None:
                 assert all(122 <= lon <= 154 and 20 <= lat <= 46 for lon, lat in ring), key
     assert area_keys == {(p["city"], p["name"]) for p in places if p["precision"] == "area"}
     seen = set()
+    publications = {}
     for p in places:
         identity = p["city"], p["name"]
         assert all(identity) and identity not in seen and p["note"].strip(), identity
@@ -168,13 +170,41 @@ def check_wren_places() -> None:
             assert date.fromisoformat(p["earlierDate"]) <= date.fromisoformat(p["date"]), identity
         if "postCount" in p:
             assert isinstance(p["postCount"], int) and p["postCount"] >= 2 and "earlierPost" in p, identity
+        history = p.get("publications", [[p["post"], p["date"]]])
+        assert [p["post"], p["date"]] in history, identity
+        if "earlierPost" in p:
+            assert [p["earlierPost"], p["earlierDate"]] in history and len(history) >= p["postCount"], identity
+        assert history == sorted(history, key=lambda row: (row[1], row[0]), reverse=True), identity
+        assert len({post for post, _ in history}) == len(history), identity
+        for post, published in history:
+            assert isinstance(post, int) and post > 0 and date.fromisoformat(published).isoformat() == published, identity
+            assert publications.setdefault(post, published) == published, identity
         if "review" in p or "checkedAt" in p:
             assert p["review"].strip() and date.fromisoformat(p["checkedAt"]).isoformat() == p["checkedAt"], identity
         assert p["category"] in {"food", "walk", "shop", "stay", "culture", "nature"}, identity
-        assert p["precision"] in {"area", "point"}, identity
-        assert 20 <= p["lat"] <= 46 and 122 <= p["lon"] <= 154, identity
-        reference = urlsplit(p["reference"])
-        assert reference.scheme == "https" and reference.hostname, identity
+        assert p["precision"] in {"area", "point", "anchor", "pending"}, identity
+        if p["precision"] == "pending":
+            assert all(key not in p for key in ("lat", "lon", "geoSource")), identity
+        else:
+            assert 20 <= p["lat"] <= 46 and 122 <= p["lon"] <= 154 and p.get("reference"), identity
+        for key in ("reference", "geoSource"):
+            if key in p:
+                url = urlsplit(p[key])
+                assert url.scheme == "https" and url.hostname, identity
+    for path in (ROOT / "data" / "wren-japan").glob("review-*.json"):
+        review = json.loads(path.read_text(encoding="utf-8"))
+        linked, skipped = set(review["linked"]), set(review["skipped"])
+        unresolved = {r["post"] for r in review["unresolved"] if r["reason"].strip()}
+        assert len(linked) == len(review["linked"]) and len(skipped) == len(review["skipped"]), path
+        assert len(unresolved) == len(review["unresolved"]) and not skipped & (linked | unresolved), path
+        assert len(linked | skipped | unresolved) == review["notes"] <= review["withText"] <= review["messages"], path
+        hashes = review["fingerprints"]
+        assert {int(post) for post in hashes} == linked | skipped | unresolved, path
+        assert len(set(hashes.values())) == len(hashes) and all(re.fullmatch(r"[a-f0-9]{64}", h) for h in hashes.values()), path
+        assert date.fromisoformat(review["through"]).year == review["year"], path
+        assert all(publications[post][:4] == str(review["year"]) and publications[post] <= review["through"]
+                   for post in linked), path
+        assert not publications.keys() & ((skipped | unresolved) - linked), path
     print(f"OK: Wren Japan catalog has {len(places)} attributed places and {len(area_keys)} area outlines")
 
 
