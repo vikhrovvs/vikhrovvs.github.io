@@ -12,3 +12,12 @@ The Google Fonts loaded by the demo are Onest and Manrope. They are distributed 
 ## Cake viewer
 
 The cake page bundles [SuperSplat Viewer 1.44.0](https://github.com/playcanvas/supersplat-viewer/tree/v1.44.0) and PlayCanvas Engine 2.24.3. Their licenses and bundled decoder notices are in [site/cake/licenses](site/cake/licenses/). The scene was reconstructed locally using [PERF-GS](https://github.com/electronicarts/perf-gs).
+
+## Япония на карте
+
+Спасибо [Wren Japan](https://t.me/wrenjapan) за рекомендации. В карточках приведены пересказы и ссылки на исходные посты.
+
+- [Leaflet 1.9.4](https://leafletjs.com/) — BSD-2-Clause, текст лицензии находится в `site/wren-japan/vendor/LICENSE.txt`.
+- Обзорная геометрия подготовлена из границ стран 1:50m и административных границ 1:10m [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) (public domain). Контуры обрезаны по Восточной Азии, границы префектур упрощены.
+- Детальная карта — © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Тайлы загружаются при просмотре согласно [условиям сервиса](https://operations.osmfoundation.org/policies/tiles/).
+- Иллюстрация на обложке создана специально для проекта с помощью ImageGen.

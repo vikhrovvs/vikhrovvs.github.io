@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import json
 import sys
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -111,6 +112,8 @@ def main() -> int:
         SITE / "ladder-graph" / "gentle-coordinates.json",
         SITE / "ladder-graph" / "styles.css",
         SITE / "ladder-graph" / "data" / "graph.json",
+        SITE / "wren-japan" / "index.html",
+        SITE / "wren-japan" / "data" / "coast.json",
         ROOT / ".github" / "workflows" / "pages.yml",
     ]
     missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
@@ -122,9 +125,33 @@ def main() -> int:
         ast.parse(python_file.read_text(encoding="utf-8"), filename=str(python_file))
     node_count, edge_count, word_count = check_graph()
     check_ladder_graph()
+    check_wren_places()
     print(f"OK: {html_count} HTML files, {reference_count} local references")
     print(f"OK: graph has {node_count} nodes, {edge_count} edges, {word_count} unique words")
     return 0
+
+
+def check_wren_places() -> None:
+    directory = SITE / "wren-japan"
+    assert not list(directory.rglob("result.json")), "Telegram export must stay outside the site"
+    places = json.loads((directory / "data" / "places.json").read_text(encoding="utf-8"))
+    assert places, "Empty Wren Japan catalog"
+    seen = set()
+    for p in places:
+        identity = p["city"], p["name"]
+        assert all(identity) and identity not in seen and p["note"].strip(), identity
+        seen.add(identity)
+        assert isinstance(p["post"], int) and p["post"] > 0, identity
+        assert date.fromisoformat(p["date"]).isoformat() == p["date"], identity
+        if "earlierPost" in p or "earlierDate" in p:
+            assert 0 < p["earlierPost"] < p["post"], identity
+            assert date.fromisoformat(p["earlierDate"]) <= date.fromisoformat(p["date"]), identity
+        assert p["category"] in {"food", "walk", "shop", "stay", "culture", "nature"}, identity
+        assert p["precision"] in {"area", "point"}, identity
+        assert 20 <= p["lat"] <= 46 and 122 <= p["lon"] <= 154, identity
+        reference = urlsplit(p["reference"])
+        assert reference.scheme == "https" and reference.hostname, identity
+    print(f"OK: Wren Japan catalog has {len(places)} attributed places")
 
 
 def check_ladder_graph() -> None:

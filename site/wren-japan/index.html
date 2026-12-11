@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111511">
+    <meta name="description" content="Интерактивная карта мест из авторского канала «Врен о Японии для туриста».">
+    <title>Япония на карте · Wren Japan</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111511'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f48165'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../project-nav.css?v=1">
+    <link rel="stylesheet" href="./vendor/leaflet.css">
+    <link rel="stylesheet" href="./styles.css?v=1">
+    <script defer src="./vendor/leaflet.js"></script>
+    <script defer src="./app.js?v=1"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+      <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 11h18c-.6 5-4 8-9 8s-8.4-3-9-8Zm5 10h8M11 8l8-6M15 8l7-3"/></symbol>
+      <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l2 13H3L5 8Zm3 1V6a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-stay" viewBox="0 0 24 24"><path d="M3 4v16m18-6v6M3 16h18v-4c0-2-2-3-4-3h-5v7"/><rect x="5.5" y="8" width="4" height="4" rx="1"/></symbol>
+      <symbol id="i-walk" viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3V6Zm6-3v15m8-12v15"/></symbol>
+      <symbol id="i-culture" viewBox="0 0 24 24"><path d="M2 5c6 2 14 2 20 0M3 10h18M7 7l-2 14M17 7l2 14M12 7v3"/></symbol>
+      <symbol id="i-nature" viewBox="0 0 24 24"><path d="m2 20 8-15 6 10 2-4 5 9H2Zm5-9 3 2 2-3"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    </svg>
+    <header class="topbar">
+      <a class="projects-back" href="../">← Проекты</a>
+      <a class="channel-link" href="https://t.me/wrenjapan" target="_blank" rel="noopener">Канал Wren Japan <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section class="cover" aria-labelledby="page-title">
+        <div class="cover-copy">
+          <h1 id="page-title">Япония на карте</h1>
+          <p>Путеводитель по рекомендациям канала<br><a href="https://t.me/wrenjapan" target="_blank" rel="noopener">«Врен о Японии для туриста» ↗</a></p>
+        </div>
+      </section>
+      <section class="atlas" aria-label="Каталог мест и карта">
+        <div class="tools">
+          <div class="search-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="search" type="search" aria-label="Поиск по названию, городу и описанию" placeholder="Найти место или город…" autocomplete="off">
+          </div>
+          <label class="city-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+            <select id="city" aria-label="Город или окрестности"><option value="">Все города</option></select>
+          </label>
+          <div class="coverage" id="coverage"></div>
+        </div>
+        <div class="categories" id="categories" role="group" aria-label="Тип места"></div>
+        <div class="view-switch" role="group" aria-label="Представление">
+          <button type="button" data-view="map" aria-pressed="true">Карта</button>
+          <button type="button" data-view="list" aria-pressed="false">Список</button>
+        </div>
+        <div class="workspace" id="workspace" data-view="map">
+          <aside class="catalog" aria-label="Список отобранных мест">
+            <div class="catalog-head">
+              <h2>Места <span id="count" aria-live="polite"></span></h2>
+              <label><select id="sort" aria-label="Сортировка мест"><option value="recent">Свежие посты</option><option value="note">Свежие заметки</option><option value="name">По алфавиту</option></select></label>
+            </div>
+            <div id="results"></div>
+          </aside>
+          <div class="map-frame">
+            <div id="map" aria-label="Интерактивная карта Японии"></div>
+            <button type="button" id="fit" class="map-action" title="Показать все найденные места"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg><span>Вся выборка</span></button>
+            <p class="map-status" id="map-status" role="status" hidden></p>
+          </div>
+        </div>
+        <p id="status" role="status">Загружаем места…</p>
+      </section>
+      <noscript>Для интерактивной карты включите JavaScript. <a href="https://t.me/wrenjapan">Читать канал Wren Japan ↗</a></noscript>
+    </main>
+    <footer><p>Спасибо <a href="https://t.me/wrenjapan" target="_blank" rel="noopener">Wren Japan ↗</a> за путевые заметки и рекомендации.</p><p>Выборка из архива по <time datetime="2026-12-11">11 декабря 2026</time>. Условия посещения могут меняться.</p></footer>
+  </body>
+</html>
