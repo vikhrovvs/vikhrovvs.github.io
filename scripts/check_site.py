@@ -179,7 +179,7 @@ def check_wren_places() -> None:
         for post, published in history:
             assert isinstance(post, int) and post > 0 and date.fromisoformat(published).isoformat() == published, identity
             assert publications.setdefault(post, published) == published, identity
-        if "review" in p or "checkedAt" in p:
+        if any(key in p for key in ("review", "checkedAt", "reviewSource")):
             assert p["review"].strip() and date.fromisoformat(p["checkedAt"]).isoformat() == p["checkedAt"], identity
         assert p["category"] in {"food", "walk", "shop", "stay", "culture", "nature"}, identity
         assert p["precision"] in {"area", "point", "anchor", "pending"}, identity
@@ -187,7 +187,7 @@ def check_wren_places() -> None:
             assert all(key not in p for key in ("lat", "lon", "geoSource")), identity
         else:
             assert 20 <= p["lat"] <= 46 and 122 <= p["lon"] <= 154 and p.get("reference"), identity
-        for key in ("reference", "geoSource"):
+        for key in ("reference", "geoSource", "reviewSource"):
             if key in p:
                 url = urlsplit(p[key])
                 assert url.scheme == "https" and url.hostname, identity

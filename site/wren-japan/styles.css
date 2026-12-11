@@ -46,7 +46,7 @@ select { max-width: 100%; padding: 5px 5px 5px 0; }
 .city-wrap select { min-width: 120px; outline: 0; }
 option { background: var(--panel); color: var(--paper); }
 .coverage { margin-left: auto; color: var(--muted); font-size: .83rem; }
-.position-wrap { padding: 3px 8px; border: 1px solid var(--line); border-radius: 7px; }
+.position-wrap, .year-wrap { padding: 3px 8px; border: 1px solid var(--line); border-radius: 7px; }
 .post-history { margin: 8px 0; }
 .post-history summary { cursor: pointer; color: var(--lime); }
 .post-history ul { margin: 5px 0; padding-left: 20px; }
@@ -120,7 +120,8 @@ footer { align-items: baseline; justify-content: space-between; gap: 20px; paddi
 footer p { margin: 0; }
 footer a { color: #d6e5c7; }
 @media (max-width: 760px) {
-  .coverage { display: block; align-self: center; grid-column: 1; grid-row: 2; margin-left: 0; font-size: .74rem; }
+  .coverage { display: block; grid-column: 1 / -1; grid-row: 3; margin-left: 0; font-size: .74rem; }
+  .year-wrap { grid-column: 1; grid-row: 2; width: fit-content; }
   .position-wrap { grid-column: 2; grid-row: 2; }
   .position-wrap select { width: 100%; }
   .tools { display: grid; grid-template-columns: minmax(0,1fr) minmax(110px, 36%); gap: 6px; }

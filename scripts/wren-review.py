@@ -3,8 +3,11 @@
 import argparse
 import hashlib
 import json
+import re
 import runpy
+from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 posts = runpy.run_path(str(Path(__file__).with_name("wren-posts.py")))
@@ -38,7 +41,50 @@ def read_year(export, year):
     return total, sorted(groups.values(), key=lambda row: row["id"])
 
 
-def prepare(rows, out, batches):
+def related_batches(rows, batches):
+    """Keep obvious relatives together for reading. Each note still gets its own decision."""
+    parent = list(range(len(rows)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    seen_map = {}
+    seen_phrases = defaultdict(list)
+    phrase_counts = []
+    for i, row in enumerate(rows):
+        words = re.findall(r"\w+", row["text"].casefold().replace("ё", "е"))
+        phrases = set(zip(words, words[1:], words[2:], words[3:]))
+        overlap = Counter(j for phrase in phrases for j in seen_phrases[phrase])
+        for j, shared in overlap.items():
+            union = len(phrases) + phrase_counts[j] - shared
+            if shared >= 6 and shared / union >= 0.45:
+                parent[root(j)] = root(i)
+        for phrase in phrases:
+            seen_phrases[phrase].append(i)
+        phrase_counts.append(len(phrases))
+        for _, link in row["links"]:
+            url = urlsplit(link)
+            if url.hostname == "maps.app.goo.gl" or (url.hostname == "goo.gl" and url.path.startswith("/maps/")):
+                first = seen_map.setdefault((url.hostname, url.path), i)
+                parent[root(first)] = root(i)
+
+    groups = defaultdict(list)
+    for i, row in enumerate(rows):
+        groups[root(i)].append(row)
+    parts = [[] for _ in range(batches)]
+    sizes = [0] * batches
+    weighted = [(sum(len(row["text"]) for row in group), group) for group in groups.values()]
+    for weight, group in sorted(weighted, key=lambda item: -item[0]):
+        index = sizes.index(min(sizes))
+        parts[index].extend(group)
+        sizes[index] += weight
+    return parts
+
+
+def prepare(rows, out, batches, group_related=False):
     if batches < 1:
         raise ValueError("At least one batch is required")
     out.mkdir(parents=True, exist_ok=True)
@@ -47,8 +93,9 @@ def prepare(rows, out, batches):
         for row in inherited:
             dest.write(json.dumps({k: row[k] for k in ("id", "reviewedPost", "editions")}) + "\n")
     rows = [row for row in rows if "reviewedPost" not in row]
-    for i in range(batches):
-        part = rows[len(rows) * i // batches:len(rows) * (i + 1) // batches]
+    parts = related_batches(rows, batches) if group_related else (
+        rows[len(rows) * i // batches:len(rows) * (i + 1) // batches] for i in range(batches))
+    for i, part in enumerate(parts):
         with (out / f"batch-{i+1}.jsonl").open("w", encoding="utf-8", newline="\n") as dest:
             for row in part:
                 dest.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -78,6 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("year", type=int)
     parser.add_argument("out", type=Path, nargs="?", help="Local output directory for reading batches")
     parser.add_argument("--batches", type=int, default=3)
+    parser.add_argument("--group-related", action="store_true", help="Assign similar notes and shared map links to the same reader")
     parser.add_argument("--audit", type=Path, metavar="MANIFEST", help="Verify the review against this export")
     parser.add_argument("--known", type=Path, nargs="+", metavar="MANIFEST",
                         help="Set aside exact editions of notes covered by these previous reviews")
@@ -97,6 +145,6 @@ if __name__ == "__main__":
         reuse = sum("reviewedPost" in row for row in rows)
         print(f"{reuse} previously reviewed notes, {len(rows) - reuse} notes to read")
     if args.out:
-        prepare(rows, args.out, args.batches)
+        prepare(rows, args.out, args.batches, args.group_related)
     if args.audit:
         audit(rows, total, args.audit)
