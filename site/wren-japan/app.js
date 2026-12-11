@@ -70,8 +70,13 @@ function detail(place, popup) {
   if (place.precision === 'area') box.append(node('p', 'place-meta', 'Метка обозначает район или территорию.'));
   if (popup) box.append(sourceLink(place), node('br'));
   if (place.earlierPost) {
-    box.append(link('В архиве с ' + displayDate(place.earlierDate), 'https://t.me/wrenjapan/' + place.earlierPost));
+    const history = node('p', 'place-meta');
+    const count = place.postCount || 2;
+    history.append('Эту заметку канал публиковал ' + count + ' ' + words(count, 'раз', 'раза', 'раз') + '. ',
+      link('В архиве с ' + displayDate(place.earlierDate), 'https://t.me/wrenjapan/' + place.earlierPost));
+    box.append(history);
   }
+  if (place.review) box.append(node('p', 'place-meta', place.review + ' Сверено ' + displayDate(place.checkedAt) + '.'));
   const osm = new URL('https://www.openstreetmap.org/');
   osm.searchParams.set('mlat', place.lat);
   osm.searchParams.set('mlon', place.lon);
@@ -133,6 +138,9 @@ function renderList() {
     };
     const source = node('div', 'place-links');
     source.append(sourceLink(place));
+    if (el('sort').value === 'repeats' && place.postCount) {
+      source.append(' · ' + place.postCount + ' ' + words(place.postCount, 'публикация', 'публикации', 'публикаций'));
+    }
     row.append(button, source);
     rows.set(place, row);
     list.append(row);
@@ -153,7 +161,7 @@ function openPlace(place, fromMap = false) {
   const zoom = place.precision === 'area' ? 13 : 16;
   map.setView(coordinates(place), zoom, { animate: false });
   renderPins();
-  L.popup({ maxWidth: Math.min(290, map.getSize().x - 85), offset: [0, -12], autoPanPadding: [14, 14] })
+  L.popup({ maxWidth: Math.min(290, map.getSize().x - 85), maxHeight: Math.max(150, map.getSize().y - 115), offset: [0, -12], autoPanPadding: [14, 14] })
     .setLatLng(coordinates(place)).setContent(detail(place, true)).openOn(map);
 }
 
@@ -178,6 +186,7 @@ function applyFilters() {
     && (!query || normalize([place.name, place.city, place.note, categories[place.category].label].join(' ')).includes(query)));
   if (el('sort').value === 'name') matches.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   if (el('sort').value === 'note') matches.sort((a, b) => (b.earlierDate || b.date).localeCompare(a.earlierDate || a.date));
+  if (el('sort').value === 'repeats') matches.sort((a, b) => (b.postCount || 1) - (a.postCount || 1));
   selected = null;
   map.closePopup();
   for (const button of el('categories').children) button.setAttribute('aria-pressed', String(button.dataset.category === category));
@@ -350,7 +359,7 @@ function initMap(coast) {
 }
 
 async function loadJSON(file) {
-  const response = await fetch('./data/' + file + '?v=1');
+  const response = await fetch('./data/' + file + (file === 'places.json' ? '?v=2' : '?v=1'));
   if (!response.ok) throw new Error('HTTP ' + response.status + ' — ' + file);
   return response.json();
 }

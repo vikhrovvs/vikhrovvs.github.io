@@ -5,6 +5,7 @@ import json
 import re
 from collections import Counter, deque
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 
 def messages(path):
@@ -39,23 +40,74 @@ def body(message):
     return text
 
 
+def edition_key(message):
+    text = " ".join(body(message).split())
+    links = tuple(e["href"] for e in message.get("text_entities", []) if "href" in e)
+    return text, links
+
+
+def sync_posts(export, catalog):
+    """Reconcile selected posts with exact editions in the same public channel."""
+    rows = json.loads(catalog.read_text(encoding="utf-8"))
+    requested = {row["post"] for row in rows}
+    known = {}
+    editions = {}
+    for msg in messages(export):
+        if msg["id"] in requested and msg.get("from_id") == "channel1103087169":
+            key = edition_key(msg)
+            known[msg["id"]] = (msg["date"][:10], key)
+            editions[key] = []
+    if requested != known.keys():
+        raise ValueError(f"Missing Wren Japan posts: {sorted(requested - known.keys())}")
+    for msg in messages(export):
+        if msg.get("from_id") == "channel1103087169":
+            group = editions.get(edition_key(msg))
+            if group is not None:
+                group.append((msg["date"][:10], msg["id"]))
+    for row in rows:
+        source_date, key = known[row["post"]]
+        if source_date != row["date"]:
+            raise ValueError(f"Source date mismatch for {row['name']}")
+        group = editions[key]
+        if "earlierPost" in row and (row["earlierDate"], row["earlierPost"]) not in group:
+            raise ValueError(f"Earlier edition missing for {row['name']}")
+        if len(group) < row.get("postCount", 1):
+            raise ValueError(f"Export lacks previously counted editions for {row['name']}")
+        row["date"], row["post"] = max(group)
+        if len(group) > 1:
+            row["earlierDate"], row["earlierPost"] = min(group)
+            row["postCount"] = len(group)
+    rows.sort(key=lambda row: (row["date"], row["post"]), reverse=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=catalog.parent,
+                            suffix=".tmp", delete=False) as output:
+        json.dump(rows, output, ensure_ascii=False, indent=2)
+        output.write("\n")
+    Path(output.name).replace(catalog)
+    print(f"{len(rows)} places, {sum('earlierPost' in row for row in rows)} with repeated posts")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", type=Path)
     parser.add_argument("--since", default="")
+    parser.add_argument("--until", default="9999-12-31", help="Inclusive end date, YYYY-MM-DD")
+    parser.add_argument("--sync-posts", type=Path, metavar="PLACES", help="Update dates, IDs and repeat counts in a curated catalog")
     parser.add_argument("--match", default="")
     parser.add_argument("--id", type=int, nargs="+")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--chars", type=int, default=180)
     parser.add_argument("--links", action="store_true")
     args = parser.parse_args()
+    if args.sync_posts:
+        sync_posts(args.export, args.sync_posts)
+        return
     pattern = re.compile(args.match, re.I)
     samples = deque(maxlen=args.limit)
     years = Counter()
     for msg in messages(args.export):
         date = msg["date"][:10]
         content = body(msg).strip()
-        if not content or date < args.since or (args.id and msg["id"] not in args.id):
+        if not content or not args.since <= date <= args.until or (args.id and msg["id"] not in args.id):
             continue
         if not pattern.search(content):
             continue

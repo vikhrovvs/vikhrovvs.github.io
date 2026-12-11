@@ -146,6 +146,10 @@ def check_wren_places() -> None:
         if "earlierPost" in p or "earlierDate" in p:
             assert 0 < p["earlierPost"] < p["post"], identity
             assert date.fromisoformat(p["earlierDate"]) <= date.fromisoformat(p["date"]), identity
+        if "postCount" in p:
+            assert isinstance(p["postCount"], int) and p["postCount"] >= 2 and "earlierPost" in p, identity
+        if "review" in p or "checkedAt" in p:
+            assert p["review"].strip() and date.fromisoformat(p["checkedAt"]).isoformat() == p["checkedAt"], identity
         assert p["category"] in {"food", "walk", "shop", "stay", "culture", "nature"}, identity
         assert p["precision"] in {"area", "point"}, identity
         assert 20 <= p["lat"] <= 46 and 122 <= p["lon"] <= 154, identity

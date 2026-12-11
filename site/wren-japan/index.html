@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="./vendor/leaflet.css">
     <link rel="stylesheet" href="./styles.css?v=1">
     <script defer src="./vendor/leaflet.js"></script>
-    <script defer src="./app.js?v=1"></script>
+    <script defer src="./app.js?v=2"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -58,7 +58,7 @@
           <aside class="catalog" aria-label="Список отобранных мест">
             <div class="catalog-head">
               <h2>Места <span id="count" aria-live="polite"></span></h2>
-              <label><select id="sort" aria-label="Сортировка мест"><option value="recent">Свежие посты</option><option value="note">Свежие заметки</option><option value="name">По алфавиту</option></select></label>
+              <label><select id="sort" aria-label="Сортировка мест"><option value="recent">Свежие посты</option><option value="repeats">Чаще повторялись</option><option value="note">Свежие заметки</option><option value="name">По алфавиту</option></select></label>
             </div>
             <div id="results"></div>
           </aside>
