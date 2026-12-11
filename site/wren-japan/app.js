@@ -542,7 +542,7 @@ function initMap(coast) {
 }
 
 async function loadJSON(file) {
-  const versions = {'places.json': 5, 'areas.geojson': 3, 'coast.json': 1};
+  const versions = {'places.json': 6, 'areas.geojson': 4, 'coast.json': 1};
   const response = await fetch('./data/' + file + '?v=' + versions[file]);
   if (!response.ok) throw new Error('HTTP ' + response.status + ' — ' + file);
   return response.json();
