@@ -1,8 +1,7 @@
-/* global L */
+/* global L, createEnglishLabels */
 'use strict';
 
 const categories = {
-  all: { label: 'Все места' },
   food: { label: 'Еда и кафе', color: '#f1a08a' },
   walk: { label: 'Прогулки', color: '#9acccd' },
   shop: { label: 'Магазины', color: '#dec09b' },
@@ -29,10 +28,11 @@ const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + nam
 
 let places = [];
 let matches = [];
-let category = 'all';
+const categoryIds = Object.keys(categories);
+const activeCategories = new Set(categoryIds);
 let selected = null;
 let map, pins, tiles;
-let tileErrors = 0;
+const failedLayers = new Set();
 const rows = new Map();
 const areas = new Map();
 let pendingFocus = true;
@@ -269,7 +269,7 @@ function applyFilters() {
     const visible = year ? history.filter(([, date]) => date.startsWith(year)) : history;
     if (visible.length) visibleHistory.set(place, visible);
   }
-  matches = places.filter(place => (category === 'all' || place.category === category)
+  matches = places.filter(place => activeCategories.has(place.category)
     && visibleHistory.has(place)
     && (!city || place.city === city)
     && (!position || located(place) === (position === 'mapped'))
@@ -278,7 +278,6 @@ function applyFilters() {
   const mappedCount = matches.filter(located).length;
   el('coverage').textContent = mappedCount + ' на карте · ' + (matches.length - mappedCount) + ' без координат';
   map.closePopup();
-  for (const button of el('categories').children) button.setAttribute('aria-pressed', String(button.dataset.category === category));
   sortList();
   el('results').scrollTop = 0;
   fitMatches();
@@ -300,7 +299,8 @@ function sortList() {
 }
 
 function resetFilters() {
-  category = 'all';
+  for (const id of categoryIds) activeCategories.add(id);
+  syncCategories();
   el('search').value = el('city').value = el('position').value = el('year').value = '';
   updateYear();
 }
@@ -313,17 +313,35 @@ function updateYear() {
   applyFilters();
 }
 
-function controls() {
-  for (const [id, item] of Object.entries(categories)) {
-    const button = node('button', 'chip');
-    button.type = 'button';
-    button.dataset.category = id;
-    button.style.setProperty('--category', item.color || 'var(--lime)');
-    button.innerHTML = icon(id);
-    button.append(document.createTextNode(item.label));
-    button.onclick = () => { category = id; applyFilters(); };
-    el('categories').append(button);
+function syncCategories() {
+  for (const input of el('categories').querySelectorAll('input')) {
+    const all = input.value === 'all';
+    input.checked = all ? activeCategories.size === categoryIds.length : activeCategories.has(input.value);
+    input.indeterminate = all && activeCategories.size > 0 && activeCategories.size < categoryIds.length;
   }
+}
+
+function controls() {
+  for (const id of ['all', ...categoryIds]) {
+    const label = node('label', 'chip');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.value = id;
+    label.style.setProperty('--category', categories[id]?.color || 'var(--lime)');
+    label.innerHTML = icon(id);
+    label.prepend(input);
+    label.append(id === 'all' ? 'Все места' : categories[id].label);
+    input.onchange = () => {
+      for (const key of id === 'all' ? categoryIds : [id]) {
+        if (input.checked) activeCategories.add(key);
+        else activeCategories.delete(key);
+      }
+      syncCategories();
+      applyFilters();
+    };
+    el('categories').append(label);
+  }
+  syncCategories();
   const cities = [...new Set(places.map(p => p.city))].sort((a, b) => a.localeCompare(b, 'ru'));
   for (const city of cities) el('city').add(new Option(city, city));
   const years = new Set(places.flatMap(place => publications(place).map(([, date]) => date.slice(0, 4))));
@@ -449,8 +467,8 @@ function mapStatus() {
       list.onclick = () => setView('list');
       status.append(' ', list);
     }
-  } else if (tileErrors && map.hasLayer(tiles)) {
-    status.textContent = 'Не все улицы загрузились. Ссылки на места доступны в карточках.';
+  } else if (failedLayers.size && map.hasLayer(tiles)) {
+    status.textContent = 'Детальная карта загрузилась не полностью. Ссылки на места доступны в карточках.';
   } else {
     status.hidden = true;
     return;
@@ -496,11 +514,23 @@ function initMap(coast) {
   }
   map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
   map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
-  tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, noWrap:true,
-    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+  const japanese = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, noWrap: true});
+  const gsiBase = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale2/{z}/{x}/{y}.png', {
+    maxNativeZoom: 17, maxZoom: 18, noWrap: true,
+    attribution: '<a href="https://www.gsi.go.jp/kokusaikoryu/kokusaikoryu-e31032.html">GSI Japan</a>'
   });
-  tiles.on('loading', () => { tileErrors = 0; mapStatus(); });
-  tiles.on('tileerror', () => { tileErrors++; mapStatus(); });
+  const gsiLabels = createEnglishLabels(map);
+  const english = L.layerGroup([gsiBase, gsiLabels]);
+  tiles = japanese;
+  for (const layer of [japanese, gsiBase, gsiLabels]) {
+    layer.on('loading remove', () => { failedLayers.delete(layer); mapStatus(); });
+    layer.on('tileerror', () => { failedLayers.add(layer); mapStatus(); });
+  }
+  el('street-language').addEventListener('change', event => {
+    map.removeLayer(tiles);
+    tiles = event.target.value === 'en' ? english : japanese;
+    updateLayers();
+  });
   function updateLayers() {
     if (map.getZoom() >= 8) { map.removeLayer(geoLabels); tiles.addTo(map); }
     else { map.removeLayer(tiles); geoLabels.addTo(map); }
