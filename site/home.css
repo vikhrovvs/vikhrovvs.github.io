@@ -36,9 +36,24 @@ main { padding: clamp(1.5rem, 4vh, 3rem) 0 1.75rem; }
 .eyebrow span { display: inline-grid; place-items: center; width: 28px; height: 20px; margin-right: .55rem; border: 1px solid #464c41; border-radius: 5px; color: var(--accent); letter-spacing: 0; }
 h1 { margin: 0; font: 600 clamp(4rem, 8vw, 7.5rem)/.85 var(--display); letter-spacing: -.075em; }
 
-.project-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.project-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem .75rem;
+  reading-flow: grid-rows;
+}
+.project-groups > section { grid-column: 1 / -1; }
+/* Одиночные разделы идут вместе. Общие строки выравнивают заголовки, карточки и подписи. */
+.project-groups > section:has(> .projects > .project-card:only-child) {
+  order: 1;
+  grid-column: auto;
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
 .project-groups h2 { margin: 0 0 .8rem; padding-top: .75rem; border-top: 1px solid var(--line); font: 500 1.4rem/1.2 var(--display); letter-spacing: -.035em; }
-.projects { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; }
 .group-credit { margin: .85rem 0 0; color: var(--muted); font-size: .78rem; }
 .group-credit a { color: inherit; text-underline-offset: .2em; }
 .group-credit a:hover, .group-credit a:focus-visible { color: var(--accent); }
@@ -92,12 +107,16 @@ footer { display: flex; justify-content: space-between; padding: 1.25rem 0 1.8re
   footer { padding: .8rem 0; }
 }
 
-@media (max-width: 1199px) {
-  .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-card:only-child { grid-column: 1 / -1; }
 }
 
-@media (max-width: 760px) {
-  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 820px) {
+  .project-groups { grid-template-columns: minmax(0, 1fr); }
+  .project-groups > section:has(> .projects > .project-card:only-child) { grid-row: auto; display: block; }
+  .project-card:only-child { grid-template: auto / 32% minmax(0, 1fr); }
+  .project-card:only-child .project-visual { border-bottom: 0; border-right: 1px solid var(--line); }
 }
 
 @media (max-width: 520px) {
