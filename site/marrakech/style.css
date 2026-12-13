@@ -61,8 +61,21 @@ label input { font-size:16px; margin-top:6px; color:var(--paper) }
 .pawn { position:absolute; inset:9%; z-index:3; display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle at 40% 20%,#54504a,#201e1c 70%); color:#fff9de; border:2px solid #fff0c1; box-shadow:0 3px 6px #45230b99; font:700 8cqw/1 system-ui }
 .loops { position:absolute; width:100%; height:7.6%; top:-7.6%; left:0; transform-origin:50% 758%; pointer-events:none; display:grid; grid-template-columns:repeat(7,1fr); align-items:end }
 .loops i { grid-column:span 2; height:83%; margin:0 24%; border:solid 2px #743b23; border-bottom:none; border-radius:50px 50px 0 0 }
-.loops i.corner { grid-column:span 1; width:100%; margin-left:47%; height:100%; border-left:2px solid #743b23; border-top-right-radius:100%; border-right:0; border-top-left-radius:40%; position:relative }
-.loops i.corner::after { content:''; position:absolute; width:44%; height:105%; right:0; top:88%; border-right:2px solid #743b23; border-bottom:2px solid #743b23; border-radius:0 0 80% }
+/* Center a circle on the board corner and hide the quarter inside the market. */
+.loops i.corner {
+  position:absolute;
+  grid-column:7;
+  top:100%;
+  left:50%;
+  margin:0;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  border:2px solid #743b23;
+  border-radius:50%;
+  transform:translateY(-50%);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 100%,50% 50%,0 50%);
+}
 #controls { padding:22px; background:var(--panel); border-radius:20px; border:1px solid var(--line); overflow-wrap:anywhere }
 #controls p,#list p,#status { margin:0 0 8px }
 #status:empty,#requests:empty { display:none }
