@@ -149,6 +149,17 @@ function drawBoard(game, active) {
   }
 }
 
+const dirhamForms = new Intl.PluralRules('ru');
+
+function addCoins(parent, amount) {
+  const unit = {one:'дирхам', few:'дирхама', many:'дирхамов'}[dirhamForms.select(amount)];
+  const money = add(parent, 'span', amount, 'money');
+  const coin = add(money, 'span', '', 'coin');
+  coin.setAttribute('role', 'img');
+  coin.setAttribute('aria-label', unit);
+  money.title = amount + ' ' + unit;
+}
+
 function drawPlayers(players, game) {
   const panel = $('players');
   panel.replaceChildren();
@@ -158,8 +169,11 @@ function drawPlayers(players, game) {
     if (players.length === 2 && game) swatch(row, index + 2);
     add(row, 'strong', p.name + (channel && channel.uid === p.uid ? ' · вы' : ''));
     if (channel && !online[p.uid]) add(row, 'small', 'вне сети');
-    if (game) add(row, 'span', p.coins + ' дх · ковров ' + p.left);
-    else if (index && host()) button(row, 'Убрать', () =>
+    if (game) {
+      const balance = add(row, 'span', '');
+      addCoins(balance, p.coins);
+      balance.append(' · ковров ' + p.left);
+    } else if (index && host()) button(row, 'Убрать', () =>
       commit({...room, players: players.filter(x => x.uid !== p.uid)}), 'link');
   });
 }
@@ -191,7 +205,11 @@ function drawControls(game, active) {
     const ranking = scores(game);
     const winners = ranking.filter(p => p.total === ranking[0].total && p.coins === ranking[0].coins);
     add(panel, 'h2', 'Победа · ' + winners.map(p => p.name).join(', '));
-    for (const p of ranking) add(panel, 'div', p.name + ' · ' + p.tiles + ' клеток + ' + p.coins + ' дх = ' + p.total);
+    for (const p of ranking) {
+      const result = add(panel, 'div', p.name + ' · ' + p.tiles + ' клеток + ');
+      addCoins(result, p.coins);
+      result.append(' = ' + p.total);
+    }
     if (host()) button(panel, 'Реванш', () => commit({...room, game:start(room.players)}), 'primary');
     return;
   }
@@ -202,8 +220,11 @@ function drawControls(game, active) {
   add(info, 'span', labels[game.color] + ' ковёр');
   if (game.last) {
     const {steps, amount, owner, by} = game.last;
-    add(panel, 'small', game.players[by].name + ' · на кубике ' + steps +
-      (amount ? ' · ' + amount + ' дх → ' + game.players[owner].name : ' · без оплаты'));
+    const report = add(panel, 'small', game.players[by].name + ' · на кубике ' + steps + ' · ');
+    if (amount) {
+      addCoins(report, amount);
+      report.append(' → ' + game.players[owner].name);
+    } else report.append('без оплаты');
   }
   if (!active) {
     add(panel, 'p', game.phase === 'roll' ? 'Выбор направления…' : 'Выкладка ковра…');

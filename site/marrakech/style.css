@@ -70,6 +70,23 @@ label input { font-size:16px; margin-top:6px; color:var(--paper) }
 .row { padding:13px 0; border-bottom:1px solid var(--line); font-size:14px; gap:9px }
 .row strong { margin-right:auto; overflow-wrap:anywhere; max-width:50% }
 .row.active strong,#status { color:var(--lime) }
+.money { display:inline-flex; align-items:center; gap:.3em; white-space:nowrap; font-variant-numeric:tabular-nums }
+.coin {
+  display:inline-grid;
+  place-items:center;
+  width:1.12em;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:linear-gradient(140deg,#fff1a7 5%,#ffc753 50%,#e49322);
+  box-shadow:inset 0 0 0 1px #ffdb77, inset 0 0 0 2px #b9731e, 0 1px 0 #915115;
+}
+.coin::before {
+  content:'';
+  width:51%;
+  aspect-ratio:1;
+  background:#975418;
+  clip-path:polygon(50% 0,65% 16%,85% 15%,84% 35%,100% 50%,84% 65%,85% 85%,65% 84%,50% 100%,35% 84%,15% 85%,16% 65%,0 50%,16% 35%,15% 15%,35% 16%);
+}
 .swatch { display:inline-block; width:28px; height:28px; border-radius:6px; vertical-align:middle; box-shadow:0 0 0 1px #ffffff38 }
 .row .swatch + .swatch { margin-left:-15px; transform:translateY(4px) }
 .buttons { flex-wrap:nowrap; gap:7px }
