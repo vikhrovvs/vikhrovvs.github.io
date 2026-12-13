@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <title>Марракеш · Игра за столом</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../project-nav.css?v=1">
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <a class="projects-back" href="../">← Проекты</a>
+    <button class="link" id="rules">Как играть</button>
+  </header>
+  <main>
+    <section id="home">
+      <div class="hero">
+        <img src="./souk.webp" alt="Ковровый рынок на закате">
+        <div class="welcome">
+          <p class="kicker">Настольная игра · 2–4 игрока</p>
+          <h1>Марракеш</h1>
+          <p>Расстилайте ковры на рынке, собирайте дирхамы и следите, куда ступит Ассам.</p>
+          <form id="enter">
+            <label>Ваше имя<input id="name" autocomplete="nickname" maxlength="24" placeholder="Имя за столом" required></label>
+            <button id="create" class="primary">Создать онлайн-стол</button>
+            <div class="join">
+              <input aria-label="Код стола" id="code" maxlength="9" placeholder="Код стола" spellcheck="false" autocapitalize="characters">
+              <button id="join">Войти</button>
+            </div>
+          </form>
+          <button class="link" id="local">Играть за одним экраном →</button>
+        </div>
+      </div>
+      <section class="library">
+        <div class="line"><h2>Мои партии</h2><button class="link" id="import">Открыть файл</button></div>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <div id="list"></div>
+      </section>
+    </section>
+    <section id="table" hidden>
+      <div class="line toolbar">
+        <button class="link" id="leave">← К столам</button>
+        <strong id="title"></strong>
+        <button id="copy">Пригласить</button>
+        <button id="export" class="link">Скачать партию</button>
+      </div>
+      <p role="status" id="status"></p>
+      <div class="layout" id="play">
+        <div class="frame"><div id="board" aria-label="Рынок"></div></div>
+        <aside>
+          <div id="controls"></div>
+          <div id="players"></div>
+          <div id="requests"></div>
+          <p id="saved"></p>
+        </aside>
+      </div>
+    </section>
+    <p id="notice" role="alert" hidden></p>
+  </main>
+  <dialog id="help">
+    <form method="dialog"><button>Закрыть</button></form>
+    <h2>Как играть</h2>
+    <p>Все начинают с 30 дирхамами. Первым ходит ведущий. Вдвоём у каждого 24 ковра двух цветов в случайном порядке, втроём по 15, вчетвером по 12.</p>
+    <p><b>Выберите направление.</b> Двигайтесь прямо или поверните на четверть оборота. На кубике 1, 2, 2, 3, 3 и 4 шага. На краю поля Ассам следует по дуге. Угловая петля возвращает на ту же клетку с поворотом.</p>
+    <p><b>Оплатите остановку.</b> За чужой ковёр владелец получает по монете за каждую видимую клетку того же цвета, связанную с этой по сторонам. Игра переводит деньги автоматически, максимум остаток кошелька.</p>
+    <p><b>Положите ковёр.</b> Выберите подсвеченную клетку рядом с Ассамом и соседнюю с ней вторую половину. Перекрывать обе половины одного ковра сразу нельзя. Подтвердите выбор.</p>
+    <p>После последнего ковра сложите дирхамы и видимые клетки. При равном счёте выигрывает тот, у кого больше денег. При полном равенстве победа общая.</p>
+    <a href="https://hobbygames.ru/download/rules/Marrakesh_rules_web.pdf" target="_blank" rel="noopener">Правила из коробки ↗</a>
+  </dialog>
+</body>
+</html>
