@@ -1,44 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap');
-:root { color-scheme: dark; --ink:#11130f; --line:#393e34; --paper:#f6f1e7; --muted:#a9ae9f; --lime:#d8ff43; --panel:#1b1e18; }
-* { box-sizing:border-box }
-[hidden] { display:none !important }
-body { margin:0; background:var(--ink); color:var(--paper); font:500 16px/1.55 Manrope,system-ui,sans-serif }
-header, main { width:min(1130px,93%); margin:auto }
-header,.line,.row,.join,.buttons { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
-header,.line { justify-content:space-between }
-header { padding:18px 0 }
-main { padding-bottom:60px }
-h1,h2,h3 { font:600 1.55rem/1.12 Onest,system-ui,sans-serif; margin:0; letter-spacing:-.035em }
-h1 { font-size:clamp(42px,5.6vw,76px); letter-spacing:-.065em }
-p { margin:12px 0 20px; color:var(--muted) }
-button,input { font:inherit; border:1px solid var(--line); padding:12px 17px; color:inherit; background:#262a21; border-radius:12px; min-width:0 }
-button { cursor:pointer; font-weight:700; transition:background .15s, color .15s }
-button:disabled { opacity:.42; cursor:default }
-button:enabled:hover { background:#3a4032 }
-button.primary,button.chosen { background:var(--lime); border-color:transparent; color:var(--ink) }
-button.primary:enabled:hover,button.chosen:enabled:hover { background:#e9ff93 }
-button.link { background:none; padding:7px 0; border:0; font-size:14px; color:#d5d9cd }
-a,button.link:enabled:hover { color:var(--lime); background:none }
-:focus-visible { outline:3px solid var(--lime); outline-offset:3px }
-input { background:var(--ink); width:100% }
-label { font-size:14px; color:var(--muted) }
-label input { font-size:16px; margin-top:6px; color:var(--paper) }
-.hero { display:grid; grid-template-columns:1.04fr 1fr; overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:26px }
-.hero img { width:100%; height:100%; object-fit:cover; min-height:0 }
-.welcome { padding:clamp(30px,5vw,68px); align-self:center }
-.kicker { font:600 12px Onest,sans-serif; text-transform:uppercase; color:var(--lime); letter-spacing:.14em; margin:0 0 16px }
-#enter,.library,#controls,#requests,#list { display:grid; gap:14px }
-#enter { margin:28px 0 12px }
-.join { flex-wrap:nowrap }
-.join input { flex:1 }
-#code { text-transform:uppercase; letter-spacing:.09em }
-#code::placeholder { text-transform:none; letter-spacing:0 }
-.library { margin:32px auto }
-#list button { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; text-align:left }
-#list small { color:var(--muted) }
-.toolbar { padding:10px 0; border-block:1px solid var(--line); margin-bottom:22px }
-#title { margin-right:auto }
-.layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(295px,1fr); gap:clamp(20px,4vw,48px); align-items:start }
+@import url('../tabletop/style.css?v=1');
 .frame { background:linear-gradient(130deg,#efc882,#cf8d51 70%,#ebb876); padding:7.7%; border-radius:4%; box-shadow:inset 0 0 0 4px #b27744,inset 0 0 0 6px #f4d599 }
 #board { position:relative; display:grid; grid-template-columns:repeat(7,1fr); aspect-ratio:1; container-type:inline-size; background:#ab5734; gap:2px; padding:2px; border-radius:1% }
 .tile { position:relative; border:0; padding:0; border-radius:9%; background:linear-gradient(135deg,#edab70,#d07a4d); box-shadow:inset 0 0 10px #9a46294f; opacity:1 !important }
@@ -47,7 +7,6 @@ label input { font-size:16px; margin-top:6px; color:var(--paper) }
 .tile.preview::after { display:none }
 .tile.paid { outline:3px solid #fff9d8; outline-offset:-4px }
 .footstep { position:absolute; top:5%; left:5%; width:30%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:#271d19de; color:#fff; font:600 2.8cqw Onest,sans-serif }
-[inert] { cursor:progress }
 .red { background:#c93232 url(red.webp) center/cover }
 .blue { background:#1795a3 url(blue.webp) center/cover }
 .gold { background:#e7ad22 url(gold.webp) center/cover }
@@ -76,13 +35,6 @@ label input { font-size:16px; margin-top:6px; color:var(--paper) }
   transform:translateY(-50%);
   clip-path:polygon(0 0,100% 0,100% 100%,50% 100%,50% 50%,0 50%);
 }
-#controls { padding:22px; background:var(--panel); border-radius:20px; border:1px solid var(--line); overflow-wrap:anywhere }
-#controls p,#list p,#status { margin:0 0 8px }
-#status:empty,#requests:empty { display:none }
-#players { margin:16px 0 }
-.row { padding:13px 0; border-bottom:1px solid var(--line); font-size:14px; gap:9px }
-.row strong { margin-right:auto; overflow-wrap:anywhere; max-width:50% }
-.row.active strong,#status { color:var(--lime) }
 .money { display:inline-flex; align-items:center; gap:.3em; white-space:nowrap; font-variant-numeric:tabular-nums }
 .coin {
   display:inline-grid;
@@ -99,26 +51,4 @@ label input { font-size:16px; margin-top:6px; color:var(--paper) }
   aspect-ratio:1;
   background:#975418;
   clip-path:polygon(50% 0,65% 16%,85% 15%,84% 35%,100% 50%,84% 65%,85% 85%,65% 84%,50% 100%,35% 84%,15% 85%,16% 65%,0 50%,16% 35%,15% 15%,35% 16%);
-}
-.swatch { display:inline-block; width:28px; height:28px; border-radius:6px; vertical-align:middle; box-shadow:0 0 0 1px #ffffff38 }
-.row .swatch + .swatch { margin-left:-15px; transform:translateY(4px) }
-.buttons { flex-wrap:nowrap; gap:7px }
-.buttons button { flex:1; padding:8px; font-size:24px }
-#saved,small { font-size:13px; color:var(--muted) }
-dialog { width:min(510px,94%); background:var(--panel); color:inherit; border:1px solid var(--line); border-radius:20px; padding:24px }
-dialog form { float:right }
-dialog::backdrop { background:#000b }
-#notice { position:fixed; z-index:5; bottom:12px; width:fit-content; max-width:90%; left:50%; transform:translateX(-50%); background:var(--paper); color:var(--ink); padding:12px 20px; border-radius:14px; box-shadow:0 6px 24px #0006; overflow-wrap:anywhere }
-@media(max-width:780px) {
-  .hero,.layout { grid-template-columns:1fr }
-  .hero img { height:clamp(160px,35vw,275px); object-position:50% 48% }
-  header { padding:9px 0 }
-  .welcome,#controls { padding:20px }
-  .welcome p { margin-bottom:10px }
-  #enter { margin-top:16px }
-  .toolbar { gap:8px; margin-bottom:14px; font-size:14px }
-  .toolbar button { padding:7px; font-size:13px }
-  .layout { gap:16px }
-  .buttons button { font-size:20px }
-  .library h2 { font-size:21px }
 }
