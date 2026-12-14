@@ -6,8 +6,8 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=18'),
-   load('./osm.json?v=18'),load('./landscape.json?v=18')
+   import('./three.module.min.js'),import('./mesh.js?v=19'),
+   load('./osm.json?v=19'),load('./landscape.json?v=19')
  ])
  const D={...terrain,...osm}
  D.compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
