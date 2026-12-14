@@ -6,7 +6,7 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=110'),
+   import('./three.module.min.js'),import('./mesh.js?v=113'),
    load('./osm.json?v=110'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
@@ -24,6 +24,45 @@ async function main(){
  world.add(hemi,sun,sun.target)
  world.background=new T.Color(0x9db2c5);world.fog=new T.FogExp2(0x9db2c5,.0013)
  const {ground,deck,materials,valid,correction,museumLamp}=landscape(T,world,D)
+// A compact colour pass for the walk. ENU coordinates remain fixed as the camera moves.
+ for(const key of ['paving','drift']){
+   const mat=materials[key]
+   mat.customProgramCacheKey=()=> 'ogimachi-113-'+key
+   mat.onBeforeCompile=shader=>{
+     const vary='varying vec3 roadPoint;\n'
+     shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',
+       '#include <begin_vertex>\n roadPoint=position;')
+     shader.fragmentShader=vary+`
+       float roadHash(vec2 q){
+         vec3 t=fract(vec3(q.xyx)*vec3(.1031,.103,.0973));
+         t+=dot(t,t.yzx+33.33);
+         return fract((t.x+t.y)*t.z);
+       }
+       float roadNoise(vec2 p){
+         vec2 f=fract(p),k=floor(p);
+         f=f*f*(3.-2.*f);
+         return mix(mix(roadHash(k),roadHash(k+vec2(1,0)),f.x),
+                    mix(roadHash(k+vec2(0,1)),roadHash(k+vec2(1)),f.x),f.y);
+       }
+     `+shader.fragmentShader.replace('#include <color_fragment>',
+       '#include <color_fragment>\n'+(key==='paving'?`
+         vec2 st=mat2(.969,.247,-.247,.969)*roadPoint.xy;
+         float drag=roadNoise(st*vec2(9.,.95));
+         float puddle=roadNoise(roadPoint.xy*1.1);
+         float grain=roadNoise(roadPoint.xy*42.)-.5;
+         float asphalt=1.-smoothstep(.15,.26,diffuseColor.g);
+         float water=smoothstep(.33,.73,.52*puddle+.48*drag);
+         diffuseColor.rgb*=mix(1.,.86-.43*water+.17*grain,asphalt);
+       `:`
+         vec2 st=vec2(dot(roadPoint.xy,vec2(.31,1.)),roadPoint.z);
+         float strata=roadNoise(st*vec2(1.7,22.));
+         float clumps=roadNoise(st*12.);
+         float stain=1.-smoothstep(.23,.82,diffuseColor.g+.17*(clumps-.5));
+         diffuseColor.rgb*=mix(vec3(1.),vec3(.97,.89,.76)*(.53+.45*strata+.32*clumps),stain);
+       `))
+   }
+ }
+
  const sky=new T.Mesh(new T.SphereGeometry(2900,32,20),new T.ShaderMaterial({
    side:T.BackSide,depthWrite:false,uniforms:{horizon:{value:world.fog.color},zenith:{value:new T.Color()}},
    vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*dir,1.);}`,

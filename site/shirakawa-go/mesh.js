@@ -536,6 +536,13 @@ export function landscape(T,world,D){
      const cap=(u,v)=>{
        const melt=clamp(.24+.63*sin(v*1.14+u*3)+.36*cos(v*4+u*13)+.29*sin(v*7-u*34))
        const cut=clamp((u-.71)*3.45)*melt
+       if(h.id===236248680&&s===1){
+         const edge=clamp((u-.79)/.21)*clamp((Y-Math.abs(v))/.43)
+         const gap=(y,d)=>Math.exp(-(((v-y)/d)**2))
+         const loss=.52*gap(-5.7,.82)+.24*gap(-7.3,.46)+.34*gap(1.42,1.13)+.58*gap(5.62,.43)+.28*gap(7.21,.36)
+         const pull=edge*(.098+loss+.052*sin(v*4.6)+.036*cos(v*19))
+         return roof(u-cut*.026-pull/R,v,depth+.36+.05*sin(v*1.71+u*5)+.06*cos(v*3.1-u*8)+.045*sin(v*6)*u+.085*sin(v*.87+u*14)-cut*.14)
+       }
        return roof(u-cut*.026,v,depth+.36+.06*sin(v*1.71+u*5)+.042*cos(v*3.1-u*8)+.045*sin(v*6)*u+.085*sin(v*.87+u*14)-cut*.14)
      }
      quad('reed',0x3e291c,roof(0,-Y),roof(0,Y),roof(1,Y),roof(1,-Y))
@@ -551,7 +558,14 @@ export function landscape(T,world,D){
      for(let i=0;i<n;i++){
        const v=mix(-Y,Y,i/n),v1=mix(-Y,Y,(i+1)/n)
        quad('reed',pick(straw),roof(1,v),roof(1,v1),roof(1,v1,depth),roof(1,v,depth))
-       quad('snow',snow,roof(1,v,depth),roof(1,v1,depth),cap(1,v1),cap(1,v))
+       if(h.id===236248680&&s===1){
+         const under=y=>{
+           const p=cap(1,y),r=roof(1,y,depth)
+           return [p[0],p[1],r[2]+pitch*hypot(p[0]-r[0],p[1]-r[1])]
+         }
+         quad('reed',0x604129,roof(1,v,depth),roof(1,v1,depth),under(v1),under(v))
+         quad('snow',snow,under(v),under(v1),cap(1,v1),cap(1,v))
+       }else quad('snow',snow,roof(1,v,depth),roof(1,v1,depth),cap(1,v1),cap(1,v))
        for(let j=0;j<m;j++){
          const t=j/m,t1=(j+1)/m
          quad('mantle',snow,cap(t,v),cap(t1,v),cap(t1,v1),cap(t,v1))
@@ -1030,8 +1044,10 @@ export function winter(api, shells) {
          return [[-.19,-.01],[-.09,.064],[-.03,.22],[.015,.38],[.075,.56],[.18,.82],
                  [.31,.96],[.44,1],[.59,.94],[.76,.73],[.94,.37],[1.14,-.16]].map(([r,k])=>{
            const [x,y]=add(edge,[-b,a],s*(w*r+.24*j+grit*(1-smooth(r*1.86))))
+           const zone=f.id===1268046903?smooth((q[1]+336)/9)*smooth((-231-q[1])/9)*fade:0
+           const relief=zone*(.133*sin(q[1]*2.7+j*5)+.086*cos(q[1]*4.1+s)+.06*sin(q[1]*11.2))
            const h=(big?.79:.54)*k*(.94+.5*j+.52*swell(x,y)+grit*(1-smooth(r*1.7)))
-           return [x,y,ground(x,y)-.12+fade*api.bank(x,y)*(.236+h)]
+           return [x,y,ground(x,y)-.12+fade*api.bank(x,y)*(.236+h+relief*Math.max(0,k))]
          })
        },'drift',[0x656359,0x847f73,0x9c9b8e,0xb4b7b1,0xcbd6de,0xdbe5ec,snow,snow,snow,snow,0xdbe6ee])
      }
