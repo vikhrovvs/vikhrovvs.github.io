@@ -413,6 +413,371 @@ async function main(){
  world.add(hemi,sun,sun.target)
  world.background=new T.Color(0x9db2c5);world.fog=new T.FogExp2(0x9db2c5,.0013)
  const {ground,deck,materials,valid,correction,museumLamp}=landscape(T,world,D)
+{
+// R1.17. Per boulder: station fraction, radius, retained snow, phase,
+// inset, exposed height, tilt, gravel count and ice. Rounded from the
+// R1.17 Cycles layout (wada_shore.py, seed 171205), in ENU metres.
+const shorelineGroups = [
+  [
+    [0.09,0.4,0.63,2.9662,0.4516,0.2279,0.1106,7,1],
+    [0.24,0.56,0.52,2.1383,0.4007,0.3646,0.0313,3,0],
+    [0.36,0.26,0,1.373,0.4668,0.1542,0.0598,8,1],
+    [0.56,0.49,0.93,3.1463,0.4194,0.3162,-0.0529,4,1],
+    [0.68,0.27,0.25,5.8509,0.4533,0.1596,0.1284,3,1],
+    [0.76,0.43,0.72,4.4877,0.3475,0.2505,-0.0526,9,0],
+    [0.855,0.52,0.56,1.1856,0.3935,0.3374,-0.1108,5,0],
+    [0.91,0.31,0.14,1.2133,0.4538,0.1622,-0.1263,4,1]
+  ],
+  [
+    [0.12,0.42,0.65,1.7792,0.4294,0.2418,0.133,7,1],
+    [0.21,0.57,0.97,3.7311,0.4668,0.3148,-0.053,9,1],
+    [0.29,0.28,0,5.1983,0.42,0.2097,0.1247,7,1],
+    [0.48,0.44,0.53,5.6262,0.4435,0.2479,0.0627,9,0],
+    [0.59,0.27,0.26,4.5466,0.401,0.1563,0.0065,9,1],
+    [0.81,0.57,0.74,4.3658,0.4017,0.329,-0.0685,8,1],
+    [0.89,0.36,0,5.0059,0.4272,0.212,0.0416,9,0]
+  ],
+  [
+    [0.066,0.43,0.53,6.0247,0.3925,0.2729,-0.1567,9,1],
+    [0.132,0.53,0.74,2.0997,0.3994,0.3708,0.1445,5,1],
+    [0.193,0.24,0,2.2396,0.4629,0.125,0.1396,8,1],
+    [0.337,0.46,0.74,4.8096,0.4005,0.2604,0.0534,5,0],
+    [0.411,0.58,0.91,5.3897,0.4285,0.4098,-0.0367,8,1],
+    [0.47,0.32,0.28,6.0242,0.4428,0.2169,-0.0548,9,0],
+    [0.535,0.26,0,2.1502,0.3891,0.1571,0.0987,7,1],
+    [0.643,0.56,0.76,2.2773,0.3714,0.3451,0.0202,4,1],
+    [0.712,0.35,0.15,3.0239,0.3598,0.1748,0.0143,5,0],
+    [0.891,0.45,0.82,0.7756,0.3921,0.2926,0.1532,3,0]
+  ],
+  [
+    [0.121,0.47,0.54,0.3714,0.4545,0.265,-0.0886,8,1],
+    [0.27,0.35,0.41,5.9571,0.3915,0.2591,-0.1059,6,1],
+    [0.56,0.47,0.83,0.752,0.3645,0.339,0.1189,3,0],
+    [0.674,0.32,0,5.2193,0.3849,0.2302,-0.0217,6,0],
+    [0.78,0.58,0.51,5.5642,0.4364,0.3506,-0.1086,6,0],
+    [0.88,0.29,0,6.1673,0.3869,0.1955,-0.1514,4,0]
+  ]
+]
+
+// Retain the outer return, draw back only the water-facing edge of the
+// underlying blanket. Reuse shared normals across the unindexed triangle soup.
+function undercutPond(world){
+ const obj=world.children.find(o=>o.name==='powder'&&o.geometry.attributes.position.count===73752)
+ if(!obj||obj.userData.shore117)return
+ const g=obj.geometry,pos=g.attributes.position,v=pos.array,normal=g.attributes.normal
+ const n=260*84
+ if(v[0]<113||v[0]>115||v[1]<-230||v[1]>-227)return
+ const weights=[.64,.94,1,.97,.85,.58,.31,0,0,0,0,0,0,0,0]
+ const lift=[0,0,.026,.057,.085,.097,.079,.053,.031,.011,0,0,0,0,0]
+ const {sin,min,max,hypot}=Math
+ for(let i=0;i<n;i+=84){
+   for(let j=0;j<2;j++){
+     const off=3*(i+42+j),x=v[off],y=v[off+1]
+     const q=.52*sin(2.54*x+.39*y)+.31*sin(2.93*y+.7*x)+.17*sin(7.43*x-5.73*y)
+     const amount=max(.02,min(.445,.235+.24*q))
+     for(let k=0;k<10;k++)for(const p of (j?[1,2,3]:[0,4,5])){
+       const idx=3*(i+k*6+p),r=k+(p>=2&&p<=4?1:0)
+       v[idx]+=amount*weights[r]*(x-v[idx])
+       v[idx+1]+=amount*weights[r]*(y-v[idx+1])
+       v[idx+2]+=q*lift[r]
+     }
+   }
+ }
+ const sums=new Map(),refs=[]
+ for(let i=0;i<n*3;i+=9){
+   const a=v[i+3]-v[i],b=v[i+4]-v[i+1],c=v[i+5]-v[i+2]
+   const d=v[i+6]-v[i],e=v[i+7]-v[i+1],f=v[i+8]-v[i+2]
+   const x=b*f-c*e,y=c*d-a*f,z=a*e-b*d
+   for(let j=i;j<i+9;j+=3){
+     const key=v[j]+','+v[j+1]+','+v[j+2]
+     let w=sums.get(key)
+     if(!w){w=[0,0,0];sums.set(key,w)}
+     w[0]+=x;w[1]+=y;w[2]+=z;refs.push(w)
+   }
+ }
+ for(let i=0;i<n;i++){
+   const [x,y,z]=refs[i],r=hypot(x,y,z)||1
+   normal.setXYZ(i,x/r,y/r,z/r)
+ }
+ pos.needsUpdate=normal.needsUpdate=true
+ g.computeBoundingBox();g.computeBoundingSphere()
+ obj.userData.shore117=true
+}
+
+function addShore(T,world,D,ground){
+ const pond=D.ponds.find(o=>o.id===586014673),level=D.detail.ponds[586014673]
+ if(!pond||!Number.isFinite(level))return []
+ const existing=world.children.filter(o=>o.userData.wadaShore117)
+ if(existing.length)return existing
+ undercutPond(world)
+ const {sin,cos,hypot,PI,max}=Math
+ let state=171205
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ const types=['stone','ice','snow'],bins=types.map(()=>({p:[],c:[],indices:[]}))
+ const palette=[0x302e29,0x423e36,0x484946,0x3e3930,0x53504a]
+ const color=new T.Color()
+ for(let k=0;k<4;k++){
+   const [x,y]=pond.p[k],[u,v]=pond.p[(k+1)%4]
+   const L=hypot(u-x,v-y),dx=(u-x)/L,dy=(v-y)/L
+   function point(bin,s,r,z,c,f){
+     bin.p.push(x+dx*s+dy*r,y+dy*s-dx*r,level+z)
+     color.setHex(c).multiplyScalar(f)
+     bin.c.push(color.r,color.g,color.b)
+   }
+   function lump(type,s,r,z,w,d,b,h,tilt,phase,n){
+     const bin=bins[type],base=bin.p.length/3,idx=bin.indices
+     const c=type===2?0xe6eef7:palette[Math.floor(rand()*palette.length)]
+     const profile=type===2?[[-.84,.45],[-.53,.81],[-.18,.98],[.09,1],[.42,.94],[.71,.81],[.91,.54]]:
+                              [[-.95,.28],[-.67,.76],[-.28,.97],[.12,1],[.62,.85],[.91,.53]]
+     point(bin,s,r,z-b,c,.5)
+     let off
+     for(const [f,t] of profile){
+       off=bin.p.length/3
+       for(let i=0;i<n;i++){
+         const a=-2*PI*i/n
+         const rr=t*(1+.082*sin(3*a+phase)+.061*sin(5*a+f+phase)+.032*sin(8*a+2*f-phase))
+         const x=w*rr*cos(a),y=d*rr*sin(a)
+         const p=z+f*(f<0?b:h)+x*tilt+h*.087*rr*sin(2*a+phase+f)
+         point(bin,s+x,r+y+.08*x,p,c,type===2?.86+.14*f:.77+.23*f+.11*sin(5*a+phase))
+         const l=off+i,m=off+(i+1)%n
+         if(off===base+1)idx.push(base,m,l)
+         else idx.push(l-n,m-n,m,m,l,l-n)
+       }
+     }
+     const tip=bin.p.length/3
+     point(bin,s,r,z+h,c,1)
+     for(let i=0;i<n;i++)idx.push(off+i,off+(i+1)%n,tip)
+   }
+   for(const [f,w,cap,phase,inset,h,tilt,num,ice] of shorelineGroups[k]){
+     const s=L*f
+     lump(0,s,inset,.016,w,.81*w,.29,h,tilt,phase,14)
+     if(cap)lump(2,s-.037,inset-.091,.016+h*.83,w*(.81+.35*cap),w*(.54+.35*cap),.116,
+                 w*(.19+.44*cap),tilt*.61,phase+.34,20)
+     for(let j=0;j<num;j++){
+       const x=s+(rand()-.5)*w*2.9,r=.045+.184*rand()**1.8
+       lump(0,x,inset+.41*w+.174*rand(),-.024,r,r*.86,.11,r*.82+.023,.31*(rand()-.5),phase+j,8)
+     }
+     if(!ice)continue
+     const bin=bins[1]
+     for(let i=0;i<=24;i++){
+       const t=i/24,x=s+(t-.5)*2.42*w,j=bin.p.length/3
+       const a=.282+.055*sin(18*x)
+       const b=max(a+.034,(.532+.38*w+.053*sin(14*x+phase)+.021*sin(48*x)+.045*rand())*sin(PI*t)**.33+.085)
+       for(const [r,z,c] of [[a,-.028,0x435961],[a+.012,.006,0x638089],[.4*a+.6*b,.018,0xa0b7bc],
+                             [b,.005+.009*rand(),0x859eab],[b-.009,-.026,0x334950]])
+         point(bin,x,r,z,c,.87+.13*rand())
+       if(i)for(let k=0;k<5;k++){
+         const l=j+k,m=j+(k+1)%5
+         bin.indices.push(l-5,m-5,m,m,l,l-5)
+       }
+       if(!i)bin.indices.push(j,j+2,j+1,j,j+3,j+2,j,j+4,j+3)
+       if(i===24)bin.indices.push(j,j+1,j+2,j,j+2,j+3,j,j+3,j+4)
+     }
+   }
+ }
+ return bins.map(({p,c,indices},i)=>{
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+   g.setAttribute('color',new T.Float32BufferAttribute(c,3))
+   g.setIndex(indices);g.computeVertexNormals()
+   const m=new T.MeshStandardMaterial({vertexColors:true,roughness:[.36,.24,.87][i],side:T.DoubleSide})
+   const o=new T.Mesh(g,m)
+   o.name='Wada shore · '+types[i]
+   o.castShadow=i!==1;o.receiveShadow=true;o.userData.wadaShore117=true
+   world.add(o)
+   return o
+ })
+}
+
+addShore(T,world,D,ground)
+}
+{
+// R1.17 derived view. Same local coordinates as joinery.mjs.
+// Snow accumulation and fastenings are interpretation, independent of R2.
+function addPorch(T,world,D,ground){
+ const W=D.detail.wada,h=D.buildings.find(o=>o.id===W.id)
+ const [cx,cy]=h.center,z=ground(cx,cy),a=h.ridge_deg*Math.PI/180
+ const s=Math.sin(a),c=Math.cos(a)
+ const P=(u,d,t)=>[cx-(W.width/2+d)*s+(u-2.78)*c,cy+(W.width/2+d)*c+(u-2.78)*s,z+t]
+ const pitch=1.1/2.08
+ const near=(a,b)=>Math.abs(a-b)<.001
+
+ // Remove just the two sheet faces and two squared snow beams. Refuse a
+ // different base model rather than drawing a second coincident canopy.
+ function oldCorner(x,y,v){
+   if(x<124||x>129||y< -235||y> -229)return false
+   const u=Math.abs((x-cx)*c+(y-cy)*s+2.78),d=(cx-x)*s+(y-cy)*c-W.width/2,t=v-z
+   if(near(d,0)||near(d,2.86))return (near(u,0)||near(u,2.08))&&near(t,4.18-pitch*u)
+   if(!near(Math.abs(d-2.86),.096))return false
+   return near(u,.045)&&near(Math.abs(t-4.18),.085)||
+     near(Math.abs(u-2.08),.045)&&near(Math.abs(t-3.08),.085)
+ }
+ const edits=[]
+ for(const mesh of world.children){
+   if(mesh.name!=='snow'||mesh.geometry.index)continue
+   const attrs=mesh.geometry.attributes,pos=attrs.position.array,cut=[]
+   for(let i=0;i<pos.length;i+=9){
+     if(oldCorner(pos[i],pos[i+1],pos[i+2])&&oldCorner(pos[i+3],pos[i+4],pos[i+5])&&
+        oldCorner(pos[i+6],pos[i+7],pos[i+8]))cut.push(i/3)
+   }
+   if(cut.length)edits.push({mesh,attrs,cut})
+ }
+ const removed=edits.reduce((n,e)=>n+e.cut.length,0)
+ if(removed!==28)throw Error('Wada snow topology changed: '+removed)
+ for(const {mesh,attrs,cut} of edits){
+   const g=new T.BufferGeometry()
+   for(const [key,attr] of Object.entries(attrs)){
+     const n=attr.itemSize,src=attr.array,dst=new src.constructor(src.length-cut.length*3*n)
+     let start=0,out=0
+     for(const i of cut){
+       dst.set(src.subarray(start,i*n),out)
+       out+=i*n-start
+       start=(i+3)*n
+     }
+     dst.set(src.subarray(start),out)
+     g.setAttribute(key,new T.BufferAttribute(dst,n,attr.normalized))
+   }
+   mesh.geometry.dispose()
+   mesh.geometry=g
+ }
+
+ const groups={},palette=new Map()
+ function face(k,tint,...corners){
+   const b=groups[k]??={positions:[],colors:[]}
+   if(!palette.has(tint))palette.set(tint,new T.Color(tint).toArray())
+   for(const i of (corners.length===3?[0,1,2]:[0,1,2,0,2,3])){
+     b.positions.push(...P(...corners[i]))
+     b.colors.push(...palette.get(tint))
+   }
+ }
+ function strip(k,tint,r1,r2){
+   for(let i=1;i<r1.length;i++)face(k,tint,r1[i-1],r1[i],r2[i],r2[i-1])
+ }
+ function plank(l,r,b,f,v,t,col,slope=0,end=col){
+   const ring=d=>[[l,d,v],[l,d,t],[r,d,t+slope],[r,d,v+slope],[l,d,v]]
+   const A=ring(b),B=ring(f)
+   strip('wood',col,A,B)
+   face('wood',end,...B.slice(0,4))
+   face('wood',col,...A.slice(0,4).reverse())
+ }
+ function bolt(u,d,t){
+   const ring=(y,r)=>Array.from({length:7},(_,i)=>[u+r*Math.cos(i*Math.PI/3),y,t+r*Math.sin(i*Math.PI/3)])
+   const A=ring(d,.018),B=ring(d+.015,.014)
+   strip('iron',0x584b3e,A,B)
+   for(let i=0;i<6;i++)face('iron',0x756453,[u,d+.015,t],B[i+1],B[i])
+ }
+
+ // A soft ridge and rolled rim. Shared coordinates at both outer corners.
+ function cap(u,d,k=0){
+   const edge=Math.abs(u)>2.079,front=d>2.859
+   const over=.077+.015*Math.sin(u*11+d*4)+.011*Math.cos(u*6-d*8)
+   const t=3.98-pitch*Math.hypot(u,.052)
+   const cover=.239+.019*Math.cos(3*u+d)+.013*Math.sin(7*u-4*d)
+   const lip=[0,.73,1,.85,0][k]*over
+   const drop=[0,.034,.095,.16,cover+(front?-.084:.025)][k]
+   return [u+(edge?Math.sign(u)*lip:0),d+(front?lip:0),t+cover-drop]
+ }
+ const across=Array.from({length:25},(_,i)=>(i-12)*2.08/12)
+ const out=Array.from({length:9},(_,i)=>2.86*i/8)
+ let prev
+ for(const d of out){
+   const row=across.map(u=>cap(u,d))
+   if(prev)strip('snow',0xe8eff4,prev,row)
+   prev=row
+ }
+ for(let k=1;k<=4;k++){
+   const col=[0,0xe2ebf3,0xdbe7f0,0xcad9e6,0xb7c9d9][k]
+   const row=across.map(u=>cap(u,2.86,k))
+   strip('snow',col,prev,row)
+   prev=row
+   for(const sign of [-1,1]){
+     const side=m=>out.map(d=>cap(sign*2.08,d,m))
+     strip('snow',col,side(sign>0?k-1:k),side(sign>0?k:k-1))
+   }
+ }
+ for(const sign of [-1,1]){
+   const x=sign*1.48
+   for(const t of [.755,2.47]){
+     plank(x-.048,x+.048,2.195,2.209,t,t+.225,0x382e29)
+     for(const delta of [.039,.186])bolt(x,2.208,t+delta)
+   }
+   // Lower eave boards, sawn ends, and paired rake strips.
+   const edge=sign*2.037
+   plank(edge-.068,edge+.068,.025,2.891,2.723,2.89,0x503425,0,0x896348)
+   for(const u of [1.71,1.94]){
+     const t=3.98-u*pitch-.137
+     plank(sign*u-.054,sign*u+.054,.11,3.012,t-.103,t+.026,0x513427,0,0x91694c)
+     bolt(sign*u,3.011,t-.039)
+   }
+   for(const [a,b,col] of [[-.101,-.061,0x654431],[.027,.085,0x805939]]){
+     const l=sign>0?.004:-2.119,r=sign>0?2.119:-.004,t=3.98-pitch*Math.abs(l)
+     plank(l,r,2.954,2.983,t+a,t+b,col,-pitch*sign*(r-l))
+   }
+   for(const u of [.22,.87,1.41,1.94])bolt(sign*u,2.982,4.036-u*pitch)
+   for(const d of [.45,.961,1.045,1.83,2.301,2.365,2.56]){
+     const [u,y,t]=cap(sign*2.08,d,3)
+     const r=.009+.01*Math.abs(Math.cos(d*19))
+     const tip=[u+.006*Math.sin(y),y+.005,t-.13-.169*Math.abs(Math.sin(d*21))]
+     const ring=i=>[u+r*Math.cos(i*Math.PI/3),y+r*Math.sin(i*Math.PI/3),t+.019]
+     for(let i=0;i<6;i++)face('ice',0xb7cdda,tip,ring(i+1),ring(i))
+   }
+
+   // Snow rests on the board ends and blends out below the ground surface.
+   // The open centre remains untouched, including the raised tread lips.
+   prev=null
+   for(const [d,t] of [[.58,.546],[.96,.546],[1.35,.546],[1.7,.546],[1.93,.546],
+       [2.26,.546],[2.385,.546],[2.44,.39],[2.6,.39],[2.718,.39],[2.78,.26],
+       [2.94,.26],[3.049,.26],[3.115,.13],[3.245,.13],[3.38,.13],[3.48,.01],[3.69,-.03]]){
+     const inner=d>=1.93&&d<=2.26?1.61:1.298+.088*Math.sin(d*5+sign)
+     const height=.108+.039*Math.cos(d*7+sign)
+     const outside=2.09+.081*Math.sin(d*8+sign)
+     const foot=ground(...P(sign*outside,d,0).slice(0,2))-z-.043
+     const row=[[inner,t-.012],[(inner+1.66)/2,t+height*.56],[1.662,t+height],[1.784,t+height*.62],
+        [(1.784+outside)/2,(t+foot)*.5+.09],[outside,foot]].map(([u,v])=>[sign*u,d,v])
+     if(sign<0)row.reverse()
+     if(!prev){
+       const tail=row.map(([u,d,t])=>[u,d-.19,Math.abs(u)<1.66?.518:
+          ground(...P(u,d-.19,0).slice(0,2))-z-.035])
+       // Close the rear of the small bank down beside the deck.
+       strip('snow',0xd6e0e9,tail,row)
+     }else strip('snow',0xe1eaf2,prev,row)
+     if(prev&&d>3.38){
+       const i=sign<0?row.length-1:0
+       const foot=([u,d])=>[u-sign*.022,d,ground(...P(u-sign*.022,d,0).slice(0,2))-z-.049]
+       face('snow',0xd7e2ec,prev[i],row[i],foot(row[i]),foot(prev[i]))
+     }
+     prev=row
+   }
+   const start=prev.map(([u,d])=>[u,d+.09,ground(...P(u,d+.09,0).slice(0,2))-z-.045])
+   strip('snow',0xdae4ed,prev,start)
+ }
+ const meshes=[]
+ for(const [k,b] of Object.entries(groups)){
+   const geometry=new T.BufferGeometry()
+   geometry.setAttribute('position',new T.Float32BufferAttribute(b.positions,3))
+   geometry.setAttribute('color',new T.Float32BufferAttribute(b.colors,3))
+   geometry.computeVertexNormals()
+   if(k==='snow'){
+     const sums=new Map(),normal=geometry.attributes.normal
+     const keys=Array.from({length:normal.count},(_,i)=>b.positions.slice(i*3,i*3+3).map(v=>v.toFixed(5)).join('/'))
+     keys.forEach((key,i)=>{
+       if(!sums.has(key))sums.set(key,new T.Vector3())
+       sums.get(key).add(new T.Vector3().fromBufferAttribute(normal,i))
+     })
+     keys.forEach((key,i)=>normal.setXYZ(i,...sums.get(key).normalize().toArray()))
+   }
+   const mesh=new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+   mesh.name=k
+   mesh.userData.porch117=true
+   mesh.castShadow=mesh.receiveShadow=true
+   world.add(mesh)
+   meshes.push(mesh)
+ }
+ return meshes
+}
+
+addPorch(T,world,D,ground)
+}
 // A compact colour pass for the walk. ENU coordinates remain fixed as the camera moves.
  for(const key of ['paving','drift']){
    const mat=materials[key]
@@ -602,7 +967,7 @@ function porchHeight(d){
     stop();mode=m
     $('flight').hidden=m!=='aerial'
     $('position').hidden=m==='aerial'
-    $('pond').hidden=m!=='aerial'
+    $('porch').hidden=$('pond').hidden=m!=='aerial'
     $('progress').hidden=m==='aerial'
     $('speed').hidden=m==='aerial'
     backToStreet.hidden=m!=='walk'||!branch
@@ -1564,6 +1929,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
  const waterViews={
+    canopy:[[121.4,-232.44,-6.262],[125.55,-232.12,-5.72],21.5],
     water:[[112.6,-217.2,-6.54],[124,-224,-7.45],25],
     pond:[[112.6,-217.2,-6.54],[133,-230,-1.15],22],
     cover:[[105,-193,-2.15],[133,-228,-1.34],35],
@@ -1577,12 +1943,13 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
     const [x,y,z]=eye.map((v,i)=>v-focus[i])
     orbit=Math.atan2(x,y);elev=Math.atan2(z,Math.hypot(x,y));zoom=Math.hypot(x,y,z)
     shotHome=[eye,target];flight.shot(eye,target)
-    camera.fov=360/Math.PI*Math.atan(18/(lens*Math.max(1,camera.aspect)))
+    camera.fov=name==='canopy'?70:360/Math.PI*Math.atan(18/(lens*Math.max(1,camera.aspect)))
     camera.updateProjectionMatrix()
     if(mode!=='aerial')switchMode('aerial')
     $('guide').hidden=true
     dirty=true
  }
+ $('porch').onclick=()=>waterView('canopy')
  $('pond').onclick=()=>waterView('water')
  const view=location.hash.slice(1)
  if(Object.hasOwn(waterViews,view)){
