@@ -1030,7 +1030,7 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape,wear125},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=137'),
+   import('./three.module.min.js'),import('./mesh.js?v=1371'),
    load('./osm.json?v=118'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
@@ -1731,13 +1731,14 @@ addThatch(T,world,D,ground)
  let mode='aerial',dirty=true,distance=0,playing=false,rate=1,keys=new Set(),drag=null
  let focus=[0,-301,0],orbit=-.31,elev=.56,zoom=808,yaw=0,pitch=.055,lastShadow=null
  const flight=freeCamera(D.grid,ground)
- let shotHome=null
+ let shotHome=null,presets1371=null
  function home(){
     if(shotHome){flight.shot(...shotHome)}
     else flight.reset(focus,orbit,elev,zoom)
     dirty=true
  }
  function leaveShot(){
+    presets1371?.label(null)
     if(shotHome){shotHome=null;camera.fov=51;camera.updateProjectionMatrix()}
  }
  home()
@@ -1928,6 +1929,7 @@ function porchHeight(d){
  }
  function stop(){audioScene.jump();playing=false;$('go').textContent='▶　Идти'}
  function switchMode(m){
+    presets1371?.close()
     if(m!==mode){
        keys.clear();drag=null
        if(document.pointerLockElement===canvas)document.exitPointerLock()
@@ -3632,6 +3634,8 @@ function roadMirror136(T,world,renderer,compact){
     const [eye,target,lens]=waterViews[name]
     const villageStops={...{"fork-arrival": 1, "road-mirror": 1, "fork-back": 1, "fork-grove": 1, "lane-return": 1, "hut-door": 1, "hut-front": 1, "snow-forks": 1, "north-stand": 1, "winter-line": 1, "net": 1, "net-house": 1, "mochi": 1, "mochi-house": 1, "windbreak": 1, "paddy-gate": 1, "north-bend": 1, "field-return": 1},...{"side-road": 1, "gable-pump": 1, "pump-house": 1, "west-turn": 1, "runner": 1, "grain-store": 1, "lane-return": 1, "field-junction": 1, "fork-arrival": 1, "road-mirror": 1, "fork-back": 1, "south-road": 1, "persimmon": 1, "kaki-house": 1, "basket": 1, "wicker-house": 1, "fork-grove": 1, "field-grove": 1, "ditch": 1},...{"cedar-pair": 1, "bend-return": 1, "low-bend": 1, "sled": 1, "gable-pump": 1, "pump-house": 1, "side-road": 1, "runner": 1, "west-turn": 1, "under-pines": 1, "lane-return": 1, "field-junction": 1, "joiner": 1, "joiner-bench": 1, "grain-store": 1, "rice-sacks": 1},...{"crossing": 1, "long-banks": 1, "from-west": 1, "whole-street": 1, "tree-line": 1, "snow-fir": 1, "cedar-pair": 1, "south-bend": 1, "bend-return": 1, "pasture": 1, "field-rail": 1, "low-bend": 1, "barrels": 1, "hall": 1, "sled": 1, "straw": 1},...{"north-return": 1, "upper-yard": 1, "end-lane": 1, "crossing": 1, "snow-road": 1, "long-banks": 1, "from-west": 1, "melt-edge": 1, "whole-street": 1, "paper-light": 1, "covered-door": 1, "engawa": 1, "winter-tree": 1, "persimmon": 1, "tubs": 1, "workshop": 1, "cart": 1, "tea": 1},...{"past-house": 1, "alley-turn": 1, "backwater": 1, "yard-lane": 1, "shed-walk": 1, "north-return": 1, "upper-yard": 1, "end-lane": 1, "water-end": 1, "yards-above": 1, "cut-bank": 1, "byre-view": 1, "toolshed": 1, "firewood": 1, "log-ends": 1, "basket": 1},...{"gate-lane": 1, "kuri-path": 1, "porch-stone": 1, "lane-back": 1, "temple-steps": 1, "canal-turn": 1, "yard-turn": 1, "canal-yard": 1, "branch-wide": 1, "entry-wide": 1, "winter-foot": 1, "reed-foot": 1},...{"temple-way": 1, "drain": 1, "asphalt": 2, "museum-road": 3, "tracks-road": 2, "runoff": 1, "stream-road": 1, "yukigakoi": 1, "binding": 1, "reed-screen": 2},...{"turn": 4, "back": 4, "edge": 4, "approach": 4, "thaw": 4, "lane": 4, "bend": 4},...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
     go(villageStops[name]??(name==='river'?0:4))
+    presets1371.label(name)
+    selected=-1;update()
     focus=target.slice()
     const [x,y,z]=eye.map((v,i)=>v-focus[i])
     orbit=Math.atan2(x,y);elev=Math.atan2(z,Math.hypot(x,y));zoom=Math.hypot(x,y,z)
@@ -3642,6 +3646,76 @@ function roadMirror136(T,world,renderer,compact){
     $('guide').hidden=true
     dirty=true
  }
+// Camera shortcuts reuse the surveyed scene's existing named views.
+ presets1371=(()=>{
+    const menu=$('shotMenu'),toggle=$('shotToggle'),nav=$('shotNav')
+    const buttons=new Map()
+    const names=[]
+    const groups=[["Северная улица", {"winter-line": "Вдоль улицы", "hut-front": "Дом за зеркалом", "hut-door": "Снегоступы", "net-house": "Сушилка с сетью", "mochi": "Ступа для моти", "snow-forks": "Снег на ветвях", "windbreak": "Плетень у поля"}], ["Развилка и дворы", {"road-mirror": "Дорожное зеркало", "persimmon": "Связки хурмы", "wicker-house": "Плетёные корзины", "pump-house": "Двор с насосом", "joiner-bench": "Верстак", "rice-sacks": "Мешки в амбаре", "sled": "Сани"}], ["От улицы к каналу", {"straw": "Снопы", "barrels": "Бочки", "cart": "Тележка", "paper-light": "Бумажный фонарь", "toolshed": "Сарай", "firewood": "Дрова", "canal-yard": "Двор у канала"}], ["Вада и долина", {"canopy": "Крыльцо Вада", "lantern": "Фонарь у входа", "thatch": "Соломенный свес", "water": "Берег пруда", "channel": "Вдоль канала", "river": "Река Сё", "valley-home": "Вся долина"}]]
+    let current=null
+    function close(refocus=false){
+       menu.hidden=true
+       toggle.setAttribute('aria-expanded','false')
+       if(refocus)toggle.focus({preventScroll:true})
+    }
+    function label(name){
+       current=buttons.has(name)?name:null
+       for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===current))
+       $('shotName').textContent=buttons.get(current)?.textContent||''
+       const at=names.indexOf(current)
+       for(const [id,d] of [['shotPrev',-1],['shotNext',1]]){
+          const next=names[(at<0?(d<0?names.length-1:0):(at+d+names.length)%names.length)]
+          $(id).title=buttons.get(next).textContent
+          $(id).onclick=()=>pick(next)
+       }
+    }
+    function pick(name){
+       close(menu.contains(document.activeElement))
+       keys.clear()
+       if(name==='valley-home'){
+          leaveShot()
+          focus=[0,-301,0];orbit=-.31;elev=.56;zoom=808
+          selected=-1;home();update();label(name)
+       }else waterView(name)
+    }
+    for(const [group,entries] of groups){
+       const box=document.createElement('div')
+       box.setAttribute('role','group');box.setAttribute('aria-label',group)
+       const heading=document.createElement('strong')
+       heading.textContent=group
+       box.append(heading)
+       for(const [key,title] of Object.entries(entries)){
+          const b=document.createElement('button')
+          b.type='button';b.textContent=title
+          b.onclick=()=>pick(key)
+          buttons.set(key,b);names.push(key);box.append(b)
+       }
+       menu.append(box)
+    }
+    toggle.onclick=()=>{
+       if(!menu.hidden)return close()
+       menu.hidden=false
+       toggle.setAttribute('aria-expanded','true')
+       const b=buttons.get(current)||buttons.values().next().value
+       b.focus({preventScroll:true})
+       b.scrollIntoView({block:'nearest'})
+    }
+    document.addEventListener('pointerdown',e=>{
+       if(!menu.hidden&&!nav.contains(e.target))close()
+    })
+    document.addEventListener('focusin',e=>{
+       if(!menu.hidden&&!nav.contains(e.target))close()
+    })
+    document.addEventListener('keydown',e=>{
+       if(!menu.hidden){
+          if(e.code==='Escape'){e.preventDefault();close(true)}
+          else if(e.code==='KeyH')close()
+       }
+    })
+    label(null)
+    return {close,label}
+ })()
+
  $('porch').onclick=()=>waterView('canopy')
  $('pond').onclick=()=>waterView('water')
  const view=location.hash.slice(1)
@@ -3697,7 +3771,61 @@ function roadMirror136(T,world,renderer,compact){
  }
  if(view==='wada'){go(4);switchMode('walk')}
  if(view==='lookout'){go(6);switchMode('walk')}
+// Partition large opaque, stationary ENU meshes only after all edits.
+// No new vertices. Each camera, including both reflections and the sun,
+// tests the complete bounds of each cell, including crossing triangles.
+function tiles1371(T,world,inspect){
+ const sizes=new Map([['DEM',600],['snow128',116],['slush',166],['drift',180],['paving',205]])
+ for(const obj of [...world.children]){
+   const cell=sizes.get(obj.name)
+   if(!cell||!obj.isMesh||obj.material.transparent||!obj.visible)continue
+   const g=obj.geometry,p=g.attributes.position.array,idx=g.index?.array
+   const count=idx?.length??p.length/3
+   if(count<210000||g.groups.length||g.drawRange.count!==Infinity)continue
+   const buckets=new Map(),lookup=new Uint16Array(count/3)
+   const groups=[]
+   for(let j=0;j<count;j+=3){
+     const i=3*(idx?idx[j]:j)
+     const key=Math.floor(p[i]/cell)*65536+Math.floor(p[i+1]/cell)
+     let group=buckets.get(key)
+     if(!group){
+        group={id:groups.length,count:0,offset:0,bounds:new T.Box3()}
+        buckets.set(key,group);groups.push(group)
+     }
+     group.count+=3
+     lookup[j/3]=group.id
+   }
+   if(groups.length<2||groups.length>128)continue
+   for(const group of groups)group.indices=new Uint32Array(group.count)
+   for(let j=0;j<count;j+=3){
+     const group=groups[lookup[j/3]],{min,max}=group.bounds
+     for(let q=j;q<j+3;q++){
+       const i=idx?idx[q]:q,k=3*i,x=p[k],y=p[k+1],z=p[k+2]
+       group.indices[group.offset++]=i
+       min.x=Math.min(x,min.x);min.y=Math.min(y,min.y);min.z=Math.min(z,min.z)
+       max.x=Math.max(x,max.x);max.y=Math.max(y,max.y);max.z=Math.max(z,max.z)
+     }
+   }
+   const parts=[]
+   for(const {bounds,indices} of groups){
+     const part=new T.BufferGeometry()
+     for(const key in g.attributes)part.setAttribute(key,g.attributes[key])
+     part.setIndex(new T.BufferAttribute(indices,1))
+     part.boundingBox=bounds
+     part.boundingSphere=bounds.getBoundingSphere(new T.Sphere())
+     part.boundingSphere.radius+=.002
+     const mesh=new T.Mesh(part,obj.material)
+     mesh.name=obj.name;mesh.castShadow=obj.castShadow;mesh.receiveShadow=obj.receiveShadow
+     mesh.renderOrder=obj.renderOrder
+     world.add(mesh);parts.push(mesh)
+   }
+   inspect?.(obj,parts,lookup)
+   world.remove(obj)
+ }
+}
+
  tracks27.prepare()
+ tiles1371(T,world)
  if(view==='sole'){footView27=true;contacts27(900,distance);dirty=true}
  if(['tracks','tracks-repeat','tracks-covered','street-tracks','turn-tracks'].includes(view)){
     const street=view==='street-tracks',turn=view==='turn-tracks'

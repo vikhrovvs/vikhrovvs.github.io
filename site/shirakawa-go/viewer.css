@@ -131,3 +131,29 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
   #conditions button{padding:6px 7px}
   #conditions #flurries{margin-left:2px;gap:3px}
 }
+
+/* Flight. Keep the scene visible until the camera list is requested. */
+#shotNav{display:flex;align-items:center;gap:3px;flex-shrink:0}
+#shotNav button{border:1px solid #ffffff30;padding:6px 9px;font-size:13px}
+#shotNav #shotToggle{color:#d8ff43;font-weight:600}
+#shotToggle::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 0 9px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(-45deg)}
+#shotToggle[aria-expanded=true]::after{transform:translateY(-3px) rotate(135deg)}
+#shotNav :is(#shotPrev,#shotNext){width:29px;font-size:19px;line-height:18px;padding:5px 0}
+#shotNav button:focus-visible{outline:2px solid #d8ff43;outline-offset:1px}
+#shotName:not(:empty){margin-left:6px;color:#e3e7dd;max-width:145px;text-overflow:ellipsis;overflow:hidden}
+#shotMenu{position:absolute;bottom:calc(100% + 9px);left:0;right:0;margin:auto;max-width:845px;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:17px;
+ max-height:calc(100dvh - 270px);overflow:auto;overscroll-behavior:contain;
+ background:#10150ffa;border:1px solid #ffffff36;border-radius:13px;box-shadow:0 6px 26px #01142640}
+#shotMenu strong{display:block;color:#bbc8b1;font-size:12px;padding:0 8px 8px;white-space:normal}
+#shotNav #shotMenu button{display:block;width:100%;text-align:left;border-color:transparent;padding:7px 8px;white-space:normal}
+#shotMenu button[aria-pressed=true]{background:#d8ff43;color:#10150f}
+#flight>span:first-child{white-space:normal;line-height:1.28;text-wrap:balance}
+@media(min-width:941px){#flight>span:first-child{max-width:290px;font-size:12px}}
+@media(max-width:940px){#flight>span:first-child{display:none}}
+@media(max-width:350px){#shotNav{gap:1px}#shotNav #shotToggle,#flight #home{padding:6px 5px}#flight{gap:2px}}
+@media(max-width:900px){#shotName{display:none}#flight{gap:6px}}
+@media(max-width:790px){#shotMenu{grid-template-columns:repeat(2,minmax(0,1fr));max-width:465px;padding:10px;gap:10px}}
+@media(max-width:670px){#flight>span:first-child,#height{display:none}#shotNav{margin-right:auto}}
+@media(max-width:520px){#flight #porch,#flight #pond{display:none}#shotMenu{gap:6px;padding:7px;max-height:calc(100dvh - 292px)}}
+@media(max-height:520px){#shotMenu{max-height:calc(100dvh - 192px)}}

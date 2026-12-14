@@ -275,24 +275,7 @@ export function landscape(T,world,D){
      if(b.hard29)g.userData.hard29=Uint8Array.from(b.hard29)
      g.computeVertexNormals()
      if(['powder','drift','mantle'].includes(key)){
-       // Average duplicated triangle corners without joining neighbouring objects.
-       const normals=new Map(),vv=g.attributes.position.array,nn=g.attributes.normal.array
-       const hash=i=>Math.round(vv[i]*500)+','+Math.round(vv[i+1]*500)+','+Math.round(vv[i+2]*500)
-       for(let i=0;i<vv.length;i+=3){
-         const id=hash(i),v=normals.get(id)||[0,0,0]
-         if(key==='drift'){
-           if(v.length===3)v.push(0,0,0,0)
-           for(let j=0;j<3;j++)v[3+j]+=g.attributes.color.array[i+j]
-           v[6]++
-         }
-         for(let j=0;j<3;j++)v[j]+=nn[i+j]
-         normals.set(id,v)
-       }
-       for(let i=0;i<vv.length;i+=3){
-         const v=normals.get(hash(i))
-         nn.set(unit(v.slice(0,3)),i)
-         if(v.length>3)for(let j=0;j<3;j++)g.attributes.color.array[i+j]=v[3+j]/v[6]
-       }
+       average1371(g,key==='drift')
      }
      if(key==='bankRock'){
        const p=g.attributes.position
@@ -10788,4 +10771,43 @@ export function grove137(api){
    if(d>.001){n[i]=a/d;n[i+1]=b/d;n[i+2]=c/d}
  }
  return info
+}
+
+// Same 2 mm bins and accumulation order as the reference string Map.
+// Keep sums in double precision until the final Float32 write.
+export function average1371(g,drift){
+ const {position,normal,color}=g.attributes
+ const p=position.array,n=normal.array,c=color.array,count=position.count
+ const size=2**Math.ceil(Math.log2(Math.max(2,count*1.35))),mask=size-1
+ const slots=new Uint32Array(size),ids=new Uint32Array(count)
+ const stride=drift?7:3
+ const sums=new Float64Array(count*stride)
+ let used=0
+ for(let j=0;j<count;j++){
+   const k=3*j,x=Math.round(p[k]*500),y=Math.round(p[k+1]*500),z=Math.round(p[k+2]*500)
+   let h=(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791))&mask
+   while(slots[h]){
+     const i=3*(slots[h]-1)
+     if(Math.round(p[i]*500)===x&&Math.round(p[i+1]*500)===y&&Math.round(p[i+2]*500)===z)break
+     h=(h+1)&mask
+   }
+   if(!slots[h]){slots[h]=j+1;ids[j]=used;used+=stride}
+   const a=ids[j]=ids[slots[h]-1]
+   sums[a]+=n[k];sums[a+1]+=n[k+1];sums[a+2]+=n[k+2]
+   if(drift){
+     sums[a+3]+=c[k];sums[a+4]+=c[k+1];sums[a+5]+=c[k+2];sums[a+6]++
+   }
+ }
+ for(let a=0;a<used;a+=stride){
+   const d=Math.max(1e-8,Math.hypot(sums[a],sums[a+1],sums[a+2]))
+   for(let q=0;q<3;q++){
+     sums[a+q]/=d
+     if(drift)sums[a+3+q]/=sums[a+6]
+   }
+ }
+ for(let j=0;j<count;j++){
+   const k=3*j,a=ids[j]
+   n[k]=sums[a];n[k+1]=sums[a+1];n[k+2]=sums[a+2]
+   if(drift){c[k]=sums[a+3];c[k+1]=sums[a+4];c[k+2]=sums[a+5]}
+ }
 }
