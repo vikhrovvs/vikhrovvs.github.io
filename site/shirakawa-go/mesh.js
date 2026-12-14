@@ -747,7 +747,8 @@ export function landscape(T,world,D){
  const wetStreet=street130(api),panels130=screens130(api)
  const lanes131=yard131(api),feet131=toes131(api)
  const sheds132=byre132(api),stock132=woodpile132(api)
- return {...env,sheds132,stock132,lanes131,feet131,street130:wetStreet,screens130:panels130,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ const cross133=street133(api,lanes131),lots133=[courts133(api),porch133(api),store133(api)]
+ return {...env,cross133,lots133,sheds132,stock132,lanes131,feet131,street130:wetStreet,screens130:panels130,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -5896,4 +5897,880 @@ export function byre132(api){
  }
  flush()
  return report
+}
+
+// R1.33 • ENU, metres. Winter clearing on OSM 27006193 is an interpretation.
+// The walk turns west towards 1268046903. Positive t is the house side.
+export function street133(api,lanes){
+ const {D,T,world,unit,vec,ground,lump,flush}=api
+ const {floor,ceil,hypot,sin,cos,min,max,abs,exp}=Math
+ const clamp=t=>max(0,min(1,t)),ease=t=>clamp(t)**2*(3-2*clamp(t))
+ const step=(a,b,x)=>ease((x-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t
+ const seed=1331412
+ let state=seed
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ function lattice(x,y){
+   let a=Math.imul(x,321317)+Math.imul(y,2134219)+seed|0
+   a=Math.imul(a^(a>>>13),0x7feb352d)
+   a=Math.imul(a^(a>>>16),0x846ca68b)
+   return ((a^(a>>>15))>>>0)/4294967296
+ }
+ function noise(x,y){
+   const i=floor(x),j=floor(y),u=ease(x-i),v=ease(y-j)
+   return mix(mix(lattice(i,j),lattice(i+1,j),u),mix(lattice(i,j+1),lattice(i+1,j+1),u),v)
+ }
+ const full=D.master128,low=D.compact
+ const pavement=world.getObjectByName('paving').geometry,v=pavement.attributes.position.array
+ if(full)pavement.userData.before133=v.slice()
+ const id=27006193,road=D.roads.find(f=>f.id===id),origin=road.p[0]
+ const [a,b]=unit(vec(origin,road.p.at(-1)))
+ const L=hypot(...vec(origin,road.p.at(-1)))
+ const point=(s,t)=>[origin[0]+a*s+b*t,origin[1]+b*s-a*t]
+ const station=([x,y])=>[(x-origin[0])*a+(y-origin[1])*b,(x-origin[0])*b-(y-origin[1])*a]
+ const info={id,classification:'interpretation',seed,length:L,retired:0,clods:0}
+ // Recess exactly this strip, including its two skirts.
+ let index=0
+ for(const f of D.roads){
+   if([26828141,236248800,236248804].includes(f.id))continue
+   const count=18*((f.width>3.5?14:4)+(f.bridge?0:2))*(f.p.length-1)
+   if(f.id===id){
+     for(let i=index;i<index+count;i+=3){v[i+2]-=.26;info.retired++}
+   }
+   index+=count
+ }
+ if(index!==v.length||info.retired!==2880)throw Error('Cross street layout changed')
+ pavement.computeVertexNormals();pavement.attributes.position.needsUpdate=true
+ const south=station([26.97279,-535.064987]),west=station([-1.976,-527.435])
+ const driver=s=>.132*sin(s*.42)+.107*sin(s*.19-.13)
+ function sample(s,t){
+   const [x,y]=point(s,t),g=ground(x,y)
+   const mass=noise(s*.38,t*.61),layer=noise(s*1.72,t*2.7),peel=noise(s*4.55,t*6.4)
+   const chips=noise(s*11.31,t*17.73),dust=noise(s*37,t*36)
+   const rough=.48*mass+.25*layer+.18*peel+.09*chips
+   const side=t>0?1:-1
+   const jog=.1*sin(.52*s)+.068*cos(s*.31)
+   const scatter=.31*(mass-.5)+.165*(layer-.5)+.087*(peel-.5)+.032*(chips-.5)
+   // A plough can push spoil out onto the field at the two wider pockets.
+   const pull=step(.16,1.42,-t)*(.61*step(3.43,.97,abs(s-27.27))+.39*step(2.94,.76,abs(s-8.51)))
+   const blade=abs(t-jog)-1.706+scatter+.055*sin(.265*s+side)-pull
+   // Rounded side openings. The shed has a wider turning area than the door.
+   const door=abs(s-south[0]-.028*(t-2.7))-.985
+   const yard=min(abs(s-west[0])-1.675,abs(s-51.2)-1.96)
+   const gap=min(door,yard,abs(s-.181*t)-.781)
+   const arm=max(gap+scatter*.56,1.02-t)
+   const join=max(abs(s-.021*t)-.79,t+1.02)
+   const cobble=min(arm,join)
+   const edge=min(blade,cobble)-.148*max(0,1-abs(blade-cobble)/.59)**2
+   const erosion=step(-.28,.074,edge)
+   const tire=abs(abs(t-driver(s))-.776)
+   const stria=noise(.63*s,23.72*t),scrub=noise(1.47*s,44.3*t)
+   const rut=step(.24,.067,tire+.109*(stria-.5))
+   const centre=step(.61,.08,abs(t-driver(s)))
+   const crust=step(-.43,.107,blade+.211*(peel-.5))
+   const residue=clamp(.065+.46*centre+.72*crust+.49*(rough-.5)+.298*(stria-.5)-.45*rut)
+   const wet=.142-.014*rut+.01*residue+.015*(layer-.5)+.008*(peel-.5)+.006*(chips-.5)+.005*(scrub-.5)
+   const pack=mix(wet,.156+.012*(dust-.5)+.014*(layer-.5),step(-.34,.08,blade))
+   // Stop the near bank short of the foundations. Feather all margins
+   // below the existing ground, also at both cross streets.
+   const byDoor=step(13,14.4,s)*step(30,28.8,s)
+   const byStore=step(42.4,44.2,s)*step(55.39,53.8,s)
+   const boundary=mix(mix(4.41,4.27,byDoor),2.42+.68*step(.14,-.27,abs(s-west[0])-1.675),byStore)
+   const mask=min(step(-1.51,-.81,s),step(L-1.68,L-2.66,s),
+     step(boundary,boundary-.38,t),step(-4.46,-3.72,t),max(step(-2.51,-1.7,t),step(.85,1.66,s)),
+     max(step(2.93,2.38,t),step(1.13,2.1,s)))
+   const rise=step(-.05,.37+.22*(layer-.5),edge)
+   const plough=step(-.157,.056,edge)*step(.73,.09,edge)
+   const fold=.54+.29*sin(.97*s+1.3*t)+.145*cos(1.43*s-.92*t)
+   const height=(.244+.414*mass+.221*layer+.076*peel+.153*fold)*(side<0?1.09:.86)
+   const settle=step(1.993,.403,edge)*step(55.63,52.92,s)*step(-.49,2.12,s)
+   const leeward=step(.46,1.64,-t)
+   const shelf=mix(1,(.93+.26*sin(.328*s)+.14*cos(.723*s))*(1-1.11*pull),leeward)
+   const crest=step(.29,.64,edge)*step(1.71,.62,edge)*step(3.4,.45,abs(s-30.8))
+   const mound=settle*(height*rise*shelf+(.061+.084*chips)*plough+.34*crest*leeward)
+   const flatten=step(2.89,.34,s)
+   const h=mix(pack,.153,flatten)+mound
+   const Z=g+mix(-.085,h,mask)
+   const dirty=step(-.37,.012,edge)*step(.6,.094,edge)
+   const snow=.641+.274*rough-.081*(1-peel)-dirty*(.128+.154*chips)
+   const loose=clamp(.71*residue+.29*dust+.22*(peel-.5))
+   const base=mix(.035,.372,loose**1.44)*(.896+.174*chips+.14*stria)*(1-.323*rut)
+   const bright=step(-.037,.32,edge+.17*(chips-.5))
+   const rgb=[mix(base*(.87+.18*crust),snow*.912,bright),mix(base*.987,snow*.978,bright),mix(base*(1.07-.199*crust),snow*1.043,bright)]
+   return {p:[x,y,Z],rgb,edge,mask,hard:blade<-.208&&residue<.56}
+ }
+ // Corner between the long lane and the new road has no discontinuous yaw.
+ const route=lanes.walks.beck.path
+ if(route.length!==1656)throw Error('Alley layout changed')
+ route.splice(-43)
+ const [u,w]=station(route.at(-1))
+ const add=(s,t)=>route.push(sample(s,t).p)
+ for(let j=1;j<=75;j++){
+   const k=j/75
+   add(u*(1-k)**2+1.86*k*k,w*(1-k)**2)
+ }
+ const offset=s=>(.136*sin(s*.249)+.097*cos(s*.511)) *step(2,6,s)*step(56,51,s)
+ const stop=L-3.04
+ for(let j=1;j<=1350;j++){
+   const s=mix(1.86,stop,j/1350)
+   add(s,offset(s))
+ }
+ for(const [name,[s,t]] of [['porch133',south],['store133',west]]){
+   const path=[]
+   for(let i=0;i<=104;i++)path.push(sample(s,mix(offset(s),t,i/104)).p)
+   lanes.walks[name]={station:lanes.walks.beck.station,path}
+ }
+ const pitch=full?.036:low?.118:.074
+ const nx=ceil((L+.2)/pitch),ny=ceil(9.03/pitch)
+ // One welded surface across both wheel channels, packed central snow
+ // and the dirty banks. Triangle flags feed the existing R2.9 lookup.
+ const pos=[],rgb=[],idx=[],hard=[],dry=[]
+ for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){
+   const f=sample(-1.61+i*pitch,-4.52+j*pitch),k=pos.length/3
+   pos.push(...f.p);rgb.push(...f.rgb);dry.push(+f.hard)
+   if(i&&j){
+     const n=k-ny-1
+     idx.push(n-1,n,k,k,k-1,n-1)
+     hard.push(+(dry[n-1]+dry[n]+dry[k]>1),+(dry[k]+dry[k-1]+dry[n-1]>1))
+   }
+ }
+ const mesh=new T.BufferGeometry()
+ mesh.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ mesh.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ mesh.setIndex(idx);mesh.computeVertexNormals()
+ const o=new T.Mesh(mesh.toNonIndexed(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ o.name='cross133';o.castShadow=o.receiveShadow=true
+ o.geometry.userData.hard29=Uint8Array.from(hard)
+ world.add(o);mesh.dispose()
+ const tones=[0x8a847a,0x93928a,0x757570,0x56514a,0xb7b9b5,0xd4dce0,0xdbdeda]
+ for(let j=0;j<3900;j++){
+   const s=rand()*54.46+.47,t=(rand()<.49?-1:1)*(1.36+.56*rand())+.09*sin(s*.49)
+   const r=.007+.056*rand()**3,tone=tones[floor(rand()*tones.length)]
+   if(j>=(full?3900:low?400:1260))continue
+   const f=sample(s,t)
+   if(f.edge<-.391||f.edge>.17||f.mask<.99)continue
+   f.p[2]-=.234*r
+   lump('grit133',tone,f.p,r*1.21,r*.56,r*.48,full?6:5);info.clods++
+ }
+ // Snow guides follow F05 in colour. Their individual sites are inferred.
+ info.guides=[]
+ for(const [s,t,tilt,H] of [[11.28,-2.015,-.029,1.54],[30.91,-2.102,.018,1.69]]){
+   const z=ground(...point(s,t))
+   const at=h=>[...point(s+tilt*h,t-.021*h),z+h]
+   info.guides.push(at(H))
+   api.rod('guideMetal133',0x534c42,at(.006),at(H-.945),.031,9)
+   for(let i=0;i<5;i++)api.rod('guideMetal133',i%2?0xdedacc:0x9c3427,at(H-.19*(5-i)),at(H-.19*(4-i)),.021,10)
+   lump('guideSnow133',0xd6e0e5,at(H+.009),.033,.031,.023,8)
+ }
+ flush()
+ return info
+}
+
+// R1.33. West courts along 27006189. The two buildings, eaves, original
+// steps and R1.32 clearings are retained. Garden and produce are synthetic
+// interpretations, not a record of the occupants or their livelihoods.
+export function courts133(api){
+ const {ground,shells,roofs,D,rod,block,lump,quad,tri,flush}=api
+ const {PI,sin,cos,hypot,min,max,ceil}=Math
+ const W='courtsWood133',S='courtsSnow133',K='courtsStone133',R='courtsRope133',M='courtsMetal133'
+ const report={classification:'interpretation',seed:1331412,produceSeed:1353904909,faces:[],fruits:0,vats:0,stays:0}
+ let state=report.seed
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ const choose=a=>a[Math.floor(rand()*a.length)]
+ const full=D.master128,low=D.compact
+ const cedar=[0x865f3a,0x936843,0x805939,0x9b7757,0x725336,0x765431]
+ const rock=[0x797465,0x6a6860,0x848078,0x56574c]
+ const dark=0x493326,ash=0x74573e,hemp=0xb59660,iron=0x45423b,ice=0xe3eef5
+ for(const id of [586010777,976320757]){
+   let F
+   if(id===586010777){
+     const {h,winding,floor}=shells.find(o=>o.h.id===id)
+     const [a,b]=[h.p[3],h.p[0]],length=hypot(a[0]-b[0],a[1]-b[1])
+     const dx=(b[0]-a[0])/length,dy=(b[1]-a[1])/length
+     F=(x,d,z)=>[a[0]+x*dx+winding*d*dy,a[1]+x*dy-winding*d*dx,floor+z]
+   }else{
+     const {P,A,L}=roofs.find(o=>o.h.id===id)
+     F=(x,d,z)=>P(-A-d,x-L,z)
+   }
+   report.faces.push({id,origin:F(0,0,0),out:F(0,1,0)})
+   const base=(x,d)=>ground(...F(x,d,0))-F(x,d,0)[2]
+   const box=(k,c,l,r,d,e,u,v)=>block(k,c,F,l,r,d,e,u,v)
+   const bar=(k,c,a,b,r,n=6,s=r)=>rod(k,c,F(...a),F(...b),r,low?min(5,n):n,s)
+   const snow=(x,d,z,w,t,h)=>lump(S,ice,F(x,d,z),w,t,h,low?6:9)
+   // Closed profile of revolution in the horizontal plane. The hollow
+   // profiles return inwards to an inner floor, avoiding coincident caps.
+   function turn(k,c,x,d,shape,n=low?10:full?28:18){
+     let prev
+     for(let j=0;j<=n;j++){
+       const a=2*PI*j/n
+       const row=shape.map(([r,z])=>F(x+cos(a)*r,d+sin(a)*r,z))
+       if(j)for(let i=1;i<row.length;i++){
+         const col=shape[i][2]??c
+         if(!shape[i-1][0])tri(k,col,prev[i-1],row[i],prev[i])
+         else if(!shape[i][0])tri(k,col,prev[i-1],row[i-1],row[i])
+         else quad(k,col,prev[i-1],row[i-1],row[i],prev[i])
+       }
+       prev=row
+     }
+   }
+   // Soft residue along a rim, interrupted where hands have brushed it.
+   function rim(x,d,z,r,h,start,end){
+     const count=ceil((end-start)*(low?4:full?15:8))
+     let prev
+     for(let j=0;j<=count;j++){
+       const t=j/count,a=start+(end-start)*t
+       const w=min(1,.17+min(t,1-t)*7)*h*(.88+.23*sin(5*a)+.11*sin(13*a))
+       const row=[[-1,-.38],[-.9,.45],[-.41,.84],[.28,1],[.84,.73],[1.08,-.42]]
+         .map(([u,v])=>F(x+cos(a)*(r+w*u),d+sin(a)*(r+w*u),z+w*v))
+       if(j)for(let i=1;i<row.length;i++)quad(S,i===5?0xcadce7:ice,prev[i-1],prev[i],row[i],row[i-1])
+       prev=row
+     }
+   }
+   if(id===586010777){
+     // Open veranda and short overhead reed blinds. Leave the low central
+     // R1.32 landing clear between the garden and the stone basin.
+     for(const x of [2.12,3.52,5.32,6.37]){
+       const z=base(x,.87)
+       box(K,choose(rock),x-.141,x+.141,.74,1.012,z-.11,z+.45)
+       box(W,dark,x-.076,x+.076,.805,.947,z+.37,2.38)
+       bar(W,ash,[x,.876,1.96],[x,.16,2.342],.051)
+       for(const y of [.107,2.134])box(M,iron,x-.082,x+.082,.799,.953,y,y+.036)
+       snow(x,.95,z+.39,.222,.185,.115)
+     }
+     for(const y of [-.146,2.257])box(W,dark,1.953,6.51,.817,.979,y,y+.115)
+     for(let j=0;j<31;j++){
+       const x=1.928+.148*j
+       box(W,choose(cedar),x,x+.143,.029,1.138,-.036,.027)
+       for(const d of [.135,.894])bar(M,iron,[x+.052,d,.016],[x+.052,d,.03],.007)
+       if(j<5||j>23){
+         const tail=j<5?(5-j)/5:(j-23)/7
+         for(let l=0;l<4;l++){
+           const u=x+l*.039
+           snow(u,1.048+.036*sin(9*u),.023,.085+.051*tail,.031+.135*tail,.012+.063*tail+.016*cos(8*u))
+         }
+       }
+     }
+     for(const [x,w,z] of [[2.24,1.174,1.72],[5.446,.812,1.41]]){
+       const n=low?18:full?91:44
+       for(let j=0;j<n;j++){
+         const y=z+(2.279-z)*j/n
+         bar(W,choose(cedar),[x,.942,y],[x+w,.957,y+.016],.53*(2.279-z)/n,5)
+       }
+       for(let k=0;k<4;k++){
+         const t=x+.074+(w-.148)*k/3
+         bar(R,dark,[t,.974,2.286],[t,.983,z-.052],.008,5)
+       }
+       bar(W,0x906f47,[x-.02,.948,z],[x+w+.02,.958,z+.012],.057,9)
+     }
+     // Low lacquered tea table, two folded vermilion cushions and cups.
+     for(const x of [3.82,4.76])for(const d of [.356,.691])
+       box(W,dark,x-.03,x+.03,d-.03,d+.03,.019,.316)
+     box(W,0x593326,3.7,4.88,.248,.783,.311,.364)
+     for(const x of [3.23,5.21]){
+       for(const z of [.036,.082])box(R,z<.05?0x832c21:0xae4934,x-.279,x+.279,.22,.741,z,z+.048)
+       for(const d of [.345,.603])box(R,0xcf8957,x-.28,x+.28,d,d+.018,.124,.133)
+     }
+     for(const x of [4.016,4.54])turn(K,0x8e9691,x,.548,[[0,.364],[.037,.364],[.051,.473],[.043,.475],[.041,.456],[0,.456,0x563925]])
+     turn(M,0x353431,4.276,.443,[[0,.364],[.103,.364],[.144,.437],[.136,.508],[.073,.544],[.08,.561],[.022,.572],[.022,.602],[0,.606]])
+     bar(M,iron,[4.18,.443,.442],[4.044,.443,.57],.041,8,.021)
+     let last
+     for(let j=0;j<=18;j++){
+       const a=j*PI/18,p=[4.276,.443+.146*cos(a),.475+.234*sin(a)]
+       if(last)bar(M,iron,last,p,.011)
+       last=p
+     }
+     // Small evergreen held by yukitsuri. Groups of shoots follow the
+     // descending outer boughs, with separate white caps on exposed pads.
+     const cx=1.107,d=1.058,b=base(cx,d)
+     bar(W,0x493931,[cx,d,b-.07],[cx-.093,d,1.348],.106,9,.036)
+     bar(W,0x856844,[cx+.097,d,b-.04],[cx+.097,d,2.085],.043,8,.027)
+     for(let j=0;j<19;j++){
+       const a=j*2.39,r=.72-.021*j,z=-.46+.088*j
+       const tip=[cx+r*cos(a),d+.82*r*sin(a),z+.083]
+       const fork=[cx-.045,d,z-.19]
+       bar(W,dark,fork,tip,.042,6,.019)
+       for(let k=0;k<(low?3:6);k++){
+         const t=.42+.59*rand(),x=cx+t*r*cos(a)+.11*(rand()-.5),y=d+.82*t*r*sin(a)
+         const q=z+.06*rand()+.081*t
+         // Fine fans break up each pad, leaving the inner twigs in shade.
+         const needles='courtsNeedles133'
+         lump(needles,0x1e302a,F(x,y,q),.119,.09,.062,6)
+         const n=low?8:full?29:16
+         for(let h=0;h<n;h++){
+           const az=2*PI*(h+.26*rand())/n,U=cos(az),V=sin(az)
+           const len=.116+.11*rand(),drop=.118*rand()-.075
+           const pos=(u,w,H)=>F(x+len*u*U-w*V,y+.87*len*u*V+w*U,q+u*drop+H)
+           const c=choose([0x1a3128,0x334a34,0x263b2b,0x415238])
+           const tip=pos(1,0,.022),stem=pos(.13,0,0)
+           tri(needles,c,stem,pos(.51,-.029,-.025),tip)
+           tri(needles,c,stem,tip,pos(.61,.022,.012))
+           for(let j=0;j<(full?6:low?1:3);j++){
+             const u=.47+.47*rand(),r=(j%2?-1:1)*(.019+.025*rand())
+             tri(needles,c,pos(u-.17,0,0),pos(u+.084,r,.022+.026*rand()),pos(u,.009,.012))
+           }
+         }
+         if(k%2===0){
+           snow(x,y,q+.063,.135,.117,.063)
+           for(let i=0;i<6;i++)snow(x+.112*cos(i),y+.091*sin(i),q+.045,.069,.056,.031+.032*rand())
+         }
+       }
+       if(j<11){
+         const apex=[cx+.097,d,1.956+.018*(j%3)]
+         const p=tip.map((v,i)=>(v+apex[i])/2)
+         p[2]-=.033
+         bar(R,hemp,apex,p,.005)
+         bar(R,hemp,p,tip,.005)
+         report.stays++
+       }
+     }
+     for(const z of [1.924,1.949,1.974,1.999])bar(R,hemp,[cx+.097,d,z],[cx+.097,d,z+.021],.054,9)
+     snow(cx+.097,d,2.081,.084,.093,.069)
+     snow(cx,d,b+.315,.709,.534,.322)
+     const q=7.329,v=.834,z=-.055
+     lump(K,0x666356,F(q,v,base(q,v)+.261),.541,.476,.403,10)
+     turn(K,0x777569,q,v,[[0,-.635],[.241,-.635],[.375,-.482],[.426,z-.129],[.409,z],[.315,z+.013],[.296,z-.1],[0,z-.1,0x42545b]])
+     rim(q,v,z,.363,.089,-.42,3.688)
+     bar(W,0xa18251,[q-.47,v-.117,z+.076],[q+.419,v+.105,z+.076],.018)
+     turn(W,0x99713e,q-.213,v-.051,[[0,z+.022],[.082,z+.022],[.082,z+.143],[.069,z+.143],[.069,z+.063],[0,z+.063,0x644731]])
+     continue
+   }
+   // Keep the arrangement independent of the garden's foliage tessellation.
+   state=report.produceSeed
+   // Produce hangs within the open section of the original R1.23 lean-to.
+   // The stone treads at x 2.3–3.8 are left free. A shallow apron below
+   // them beds into the extant side clearing at the R1.32 crossing.
+   for(let j=0;j<2;j++){
+     const d=1.48+j*.301,z=.037-j*.148
+     for(let i=0;i<4;i++){
+       const x=2.284+i*.347
+       box(K,choose(rock),x,x+.34,d-.181,d+.124,base(x,d)-.131,z)
+       if(i===0||i===3)snow(x+(i?.286:.058),d,z+.03,.091,.159,.092)
+     }
+   }
+   const span=[3.956,5.493]
+   for(const x of span){
+     const d=1.32,b=base(x,d)
+     box(K,0x736d5f,x-.12,x+.12,d-.104,d+.137,b-.079,b+.36)
+     bar(W,dark,[x,d,b+.29],[x,d,2.288],.058,7)
+     bar(W,ash,[x,d,1.804],[x,.58,2.172],.037)
+     snow(x,d,b+.367,.178,.117,.091)
+   }
+   for(const d of [1.048,1.323]){
+     bar(W,0x755338,[3.849,d,2.189],[5.587,d,2.189],.042,8)
+     for(const x of span)bar(R,hemp,[x-.048,d,2.189],[x+.048,d,2.189],.046)
+     const n=d>1.3?11:9
+     for(let j=0;j<n;j++){
+       const x=4.047+j*1.345/(n-1)
+       const count=4+Math.floor(rand()*4)
+       let p=[x,d,2.213]
+       for(let i=0;i<count;i++){
+         const y=1.958-.165*i-.042*rand()
+         const q=[x+.035*sin(i*1.81+j),d+.039*cos(j+i*1.35),y]
+         bar(R,0xc0ad7b,p,q,.0034,4)
+         const col=choose([0xcd6030,0xb74923,0xcb5521,0xd97532,0xad441d,0xc06730])
+         const r=.036+.012*rand()
+         turn(R,col,q[0],q[1],[[0,y-.122],[.71*r,y-.101],[r,y-.059],[.85*r,y-.025],[.47*r,y-.017],[0,y-.01,0x614329]],low?5:full?10:7)
+         bar(W,0x55452d,[q[0]-.021,q[1],y-.018],[q[0]+.025,q[1],y],.006,4)
+         p=q
+         report.fruits++
+       }
+     }
+   }
+   for(const x of span)bar(W,0x926b41,[x,.935,2.133],[x,1.44,2.133],.042)
+   // Coopered tubs on timber runners outside the enclosed section. One
+   // retains a split lid under a snow crown, others show their inner staves.
+   for(const [x,d,r,h,lid] of [[6.37,2.22,.379,.81,true],[7.344,2.23,.431,.95,true],[8.276,2.168,.308,.604,false],[9.1,2.204,.362,.732,false]]){
+     const b=base(x,d)+.205
+     for(const sign of [-1,1]){
+       const q=x+sign*r*.56
+       box(W,dark,q-.068,q+.068,d-r-.035,d+r+.035,base(q,d)-.1,b)
+     }
+     const n=low?14:full?32:24
+     const at=(a,t,z)=>F(x+r*t*cos(a),d+r*t*sin(a),b+z*h)
+     for(let i=0;i<n;i++){
+       const a=i*2*PI/n,e=(i+.985)*2*PI/n
+       const col=choose(cedar),z=1+.016*rand()
+       const section=[[.83,0],[.998,z],[.918,z],[.749,.072]]
+       for(let k=1;k<section.length;k++){
+         const p=section[k-1],q=section[k]
+         quad(W,k===3?dark:col,at(a,...p),at(e,...p),at(e,...q),at(a,...q))
+       }
+     }
+     for(const z of [.132,.691,.922]){
+       const r0=r*(.84+.17*z)
+       turn(M,iron,x,d,[[r0,b+h*z],[r0+.006,b+h*z+.027]],n)
+     }
+     turn(W,dark,x,d,[[.775*r,b+.081*h],[0,b+.081*h]],n)
+     if(lid){
+       for(let k=-4;k<=4;k++){
+         const w=r*Math.sqrt(1-(k/4.61)**2)
+         box(W,choose(cedar),x-w,x+w,d+(k-.477)*r/4.6,d+(k+.477)*r/4.6,b+h,b+h+.032)
+       }
+       snow(x,d,b+h+.057,r*.988,r*.965,.097)
+       box(W,0x684731,x-.035,x+.035,d-r*.921,d+r*.921,b+h+.028,b+h+.109)
+     }else rim(x,d,b+h,r*.952,.056,.43,4.48)
+     for(let i=0;i<8;i++){
+       const a=i*.821
+       snow(x+.91*r*cos(a),d+.91*r*sin(a),b-.037,.154,.152,.108+.111*rand())
+     }
+     report.vats++
+   }
+ }
+ flush()
+ return report
+}
+
+// R1.33. South side of 586010795. The six bays and openings follow the
+// R1.32 shell. The entrance, joinery, vegetables and winter cover are interpretations.
+export function porch133(api){
+ const {D,ground,tri,quad,block,rod,flush}=api
+ const {PI,hypot,sin,cos,min,max,abs,exp,sqrt}=Math
+ const h=D.buildings.find(o=>o.id===586010795),[a,b]=h.p.slice(2)
+ const L=hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L
+ const w=L/6,floor=ground(...h.center)+.3
+ const P=(x,d,z)=>[a[0]+dx*(1.5*w+x)-dy*d,a[1]+dy*(1.5*w+x)+dx*d,floor+z]
+ const soil=(x,d)=>ground(...P(x,d,0))-floor
+ const report={classification:'interpretation',seed:1331214,id:h.id,edge:2,bay:1,
+   threshold:P(0,.204,.014),tread:P(0,1.36,-.105),opening:1.75,
+   approach:P(0,2.1,soil(0,2.1)+.14),daikon:0,footings:[],snowAprons:[]}
+ const W='porchWood133',S='porchSnow133',M='porchMetal133',K='porchStone133'
+ const R='porchRope133',A='porchLight133'
+ let seed=report.seed
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=p=>p[Math.floor(rand()*p.length)]
+ const timber=[0x735242,0x684433,0x664a39,0x5d4534,0x74503a,0x6a4835]
+ const stone=[0x635e58,0x615e59,0x75716c,0x716c63,0x77746b]
+ const oak=0x875c3e,dark=0x392c27,iron=0x393435,copper=0x756049
+ const low=D.compact,full=D.master128
+ const box=(key,c,...q)=>block(key,c,P,...q)
+ const bar=(key,c,p,q,r,n=6,s=r)=>rod(key,c,P(...p),P(...q),r,low?min(6,n):n,s)
+ const nail=(x,y,z)=>bar(M,iron,[x,y-.006,z],[x,y+.006,z],.007)
+ function board(x,u,d,z,h,c){
+   box(W,c,x,u,d-.024,d,z,h)
+   for(let j=0;j<(full?7:low?1:3);j++){
+     const a=x+.009+rand()*(u-x-.018),b=z+rand()*(h-z)*.61
+     const e=b+(.085+rand()*.28)*(h-z)
+     tri(W,pick([0x52382a,0x4c3021,0x94684b]),P(a,d+.0008,b),P(a+.002,d+.0008,e),P(a+.0036,d+.0008,b+.021))
+   }
+ }
+ // Keep the windows of the original south wall. Blind bays 1, 3 and 5
+ // can take vertical boards, window bays only a skirt and a narrow header.
+ for(let k=-1;k<=4;k++){
+   const x=k*w,l=x-w*.5,r=l+w
+   for(let i=0;i<5;i++){
+     const a=l+i*w/5
+     box(K,pick(stone),a,a+w/5-.004,.003,.11,soil(a,.07)-.19,.056)
+   }
+   box(W,dark,l,r,.022,.118,.053,.138)
+   box(W,dark,l,r,.035,.102,2.33,2.481)
+   for(const z of [.145,2.033]){
+     if(k===0||!(k%2)&&z>1)continue
+     const end=!(k%2)?2.33:z>1?2.33:.564
+     for(let i=0;i<16;i++){
+       const a=l+.052+(w-.104)*i/16
+       board(a,a+(w-.104)/16-.004,.053,z,end,pick(timber))
+     }
+   }
+   box(W,pick(timber),l-.049,l+.052,.004,.142,soil(l,.095)-.041,2.482)
+   if(k%2){
+     for(const side of [-1,1]){
+       const edge=x+side*w*.386
+       box(W,dark,edge-.041,edge+.041,.019,.106,.57,2.032)
+     }
+     for(const z of [.568,2.004])box(W,oak,x-.956,x+.956,.032,.144,z,z+.066)
+     for(let j=-4;j<=4;j++){
+       const u=x+j*w*.0772
+       box(W,0x533926,u-.013,u+.013,.044,.086,.633,2.01)
+     }
+   }
+ }
+ // Two stone courses and shallow worn doorstep. Posts stand on pads
+ // sunk into the terrain. Keep the centre of the approach open.
+ box(K,0x53504c,-1.03,1.03,.024,1.015,-.52,-.074)
+ for(let i=-1;i<=1;i++)box(K,pick(stone),i*.639-.318,i*.639+.318,1.014,1.36,-.52,-.105)
+ for(let i=-2;i<=2;i++)box(K,pick(stone),i*.416-.207,i*.416+.207,.034,1.032,-.078,-.009)
+ box(W,oak,-.906,.906,.05,.22,-.007,.014)
+ for(const side of [-1,1]){
+   const x=side*.943
+   box(W,dark,x-.076,x+.076,.01,.208,.006,2.311)
+   const z=soil(x,.894)-.14
+   report.footings.push(P(x,.894,z))
+   box(K,pick(stone),x-.116,x+.116,.776,1.015,z,.122)
+   box(K,0x827a6a,x-.098,x+.098,.792,.996,.112,.158)
+   box(W,pick(timber),x-.068,x+.068,.826,.962,.155,2.264)
+   for(const h of [.153,1.982]){
+     box(M,iron,x-.072,x+.072,.822,.966,h,h+.079)
+     for(const u of [-.045,.045])nail(x+u,.966,h+.038)
+   }
+   const brace=(u,d,z)=>P(x+u,.891-(z-1.527)*1.03+d,z)
+   block(W,0x5a402f,brace,-.044,.044,-.068,.068,1.527,2.126)
+   box(W,dark,x-.071,x+.071,.03,1.249,2.077,2.231)
+   // Sliding pair, recessed vertical pulls and lower kick panels.
+   const c=side*.43
+   box(W,dark,c-.43,c+.43,.045,.099,.012,2.08)
+   for(let k=0;k<8;k++){
+     const a=c-.387+k*.097
+     board(a,a+.094,.139,.089,.51,pick(timber))
+   }
+   for(const q of [-1,1])box(W,oak,c+q*.409-.022,c+q*.409+.022,.075,.161,.014,2.08)
+   for(const z of [.021,.501,1.351,2.025])box(W,oak,c-.405,c+.405,.088,.156,z,z+.054)
+   box(W,0x42413c,c-.386,c+.386,.098,.113,.55,2.025)
+   for(let k=-5;k<=5;k++){
+     const t=c+k*.069
+     box(W,k%2?0x855536:0x936743,t-.011,t+.011,.109,.147,.55,2.028)
+   }
+   box(M,copper,.097*side-.023,.097*side+.023,.14,.159,.828,1.076)
+   box(M,iron,.097*side-.013,.097*side+.013,.159,.164,.851,1.052)
+ }
+ box(W,dark,-1.198,1.198,.782,1.011,2.079,2.246)
+ box(W,0x80563c,-1.173,1.173,1.011,1.035,2.104,2.178)
+ box(W,dark,-.887,.887,.018,.147,2.078,2.35)
+ for(let i=-8;i<=8;i++){
+   const c=i*.102
+   for(const side of [-1,1])bar(W,oak,[c-.049,.157,2.21-.107*side],[c+.049,.157,2.21+.107*side],.011,4)
+ }
+ // A shallow gable under the first floor sill. Overlap the two roof
+ // planes at the ridge, then sweep one continuous blanket across them.
+ const roof=(x,y,z)=>P(x,y,2.809-.339*abs(x)+z)
+ for(const s of [-1,1]){
+   const [l,r]=s<0?[-1.514,0]:[0,1.514]
+   block(W,0x5d3d2c,roof,l,r,.034,1.451,-.095,-.024)
+   block(M,0x484548,roof,l,r,.021,1.502,-.032,0)
+   block(W,0x966744,roof,l,r,1.391,1.47,-.147,-.058)
+   for(let j=0;j<7;j++){
+     const x=s*(.096+j*.211)
+     block(W,pick(timber),roof,x-.04,x+.04,.063,1.42,-.167,-.077)
+   }
+   for(let i=0;i<6;i++){
+     const x=s*(.071+i*.15)
+     board(x-.072,x+.072,1.004,2.214,2.734-.339*abs(x),pick(timber))
+   }
+   bar(W,dark,[0,1.041,2.241],[s*.54,1.041,2.49],.036,4)
+ }
+ box(W,0x694730,-.063,.063,.844,1.102,2.223,2.74)
+ // Curved edges of the snow and a deep blue-grey line beneath the lip.
+ const nx=full?112:low?32:66,ny=full?52:low?12:26
+ function cap(i,j){
+   const x=(i/nx-.5)*3.103,y=.045+j/ny*(1.491+.014*sin(7*x)+.011*cos(14*x))
+   const t=min(1,(1.552-abs(x))/.186,(1-j/ny)/.091)
+   const h=.186+.033*cos(4*x-2*y)+.015*sin(8*x+7*y)+.007*cos(28*x-21*y)
+   return [roof(x,y,.024+sqrt(t*(2-t))*h),roof(x*.979,y*.969,-.014)]
+ }
+ let prev
+ for(let i=0;i<=nx;i++){
+   const row=[]
+   for(let j=0;j<=ny;j++){
+     const [a,b]=cap(i,j)
+     row.push([a,b])
+     if(i&&j)quad(S,0xe3ecf4,prev[j-1][0],row[j-1][0],a,prev[j][0])
+     if(i&&(!j||j===ny)){
+       const [p,q]=prev[j]
+       quad(S,0xc3d1db,...(j?[p,a,b,q]:[q,b,a,p]))
+     }
+     if(j&&(!i||i===nx)){
+       const [p,q]=row[j-1]
+       quad(S,0xcbd8e2,...(i?[q,b,a,p]:[p,a,b,q]))
+     }
+   }
+   prev=row
+ }
+ // Muted red steel post box with hinged lid, slot and keyhole.
+ const cx=-.974
+ box(M,0x87372c,cx-.17,cx+.17,.96,1.109,.923,1.322)
+ box(M,0xa94732,cx-.151,cx+.151,1.108,1.121,.96,1.234)
+ box(M,iron,cx-.121,cx+.121,1.107,1.125,1.24,1.275)
+ block(M,0x9b4432,(x,y,z)=>P(x,y,z-.19*(y-.948)),cx-.187,cx+.187,.943,1.151,1.305,1.324)
+ bar(M,copper,[cx,1.117,1.163],[cx,1.133,1.163],.017,10)
+ for(const t of [-1,1])nail(cx+.131*t,1.12,.99)
+ // A caged paper lamp fixed to the opposite post, off the clear opening.
+ const lx=.988
+ box(M,iron,lx-.036,lx+.036,.939,1.144,1.882,1.923)
+ bar(M,iron,[lx,1.113,1.912],[lx,1.113,1.819],.016)
+ bar(A,0xffcb86,[lx,1.113,1.514],[lx,1.113,1.819],.093,18)
+ for(const z of [1.507,1.809])bar(M,iron,[lx,1.113,z],[lx,1.113,z+.022],.117,12)
+ for(let i=0;i<6;i++){
+   const t=2*PI*i/6,x=lx+.095*cos(t),y=1.113+.095*sin(t)
+   bar(M,iron,[x,y,1.522],[x,y,1.813],.005)
+ }
+ // Daikon hung in pairs. Greenish shoulders, wrinkling ivory roots,
+ // bent tips and folded leaf stems tied over the bamboo drying pole.
+ for(const u of [1.438,3.368])bar(M,iron,[u,.043,2.211],[u,.413,2.188],.016)
+ bar(W,0x8e7044,[1.34,.359,2.22],[3.449,.359,2.22],.026,9)
+ for(let k=0;k<8;k++){
+   const x=1.542+k*.241+.023*(rand()-.5),y=.359
+   const knot=2.126-.143*rand()
+   for(const s of [-1,1]){
+     const u=x+s*(.041+.01*rand()),d=y+.042*s,z=knot-.067-.07*rand()
+     const len=.322+.21*rand(),r=.035+.016*rand()
+     const c=pick([0xdec995,0xe2d2a7,0xd3c397,0xf1dfae,0xe9d9b8])
+     const bend=s*(.008+.032*rand()),phase=rand()*6.28
+     const F=(t,dx=0,dy=0)=>[u+bend*t*t+.007*sin(4*t)+dx,d+.022*t*cos(phase)+dy,z-len*t]
+     for(let i=-1;i<=1;i++){
+       const col=pick([0x7d7740,0x7c6d39,0x908250,0x625a2d])
+       const a=[x+.011*i,y+.012*s,knot],b=[x+.014*i,y+.034*s,2.231]
+       bar(R,col,F(0,.011*i),a,.006,4)
+       bar(R,col,a,b,.006,4)
+       bar(R,col,b,[x+.008*i,y,2.262],.006,4)
+     }
+     const N=low?7:full?16:10
+     let prev
+     for(const [t,h] of [[0,.42],[.041,.83],[.131,1],[.308,.968],[.51,.91],[.715,.76],[.842,.617],[.934,.376],[.994,.118]]){
+       const row=[]
+       for(let j=0;j<N;j++){
+         const a=j*2*PI/N,rho=r*h*(1+.096*cos(5*a+phase+t)+.048*sin(3*a+17*t))
+         row.push(P(...F(t,rho*cos(a),rho*sin(a))))
+       }
+       if(prev)for(let j=0;j<N;j++){
+         const q=(j+1)%N
+         const colour=t<.1?0x9d995e:t<.16?0xc1b877:c
+         quad(R,colour,prev[j],row[j],row[q],prev[q])
+       }
+       if(!prev||t>.99)for(let j=0;j<N;j++){
+         const q=(j+1)%N
+         tri(R,t>.99?c:0x968248,P(...F(t)),row[prev?q:j],row[prev?j:q])
+       }
+       prev=row
+     }
+     bar(R,0xc0a575,F(.973),F(1.047,bend*.35),.005,4,.002)
+     bar(R,0xb19a63,F(1.047,bend*.35),F(1.119,bend*.59,-.009),.002,4,.0008)
+     report.daikon++
+   }
+   for(const h of [knot,knot+.011])bar(R,0xb4945b,[x-.029,y,h],[x+.029,y,h],.023,8)
+ }
+ // Rounded shoulder along the base boards. The shoveled edge curls back
+ // behind the side faces of the steps. Sample the true ground every row.
+ for(const side of [-1,1]){
+   const length=(side<0?1.5:4.5)*w
+   const n=Math.ceil(length*(full?36:low?10:21)),m=full?48:low?12:24
+   let prev,peak=0
+   for(let i=0;i<=n;i++){
+     const u=.948+(length-.948)*i/n,x=u*side,t=min(1,(u-.948)/.357,(length-u)/.44)
+     const reach=1.18+.126*cos(2.1*x)+.18*cos(4.81*x)+.443*exp(-((u-1.33)**2)/.141)
+     const row=[]
+     for(let j=0;j<=m;j++){
+       const v=j/m,d=.018+(reach-.018)*v
+       const h=.483+.128*cos(3*u+side)+.042*sin(8*x+3*d)+.014*cos(18*u-8*d)+.008*sin(41*d+29*x)
+       const depth=t*(h*(1-v*v)**.83-.074*exp(-((d-.244)**2)/.013))-.041
+       row.push(P(x,d,soil(x,d)+depth))
+       peak=max(peak,depth)
+       if(i&&j){
+         const q=[prev[j-1],row[j-1],row[j],prev[j]]
+         const tint=v>.934?0x9bafb9:v>.832?0xcad9e2:0xe2ebf4
+         quad(S,tint,...(side<0?q.reverse():q))
+       }
+     }
+     prev=row
+   }
+   report.snowAprons.push({side,peak})
+ }
+ flush()
+ return report
+}
+
+// R1.33. The workshop, parked cart and yard are interpretations.
+// ENU metres. The steep house is outside the R1.22 near-shell radius.
+export function store133(api){
+ const {D,ground,block,quad,rod,lump,flush}=api
+ const W='storeWood133',M='storeMetal133',K='storeStone133',S='storeSnow133',R='storeRope133'
+ const {sin,cos,hypot,PI,min,max,exp,abs}=Math
+ const h=D.buildings.find(o=>o.id===586010796),[a,b]=h.p.slice(2)
+ const L=hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L
+ if(!h.steep||abs(L-8.984)>.012)throw Error('Workshop footprint changed')
+ const floor=ground(...h.center)+.3
+ const F=(x,y,z)=>[a[0]+x*dx-y*dy,a[1]+x*dy+y*dx,floor+z]
+ const base=(x,y)=>ground(...F(x,y,0))-floor
+ const plan={classification:'interpretation',seed:1330619,id:h.id,edge:2,threshold:F(3.36,.41,-.04),crates:[],wheels:[]}
+ const low=D.compact,full=D.master128
+ let seed=plan.seed
+ const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[Math.floor(rnd()*a.length)]
+ const pine=[0x845d40,0x966d50,0x936643,0x785138,0xa37e59]
+ const wood=[0x543a2c,0x563e31,0x48352a,0x684a34,0x584139,0x74503a]
+ const dark=0x33231f,iron=0x322f2c,rust=0x634733,ice=0xe0e9f2
+ const box=(...q)=>{const [key,c,...bounds]=q;block(key,c,F,...bounds)}
+ const bar=(key,c,p,q,r,n=7,t=r)=>rod(key,c,F(...p),F(...q),r,low?min(5,n):n,t)
+ const pin=(x,y,z,r=.012)=>bar(M,0x71614e,[x,y-.012,z],[x,y+.006,z],r,6)
+ const dab=(x,y,z,w,d,t)=>lump(S,ice,F(x,y,z),w,d,t,low?5:8)
+
+ // Recessed edge of the flagstone landing, split sill and mortised posts.
+ for(let x=0;x<L-.01;){
+   const t=min(L,x+.32+.41*rnd())
+   box(K,pick([0x605751,0x70685c,0x595450]),x,t-.005,.012,.17+rnd()*.021,-.45,.052+.021*rnd())
+   x=t
+ }
+ for(let i=0;i<5;i++){
+   const x=2.09+i*.511
+   box(K,0x675f56,x,x+.505,.104,.443+rnd()*.052,-.32,-.041+rnd()*.004)
+ }
+ box(W,dark,0,L,.025,.173,.04,.144)
+ for(const x of [.071,2.139,4.59,6.771,L-.071]){
+   box(W,pick(wood),x-.074,x+.074,.013,.199,.037,2.836)
+   box(M,iron,x-.076,x+.076,.039,.203,.072,.16)
+   for(const z of [.124,2.386])pin(x,.204,z)
+ }
+ for(const x of [.195,4.71,6.87]){
+   const w=x<3?1.829:1.923
+   for(let j=0;j<14;j++){
+     const l=x+j*w/14
+     box(W,pick(wood),l,l+w/14-.006,.048,.118+.011*rnd(),.116,.731)
+   }
+   for(const z of [.658,2.006])box(W,dark,x-.064,x+w+.054,.021,.185,z,z+.09)
+   for(let j=0;j<=16;j++){
+     const l=x+j*w/16,t=j%4?.013:.027
+     box(W,j%4?0x674834:0x493227,l-t,l+t,.064,.149,.735,2.021)
+   }
+   box(W,0x593f34,x,x+w,.086,.14,1.091,1.125)
+ }
+ box(W,dark,0,L,.058,.211,2.221,2.377)
+ // Two leaves with diagonal ledges and forged strap hinges.
+ box(W,0x211c1a,2.195,4.526,.072,.113,-.035,2.247)
+ for(const dir of [-1,1]){
+   const hinge=3.36+dir*1.135
+   const x=dir<0?2.232:3.372
+   for(let k=0;k<8;k++){
+     const t=x+.14*k
+     box(W,pick(wood),t,t+.135,.114,.157+.007*rnd(),-.023,2.229)
+   }
+   for(const u of [hinge,3.36+dir*.049])box(W,0x784e37,u-.039,u+.039,.154,.191,-.024,2.21)
+   for(const z of [.158,1.019,1.973]){
+     box(W,0x735039,x,x+1.116,.158,.197,z,z+.108)
+     if(z<1.9){
+       const rail=(t,y,v)=>F(hinge-dir*(.04+1.045*t),y,z+.269+t*.737+v)
+       block(W,0x6a4833,rail,0,1,.168,.192,0,.074)
+     }
+     if(z===1.019)continue
+     const edge=hinge-dir*.369
+     box(M,iron,min(edge,hinge)-.064,max(edge,hinge)+.064,.194,.211,z+.025,z+.087)
+     for(const t of [.035,.221,.365])pin(hinge-dir*t,.211,z+.055)
+     bar(M,rust,[hinge+dir*.041,.205,z-.025],[hinge+dir*.041,.205,z+.139],.023)
+   }
+   const latch=3.36+dir*.116
+   box(M,iron,latch-.038,latch+.038,.179,.214,.885,1.165)
+   for(const z of [.923,1.125])bar(M,iron,[latch,.203,z],[latch,.263,z],.011)
+   bar(M,0x584332,[latch,.263,.922],[latch,.263,1.128],.013)
+ }
+ // Secondary hood with short braces, a tapering snow veil and exposed tails.
+ const hood=(x,y,z)=>F(x,y,2.876-.313*y+z)
+ for(let i=0;i<=24;i++){
+   const x=.034+i*(L-.068)/24
+   block(W,pick(wood),hood,x-.036,x+.036,.025,.939,-.103,-.016)
+   if(i%4===0)bar(W,0x573a28,[x,.16,2.136],[x,.731,2.58],.044,5)
+ }
+ block(W,0x36271e,hood,-.072,L+.072,.008,.965,-.032,.04)
+ block(M,iron,hood,-.077,L+.077,.906,.986,-.033,.056)
+ let prev
+ const n=full?191:low?52:99
+ for(let i=0;i<=n;i++){
+   const x=-.09+(L+.18)*i/n
+   const v=.12+.027*sin(3*x)+.016*cos(8*x)+.008*sin(21*x)
+   const d=.985+.041*sin(2.4*x)+.016*cos(12*x)
+   const row=[[.016,.063],[.032,.12+v],[.41,.09+v],[d-.159,.043+v],[d,.031+.72*v],[d+.014,.049],[d-.123,.035]].map(([y,z])=>hood(x,y,z))
+   if(prev)for(let k=1;k<row.length;k++)quad(S,k>4?0xcad4de:ice,prev[k-1],prev[k],row[k],row[k-1])
+   prev=row
+ }
+
+ // Slatted produce boxes, empty handles, recessed floor and clinched nails.
+ function crate(x,y,z,theta){
+   const P=(u,v,t)=>F(x+cos(theta)*u-sin(theta)*v,y+cos(theta)*v+sin(theta)*u,z+t)
+   const board=(...dims)=>block(W,pick(pine),P,...dims)
+   for(let k=0;k<5;k++)board(-.292,.292,-.199+k*.08,-.123+k*.08,0,.023)
+   for(const i of [-1,1]){
+     for(const j of [-1,1])board(i*.257-.022,i*.257+.022,j*.166-.018,j*.166+.018,.018,.365)
+     for(let k=0;k<4;k++){
+       const t=.019+k*.089
+       board(-.296,.296,i*.193-.009,i*.193+.009,t,t+.073)
+       if(k!==3)board(i*.287-.009,i*.287+.009,-.182,.182,t,t+.073)
+       else {
+         board(i*.287-.009,i*.287+.009,-.182,-.078,t,t+.073)
+         board(i*.287-.009,i*.287+.009,.078,.182,t,t+.073)
+         board(i*.287-.009,i*.287+.009,-.078,.078,t+.045,t+.073)
+       }
+       if(!low)for(const j of [-1,1])rod(M,rust,P(i*.259,.195,t+.038),P(i*.259,.206,t+.038),.006,5)
+     }
+   }
+   plan.crates.push(P(0,0,0))
+ }
+ box(W,0x59402d,.202,1.953,.219,.838,-.133,-.061)
+ for(const x of [.28,1.01,1.874])box(K,0x534c48,x-.074,x+.075,.272,.797,-.345,-.13)
+ crate(.663,.517,-.061,-.074)
+ crate(.698,.512,.304,.046)
+ crate(1.42,.489,-.061,.069)
+
+ // A narrow handcart. The two rims and their iron tyres are swept in the
+ // plane of the wheel. The box rests on through rails and a parking leg.
+ const hub=7.075,zc=.218
+ bar(M,iron,[hub,.106,zc],[hub,1.034,zc],.035,12)
+ for(const side of [-1,1]){
+   const y=.573+side*.393
+   const wheel=(t,r,d)=>[hub+r*cos(t),y+d,zc+r*sin(t)]
+   plan.wheels.push(F(hub,y,zc))
+   const count=full?72:low?28:46
+   for(let j=0;j<count;j++){
+     const a=2*PI*j/count,b=2*PI*(j+1)/count
+     for(const [k,c,r,s,d] of [[W,0x855634,.309,.349,.029],[M,0x423e38,.349,.363,.033]]){
+       const P=(u,v,t)=>F(...wheel(u,v,t))
+       block(k,c,P,a,b,r,s,-d,d)
+     }
+   }
+   for(let j=0;j<12;j++){
+     const t=j*PI/6+.207
+     bar(W,0x96653e,wheel(t,.063,0),wheel(t,.318,0),.018,6,.012)
+     if(!low)pin(...wheel(t,.334,.031),.005)
+   }
+   bar(W,0x79492c,[hub,y-.055,zc],[hub,y+.055,zc],.085,14)
+   bar(M,0x36332f,[hub,y+.046,zc],[hub,y+.071,zc],.055,12)
+   pin(hub,y+.072,zc,.021)
+   const d=.572+side*.268
+   box(W,0x7d5433,5.641,7.867,d-.029,d+.029,.234,.316)
+   bar(W,0x785033,[5.8,d,.275],[5.077,d,.477],.041,7,.029)
+   bar(W,0x4e3121,[5.077,d,.477],[4.834,d,.531],.033,9)
+   bar(M,iron,[5.12,d,.465],[5.09,d,.473],.035,8)
+   box(W,0x66442d,5.763,5.822,d-.027,d+.027,-.17,.251)
+   for(let k=0;k<4;k++){
+     const z=.359+.091*k
+     box(W,pick(pine),6.222,7.898,d-.022,d+.022,z,z+.08)
+     box(W,pick(pine),7.065+.838*side-.02,7.065+.838*side+.02,.321,.818,z,z+.08)
+   }
+   for(const x of [6.283,6.759,7.385,7.825]){
+     box(W,0x67452e,x-.026,x+.026,d-.048,d+.047,.31,.745)
+     for(const z of [.396,.673])pin(x,d+.048,z)
+   }
+ }
+ for(let k=0;k<7;k++)box(W,pick(pine),6.164,7.948,.268+k*.088,.351+k*.088,.313,.358)
+ crate(6.676,.571,.358,-.028)
+ crate(7.424,.573,.358,.031)
+ // Two loops of braided cord bind the stacked boxes to the pallet.
+ for(const x of [.491,.864]){
+   const b=[[.217,-.129],[.231,.082],[.284,.657],[.322,.679],[.708,.679],[.741,.638],[.833,-.113],[.811,-.142],[.217,-.129]]
+   for(let i=1;i<b.length;i++)bar(R,0xb4966d,[x,...b[i-1]],[x,...b[i]],.008,5)
+ }
+
+ // Drift bevels taper at the opening. The contact patch under the tyres
+ // and parking leg stays low, with a second bank curling past the jamb.
+ const snow=(x,y)=>{
+   const clear=min(1,max(0,(abs(x-3.36)-1.21)*2.6))
+   const roll=exp(-((y-.24)**2)*6)
+   const tail=exp(-((x-8.93)**2)*4.3)
+   const height=.104+.128*roll+.286*tail+.224*exp(-((x-.017)**2)*4.1)
+     +.013*cos(6*x+y*11)+.009*sin(18*x-y*12)+.007*cos(31*x+22*y)
+   const fade=min(1,max(0,(1.107-y)*7.5),max(0,(x+.51)*4),max(0,(L+.43-x)*4))
+   return F(x,y,base(x,y)-.055+fade*(.16+clear*(height-.10)))
+ }
+ for(let j=0;j<2;j++){
+   let last
+   const nx=full?159:low?45:89,ny=full?36:low?10:21
+   for(let i=0;i<=nx;i++){
+     const x=j?4.557+(L+.43-4.557)*i/nx:-.51+2.665*i/nx
+     const row=[]
+     for(let k=0;k<=ny;k++)row.push(snow(x,.027+1.08*k/ny))
+     if(last)for(let k=1;k<row.length;k++)quad(S,ice,last[k-1],last[k],row[k],row[k-1])
+     last=row
+   }
+ }
+ for(let i=0;i<32;i++){
+   const x=6.215+.05*i
+   const h=.012+.015*sin(i*.27)
+   if(h>.004)dab(x,.837,.707,.046,.026,h)
+ }
+ flush()
+ return plan
 }
