@@ -365,7 +365,7 @@ function glow121(T,world){
  for(const o of world.children){
    if(!o.isMesh||done.has(o.material))continue
    const timber=['wood','reed','endgrain','crossgrain'].includes(o.name)
-   const road=['paving','packed'].includes(o.name)
+   const road=['paving','packed','lane129'].includes(o.name)
    const edge=o.name.startsWith('Wada path')
    if(!timber&&!edge&&!road)continue
    const m=o.material,prior=m.onBeforeCompile,key=m.customProgramCacheKey()
@@ -972,12 +972,12 @@ function freeCamera(grid, ground) {
   const {x0,y0,nx,ny,step}=grid
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
   const pose={x:0,y:0,z:0,heading:0,tilt:0,height:0}
-  function place(x,y,z) {
+  function place(x,y,z,clearance=1.65) {
     // Keep interpolation inside the DEM, including along its last row.
     pose.x=clamp(x,x0+step,x0+(nx-2)*step)
     pose.y=clamp(y,y0+step,y0+(ny-2)*step)
     const floor=ground(pose.x,pose.y)
-    pose.z=Math.max(floor+1.65,Math.min(1500,z))
+    pose.z=Math.max(floor+clearance,Math.min(1500,z))
     pose.height=pose.z-floor
   }
   function reset([x,y,z],orbit,elevation,range) {
@@ -987,8 +987,8 @@ function freeCamera(grid, ground) {
     pose.heading=Math.atan2(x-pose.x,y-pose.y)
     pose.tilt=Math.atan2(z-pose.z,Math.hypot(x-pose.x,y-pose.y))
   }
-  function shot([x,y,z],[a,b,c]) {
-    place(x,y,z)
+  function shot([x,y,z],[a,b,c],low=false) {
+    place(x,y,z,low?.50:1.65)
     pose.heading=Math.atan2(a-x,b-y)
     pose.tilt=Math.atan2(c-pose.z,Math.hypot(a-x,b-y))
   }
@@ -999,7 +999,8 @@ function freeCamera(grid, ground) {
   function move(forward,right,up) {
     const {x,y,z,heading,tilt}=pose
     const s=Math.sin(heading),c=Math.cos(heading),d=forward*Math.cos(tilt)
-    place(x+d*s+right*c,y+d*c-right*s,z+forward*Math.sin(tilt)+up)
+    const clearance=Math.min(1.65,pose.height+.86*Math.hypot(forward,right,up))
+    place(x+d*s+right*c,y+d*c-right*s,z+forward*Math.sin(tilt)+up,clearance)
   }
   function tick(keys,dt) {
     const down=(a,b)=>Number(keys.has(a)||(b&&keys.has(b))||false)
@@ -1029,7 +1030,7 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape,wear125},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=128'),
+   import('./three.module.min.js'),import('./mesh.js?v=129'),
    load('./osm.json?v=118'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
@@ -1632,7 +1633,7 @@ function addThatch(T,world,D,ground){
 addThatch(T,world,D,ground)
 }
 // A compact colour pass for the walk. ENU coordinates remain fixed as the camera moves.
- for(const key of ['paving','drift']){
+ for(const key of ['paving','drift','lane129']){
    const mat=materials[key]
    mat.customProgramCacheKey=()=> 'ogimachi-113-'+key
    mat.onBeforeCompile=shader=>{
@@ -1652,11 +1653,26 @@ addThatch(T,world,D,ground)
                     mix(roadHash(k+vec2(0,1)),roadHash(k+vec2(1)),f.x),f.y);
        }
      `+shader.fragmentShader.replace('#include <color_fragment>',
-       '#include <color_fragment>\n'+(key==='paving'?`
+       '#include <color_fragment>\n'+(key==='lane129'?`
+         vec2 p=roadPoint.xy;
+         float grains=roadNoise(p*71.);
+         float churn=roadNoise(p*12.+roadNoise(p*3.1)*.92);
+         float soil=1.-smoothstep(.19,.62,diffuseColor.g);
+         float high=1.-smoothstep(.32,1.3,length(fwidth(p))*71.);
+         diffuseColor.rgb*=1.+(.16+.27*soil)*((churn-.5)+high*(grains-.5));
+       `:key==='paving'?`
          vec2 st=mat2(.969,.247,-.247,.969)*roadPoint.xy;
          float drag=roadNoise(st*vec2(9.,.95));
          float puddle=roadNoise(roadPoint.xy*1.1);
          float grain=roadNoise(roadPoint.xy*42.)-.5;
+         vec2 delta129=roadPoint.xy-vec2(74.681,-226.569);
+         float apron=1.-smoothstep(5.,10.,length(delta129));
+         float lateral=delta129.x-mix(.313,.052,smoothstep(-1.7,1.7,delta129.y))*delta129.y;
+         float berm=abs(lateral)+grain*.046+(drag-.5)*.24+(puddle-.5)*.47;
+         float slush129=smoothstep(2.43,2.91,berm);
+         vec3 road129=mix(vec3(.107,.123,.132),vec3(.39,.414,.42),slush129);
+         road129*=.69+.38*drag+.32*grain+.21*puddle;
+         diffuseColor.rgb=mix(diffuseColor.rgb,road129,apron*.93);
          float asphalt=1.-smoothstep(.15,.26,diffuseColor.g);
          float water=smoothstep(.33,.73,.52*puddle+.48*drag);
          diffuseColor.rgb*=mix(1.,.86-.43*water+.17*grain,asphalt);
@@ -2067,7 +2083,7 @@ function makeTracks27(T,world,D,ground,stamps){
  const bins=new Map(),patchMaterials=new Map()
  let installed=false,clock=0,sequence=0,version=0,displayed=-1,epoch=-1
  let last=null
- const kinds={paving:'snow',packed:'snow',slab:'bridge',wood:'wood',crossgrain:'wood',
+ const kinds={lane129:'snow',paving:'snow',packed:'snow',slab:'bridge',wood:'wood',crossgrain:'wood',
    bankRock:'sett',stone:'sett',river:'water',stream:'water',pond:'water',channel:'water'}
  // Match the exact packed surface with an indexed relief patch. All other
  // shading code (including the road noise) runs unchanged on the replacement.
@@ -2125,7 +2141,7 @@ function makeTracks27(T,world,D,ground,stamps){
        if((highX-lowX+1)*(highY-lowY+1)>4096)continue
        const type=mesh.name==='paving'&&color.array[i+1]<.25?'asphalt':kind
        const f={x,y,z,ax:d/det,ay:-c/det,bx:-b/det,by:a/det,dz:v[k+2]-z,ez:v[l+2]-z,
-         type,material:mesh.material,rgb:color?.array,index:i}
+         type,material:mesh.material,rgb:color?.array,index:i,j:k,k:l}
        for(let p=lowX;p<=highX;p++)for(let q=lowY;q<=highY;q++){
          const key=id(p,q)
          let bin=bins.get(key)
@@ -2293,7 +2309,8 @@ function makeTracks27(T,world,D,ground,stamps){
      const f=hit.face
      if(!material||i===12&&j===12)material=patchMaterials.get(f.material)
      height[k]=hit.z
-     rgb[3*k]=f.rgb[f.index];rgb[3*k+1]=f.rgb[f.index+1];rgb[3*k+2]=f.rgb[f.index+2]
+     const dx=x-f.x,dy=y-f.y,u=f.ax*dx+f.ay*dy,v=f.bx*dx+f.by*dy
+     for(let c=0;c<3;c++)rgb[3*k+c]=(1-u-v)*f.rgb[f.index+c]+u*f.rgb[f.j+c]+v*f.rgb[f.k+c]
    }
    if(!material)return null
    // A tile can straddle the end of the apron. Retain the supported part
@@ -3245,7 +3262,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 })()
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
- const waterViews={...{"snow-ridge": [[32.2, -314.3, 6.65], [43, -303, 1.18], 39], "snow-wing": [[34.55, -301.27, -0.8], [39.78, -295.2, -3.04], 36], "snow-lip": [[89.52, -584.45, 2.4], [94, -577, 1.55], 44]},...{"yard": [[43.671, -329.182, -4.89], [49.45, -328.1, -5.27], 23], "shed": [[47.411, -315.657, -5.02], [55.483, -314.225, -5.584], 50], "row": [[68, -330, 16], [42, -309, -0.5], 30], "fields": [[19, -298, 10], [43, -306, -0.6], 27], "annex": [[81, -589, 5.75], [99, -577, 2.4], 30], "kuri": [[30.8, -646, 0.12], [35.42, -653.52, 0.04], 24], "kuri-door": [[28.76, -648.645, -0.92], [36.098, -651.838, -0.07], 23], "wada-north": [[130, -191, -5.34], [134, -218, -1.7], 35], "wada-ridge": [[120, -204, 2.43], [134, -218, 0.01], 42], "courtyard": [[44.606, -325.801, -4.906], [50.3, -326.8, -5.22], 29], "storehouse": [[47.411, -315.657, -5.02], [55.42, -317.2, -5.13], 33], "vessels": [[-83.202, -614.24, -2.381], [-79.6, -610.1, -3], 27], "cedar-close": [[1.17, -460.69, -4.31], [-0.83, -459.45, -4.45], 43], "shoji": [[48.66, -326.95, -5.08], [51.8, -328.51, -3.96], 38], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25]},...{"loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "ladder": [[29.83, -427.98, -3.7], [26.88, -438.94, -1.19], 24], "mats": [[85.29, -191.03, -5.95], [89.87, -176.17, -3.14], 25], "shutters": [[57.95, -255.83, -4.96], [51.33, -265.42, -2.31], 25], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "joinery": [[46.476, -319.038, -4.98], [42.132, -309.314, -3.77], 26], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "sidewall": [[215.226, -259.159, -3.29], [224.598, -264.999, -1.82], 26], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "ladder-side": [[21.83, -423.08, 0.32], [25.68, -438.41, -0.88], 22]},
+ const waterViews={...{"turn": [[106.7055, -230.5889, -6.4532], [111.2925, -230.8019, -7.3226], 23], "back": [[111.622, -227.2672, -6.5256], [110.9918, -231.1275, -7.5372], 23], "edge": [[109.4042, -230.9284, -7.6075], [111.286, -230.8716, -7.8202], 31], "approach": [[73.5379, -230.2184, -5.9138], [76.5918, -226.8087, -7.2275], 26], "thaw": [[79.5485, -227.1806, -6.9233], [76.9589, -226.8547, -7.6244], 32], "lane": [[90.4331, -228.5468, -6.3435], [109.2851, -230.9134, -7.9305], 33], "bend": [[100.3552, -222.89239999999998, -2.1551], [111.3714, -229.9556, -7.7724], 29]},...{"snow-ridge": [[32.2, -314.3, 6.65], [43, -303, 1.18], 39], "snow-wing": [[34.55, -301.27, -0.8], [39.78, -295.2, -3.04], 36], "snow-lip": [[89.52, -584.45, 2.4], [94, -577, 1.55], 44]},...{"yard": [[43.671, -329.182, -4.89], [49.45, -328.1, -5.27], 23], "shed": [[47.411, -315.657, -5.02], [55.483, -314.225, -5.584], 50], "row": [[68, -330, 16], [42, -309, -0.5], 30], "fields": [[19, -298, 10], [43, -306, -0.6], 27], "annex": [[81, -589, 5.75], [99, -577, 2.4], 30], "kuri": [[30.8, -646, 0.12], [35.42, -653.52, 0.04], 24], "kuri-door": [[28.76, -648.645, -0.92], [36.098, -651.838, -0.07], 23], "wada-north": [[130, -191, -5.34], [134, -218, -1.7], 35], "wada-ridge": [[120, -204, 2.43], [134, -218, 0.01], 42], "courtyard": [[44.606, -325.801, -4.906], [50.3, -326.8, -5.22], 29], "storehouse": [[47.411, -315.657, -5.02], [55.42, -317.2, -5.13], 33], "vessels": [[-83.202, -614.24, -2.381], [-79.6, -610.1, -3], 27], "cedar-close": [[1.17, -460.69, -4.31], [-0.83, -459.45, -4.45], 43], "shoji": [[48.66, -326.95, -5.08], [51.8, -328.51, -3.96], 38], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25]},...{"loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "ladder": [[29.83, -427.98, -3.7], [26.88, -438.94, -1.19], 24], "mats": [[85.29, -191.03, -5.95], [89.87, -176.17, -3.14], 25], "shutters": [[57.95, -255.83, -4.96], [51.33, -265.42, -2.31], 25], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "joinery": [[46.476, -319.038, -4.98], [42.132, -309.314, -3.77], 26], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "sidewall": [[215.226, -259.159, -3.29], [224.598, -264.999, -1.82], 26], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "ladder-side": [[21.83, -423.08, 0.32], [25.68, -438.41, -0.88], 22]},
     'roof-slide':[[4.56906,-459.65997,-1.71573],[-.63099,-459.36539,-3.13573],16.8],
     'after-slide':[[1.97894,-459.58143,-3.96573],[.30331,-459.72243,-5.26573],32],
     'path':[[122.6922,-236.2818,-6.1484],[124.7,-231.73,-6.61],22],
@@ -3262,12 +3279,12 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  }
  function waterView(name){
     const [eye,target,lens]=waterViews[name]
-    const villageStops={...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
+    const villageStops={...{"turn": 4, "back": 4, "edge": 4, "approach": 4, "thaw": 4, "lane": 4, "bend": 4},...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
     go(villageStops[name]??(name==='river'?0:4))
     focus=target.slice()
     const [x,y,z]=eye.map((v,i)=>v-focus[i])
     orbit=Math.atan2(x,y);elev=Math.atan2(z,Math.hypot(x,y));zoom=Math.hypot(x,y,z)
-    shotHome=[eye,target];flight.shot(eye,target)
+    shotHome=[eye,target,name==='edge'||name==='thaw'];flight.shot(...shotHome)
     camera.fov=name==='canopy'?70:360/Math.PI*Math.atan(18/(lens*Math.max(1,camera.aspect)))
     camera.updateProjectionMatrix()
     if(mode!=='aerial')switchMode('aerial')
@@ -3301,6 +3318,11 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}
+ if(view==='lane-walk'||view==='turn-walk'){
+    go(4);distance=view==='lane-walk'?897.3:932.4;selected=-1;pitch=-.19;yaw=0
+    $('sun').value=100;$('snowfall').value=0
+    lighting();switchMode('walk');$('guide').hidden=true
+ }
  if(view==='wada'){go(4);switchMode('walk')}
  if(view==='lookout'){go(6);switchMode('walk')}
  tracks27.prepare()

@@ -401,6 +401,8 @@ export function landscape(T,world,D){
  // Packed road surfaces and banks. Clearance masks exclude crossings, ponds and buildings.
  for(const road of D.roads){
    if(road.id===br.id)continue
+   const retired=road.id===236248804||road.id===236248800
+   if(retired&&!D.collect129)continue
    const pts=road.p,n=pts.length,width=road.width
    const za=ground(...pts[0]),zb=ground(...pts.at(-1))
    function sample(i,w,h){
@@ -418,12 +420,12 @@ export function landscape(T,world,D){
      }
      if(!road.bridge)for(const e of [0,edges.length-1]){
        const a=point(i-1,e),b=point(i,e)
-       quad('paving',0x9aa3a7,a,b,add(b,up,-.42),add(a,up,-.42))
+       quad(retired?'retired129':'paving',0x9aa3a7,a,b,add(b,up,-.42),add(a,up,-.42))
      }
      for(let k=1;k<edges.length;k++){
        const side=abs(edges[k]+edges[k-1])/2
        const color=side>.45?0xb7c0c5:big&&side>.16&&side<.23?0x515457:roadway
-       quad('paving',road.id===984794589?0xabb7bd:color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
+       quad(retired?'retired129':'paving',road.id===984794589?0xabb7bd:color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
      }
    }
  }
@@ -738,7 +740,8 @@ export function landscape(T,world,D){
  const repairs=repairs125(api)
  const yards=courts127(api)
  flush()
- return {...env,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ const lane129=road129(api,materials)
+ return {...env,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -1049,6 +1052,7 @@ export function winter(api, shells) {
  flush()
  // Re-use the road intersection masks, interpolating in metres, not point indices.
  for(const f of D.roads)if(f.banks){
+   if(f.id===236248800||f.id===236248804)continue
    const p=f.p,n=p.length,big=f.width>3.5
    const tangent=i=>unit(vec(p[max(0,i-1)],p[min(n-1,i+1)]))
    for(const s of [-1,1]){
@@ -4395,4 +4399,207 @@ export function snow128(api){
  mesh.castShadow=mesh.receiveShadow=true
  world.add(mesh)
  return {profiles,sheets:report}
+}
+
+// R1.29. ENU metres. The two paths share one height field, including the
+// shoulders inside the T. The broad paved roads retain their original mesh.
+export function road129(api,materials){
+ const {D,T,ground,world}=api
+ const {abs,min,max,sqrt,hypot,floor,ceil,exp,sin,cos}=Math
+ const clamp=t=>max(0,min(1,t)),mix=(a,b,t)=>a+(b-a)*t
+ const smooth=t=>{t=clamp(t);return t*t*(3-2*t)}
+ const bell=t=>exp(-t*t)
+ function h(x,y){
+   let i=129214^Math.imul(x,73856093)^Math.imul(y,19349663)
+   i=Math.imul(i^(i>>>16),0x7feb352d)
+   i=Math.imul(i^(i>>>15),0x846ca68b)
+   return ((i^(i>>>16))>>>0)/4294967296
+ }
+ function noise(x,y){
+   const i=floor(x),j=floor(y),a=smooth(x-i),b=smooth(y-j)
+   return 2*mix(mix(h(i,j),h(i+1,j),a),mix(h(i,j+1),h(i+1,j+1),a),b)-1
+ }
+ const paths=[236248804,236248800].map(id=>D.roads.find(f=>f.id===id))
+ const bins=new Map(),key=(x,y)=>x*4096+y
+ for(const [axis,r] of paths.entries()){
+   let length=0
+   for(let j=1;j<r.p.length;j++){
+     const [x,y]=r.p[j-1],[X,Y]=r.p[j],dx=X-x,dy=Y-y,L=hypot(dx,dy)
+     const seg={axis,x,y,a:dx/L,b:dy/L,L,length,j,r}
+     for(let i=floor(min(x,X)-2.4);i<=floor(max(x,X)+2.4);i++)
+       for(let k=floor(min(y,Y)-2.4);k<=floor(max(y,Y)+2.4);k++){
+         const id=key(i,k)
+         if(!bins.has(id))bins.set(id,[])
+         bins.get(id).push(seg)
+       }
+     length+=L
+   }
+ }
+ const mouth=paths[0].p[0],fork=paths[0].p[19]
+ const end=paths[1].p[0],east=paths[0].p.at(-1)
+ function field(x,y,bin){
+   let d0=10,d1=10,nearest,along,across,best=10
+   for(const seg of bin){
+     const u=x-seg.x,v=y-seg.y,t=clamp((seg.a*u+seg.b*v)/seg.L)*seg.L
+     const dx=u-seg.a*t,dy=v-seg.b*t,dd=dx*dx+dy*dy
+     if(seg.axis)d1=min(d1,dd)
+     else d0=min(d0,dd)
+     if(dd>=best)continue
+     best=dd;nearest=seg;along=t;across=v*seg.a-u*seg.b
+   }
+   if(best>3.9)return
+   const {j,axis,r,L,length}=nearest
+   const s=length+along,side=across>0?1:0
+   const m=r.banks[side],mask=mix(m[j-1],m[j],along/L)
+   const atFork=hypot(x-fork[0],y-fork[1])
+   const fade=max(smooth(mask),1-smooth((atFork-1.6)/1.2))
+   const a=sqrt(d0),b=sqrt(d1)
+   // Smooth union only at the two inside corners. The far side stays intact.
+   const dist=min(a,b)-.21*clamp(1-abs(a-b)/.84)**2*smooth((y-fork[1]+.28)/.7)
+   const broad=noise(x*.87,y*.87),chip=noise(x*6.8,y*6.8),fine=noise(x*21,y*21)
+   const ridge=noise(x*2.7,y*2.7),pool=noise(x*1.63,y*1.63)
+   const e=dist-.72-.067*broad-.043*ridge-.032*chip-.012*fine
+   const u=(x-mouth[0])*.987-(y-mouth[1])*.16
+   const endDist=min(hypot(x-east[0],y-east[1]),hypot(x-end[0],y-end[1]))
+   const open=smooth((u-2.6)/1.5)*smooth((endDist-.4)/1.1)
+   const bank=fade*open*api.bank(x,y)
+   const foot=smooth((e+.13)/.24),crown=smooth((e+.022)/.41),back=smooth((e-.39)/.69)
+   const face=(.29*foot+.71*crown)*(1-back)
+   const rough=.064*ridge+.045*chip+.02*fine+.027*noise(4*x-3*y,3*y)
+   const height=face*bank*(.43+.164*broad+.11*pool+rough)
+   const offset=.061*noise(s*.37,axis*7+6)+.025*noise(s*1.7,2)
+   const tread=across-offset
+   const streak=noise(s*1.52,tread*14)
+   const scrape=bell((abs(tread+.022*streak)-.49)/.033)*smooth((pool+.82)*.89)
+   const groove=bell((abs(tread+.012*streak)-.39)/.023)*smooth((broad+.53)*1.3)
+   const score=(scrape+.65*groove)*smooth((atFork-.55)/1.22)
+   // Older scuffs, partly refilled and offset from the current visitor.
+   let pressure=0
+   for(let lane=0;lane<2;lane++){
+     const stride=lane?.56:.63,i=Math.round(s/stride),q=h(i,13+lane)
+     const dx=s-i*stride+.084*(q-.5)
+     const dy=tread-(lane?.184:-.14)-.098*(i%2?1:-1)+.09*(h(i,7+lane)-.5)
+     const sole=(dx/.143)**2+((dy+.16*dx)/.063)**2
+     pressure+=smooth((1.36-sole)/1.13)*(.32+.68*q)
+   }
+   const centre=bell((dist-.19)/.36)
+   const worn=centre*(.58+.29*streak+.17*pool)+.42*pressure+.31*score
+   const mud=smooth((4.92-u+.54*broad+.17*chip)/2.45)
+   const wet=smooth((.5+pool*.37+chip*.22+mud*.43-.54)*2.1)
+   const cut=smooth((e-.015-.65*bank)/.23)
+   let z=.146+.008*ridge+.0042*chip+.002*fine+.003*streak-.014*worn-.011*pressure-.007*score
+   z+=height+.026*foot-.237*cut
+   // Sink the apron into the paved road well inside its edge. Varying
+   // contact length avoids both a straight transverse seam and the old spike.
+   const entry=1.89+.44*broad+.163*chip+.32*dist+.082*ridge
+   z-=.245*(1-smooth((u-entry+.38)/.83))
+   if(y>end[1]-.24)z-=.25*smooth((y-end[1]+.31)/.36)
+   if(x>east[0]-.23)z-=.25*smooth((x-east[0]+.31)/.38)
+   const edge=smooth((e+.30)/.36)
+   const stain=bell((e+.014+.04*chip)/.17)*(.69+.19*ridge+.23*chip)
+   const strata=noise(.9*s,29*height+ridge*.63)*bell((e-.1)/.15)
+   const seam=smooth((stain-.27)*2.1)
+   const salt=clamp(.17+.37*stain+.44*wet+.22*mud)
+   const light=clamp(.57+.079*pool+.043*chip+.056*fine+.049*streak-.22*worn-.068*pressure-.10*wet-.24*mud-.079*score)
+   const top=clamp(.87+.042*broad+.033*fine+.021*chip-.57*stain-.14*(1-bank)+.104*strata)
+   const tint=max(.043,mix(light,top,edge)-.11*seam-.063*stain-.045*mud)
+   const rgb=[tint*(.81+.12*salt+.106*seam),tint*(.914+.019*salt),tint*(1.015-.133*salt-.146*seam)]
+   return {z:ground(x,y)+z,rgb,e,bank,mud,dist,side,axis}
+ }
+ const step=D.master128?.016:D.compact?.067:.041
+ const P=[],C=[],F=[],A=[],B=[],I=[]
+ let seed=129214
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ function clod(x,y,z,r,dirty){
+   const n=D.compact?5:7,k=A.length/3,angle=rand()*6.28,ratio=.51+rand()*.45
+   const size=r*(.33+.47*rand()),grey=dirty?.12+.25*rand():.43+.38*rand()
+   function vertex(dx,dy,dz,light){
+     const l=grey*light
+     A.push(x+dx,y+dy,z+dz)
+     B.push(l*(dirty?.93:.89),l,l*(dirty?.95:1.04))
+   }
+   vertex(0,0,size,1)
+   for(let j=0;j<n;j++){
+     const theta=j*6.283185/n,dx=cos(theta)*r*(.8+.4*rand()),dy=sin(theta)*r*ratio
+     const a=dx*cos(angle)-dy*sin(angle),b=dx*sin(angle)+dy*cos(angle)
+     vertex(a*.71,b*.71,size*(.48+.38*rand()),.92)
+     vertex(a,b,-.69*r,.52)
+     const p=k+1+2*j,q=k+1+2*((j+1)%n)
+     I.push(k,p,q,p,p+1,q+1,p,q+1,q)
+   }
+ }
+ // Sparse rows in ENU so a grid vertex belongs to exactly one path patch.
+ const nx=ceil(50/step),ny=ceil(54/step)
+ let prev=new Int32Array(nx).fill(-1),cur=prev.slice()
+ for(let j=0;j<ny;j++){
+   const y=-234+j*step
+   cur.fill(-1)
+   for(let i=0;i<nx;i++){
+     const x=73+i*step,bin=bins.get(key(floor(x),floor(y)))
+     if(!bin)continue
+     const v=field(x,y,bin)
+     if(!v||v.z<ground(x,y)-.055)continue
+     const k=P.length/3
+     cur[i]=k
+     P.push(x,y,v.z);C.push(...v.rgb)
+     const a=prev[i-1],b=prev[i],c=cur[i-1]
+     if(a>=0&&b>=0&&c>=0)F.push(a,b,k,a,k,c)
+     else if(a>=0&&b>=0)F.push(a,b,k)
+     else if(a>=0&&c>=0)F.push(a,k,c)
+     else if(b>=0&&c>=0)F.push(b,k,c)
+   }
+   ;[cur,prev]=[prev,cur]
+ }
+ // Loose granular debris, deterministic independently of the surface resolution.
+ for(let i=0;i<19000;i++){
+   const isNorth=rand()<.5,p=paths[+isNorth].p,f=rand()*(p.length-1)
+   const j=floor(f),a=p[j],b=p[j+1],w=(rand()>.5?1:-1)*(.33+.5*rand())
+   const x=mix(a[0],b[0],f-j)+(isNorth?w:0),y=mix(a[1],b[1],f-j)+(isNorth?0:w)
+   const v=field(x,y,bins.get(key(floor(x),floor(y))))
+   if(!v||v.e>.04||v.dist<.38||v.z<ground(x,y)+.12)continue
+   const r=.007+.037*rand()**3
+   const chance=(.033+.31*bell((v.e+.064)/.126)+.21*v.mud)*smooth(.45+noise(x*2.9,y*2.9))
+   if(rand()>chance||r<(D.master128?0:D.compact?.033:.018))continue
+   clod(x,y,v.z-.12*r,r,rand()<.26+.54*v.mud)
+ }
+ // Wet grit on the asphalt. Sample the actual triangles, including ruts,
+ // so these fragments stay grounded at the irregular end of the apron.
+ const asphalt=[]
+ for(const o of world.children)if(o.name==='paving'){
+   const v=o.geometry.attributes.position.array
+   for(let j=0;j<v.length;j+=9){
+     const x=v[j],y=v[j+1],z=v[j+2]
+     if(abs(x-mouth[0])>6||abs(y-mouth[1])>5)continue
+     const a=v[j+3]-x,b=v[j+4]-y,c=v[j+6]-x,d=v[j+7]-y,det=a*d-b*c
+     if(abs(det)<1e-6)continue
+     asphalt.push((X,Y)=>{
+       const u=(d*(X-x)-c*(Y-y))/det,w=(a*(Y-y)-b*(X-x))/det
+       return u<0||w<0||u+w>1?-Infinity:z+u*(v[j+5]-z)+w*(v[j+8]-z)
+     })
+   }
+ }
+ for(let i=0;i<2200;i++){
+   const t=rand()*2.45+.40,w=(rand()-.5)*(1.55+1.31*rand())
+   const x=mouth[0]+t+.126*w,y=mouth[1]-.126*t+w
+   const r=.005+.044*rand()**4
+   if(r<(D.master128?0:D.compact?.027:.012))continue
+   const v=field(x,y,bins.get(key(floor(x),floor(y))))
+   const z=max(...asphalt.map(at=>at(x,y)))
+   if(!v||!Number.isFinite(z)||v.z>z+.002)continue
+   const weight=smooth((t-1.22+.6*noise(x*5,y*5))/.93)
+   if(rand()>.54*weight)continue
+   clod(x,y,z-r*.17,r,rand()<.94)
+ }
+ function add(name,p,c,f,material){
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+   g.setAttribute('color',new T.Float32BufferAttribute(c,3))
+   g.setIndex(f);g.computeVertexNormals()
+   const o=new T.Mesh(g,material)
+   o.castShadow=o.receiveShadow=true;o.name=name;world.add(o)
+   return f.length/3
+ }
+ const snow=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ materials.lane129=snow
+ return {step,surface:add('lane129',P,C,F,snow),clods:add('grit129',A,B,I,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))}
 }
