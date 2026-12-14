@@ -238,7 +238,7 @@ function dress122(T,world,texture,weather){
  const day={value:1},done=new Set()
  for(const o of world.children){
    if(!o.isMesh)continue
-   const wood=texture&&['homes','wood','crossgrain','timber122','timber123','timber125','timber126','timber127','thatch123'].includes(o.name)
+   const wood=texture&&['homes','wood','crossgrain','timber122','timber123','timber125','timber126','timber127','byreWood132','pileWood132','pileBark132','thatch123'].includes(o.name)
    const glass=['glass','glass122'].includes(o.name)
    const light=o.name==='light',paper=o.name==='paper122'
    const plaster=o.name==='plaster122'
@@ -1030,7 +1030,7 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape,wear125},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=131'),
+   import('./three.module.min.js'),import('./mesh.js?v=132'),
    load('./osm.json?v=118'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
@@ -1810,7 +1810,11 @@ function entryHeight131(path){
   })
 }
 lanes131.walks.kuri.path=entryHeight131(lanes131.walks.kuri.path)
-const walks={'canal-path':{...lanes131.walks.beck,title:'У канала',key:'J',label:'Тропа у канала'},
+const walks={
+ 'north-path':{...lanes131.walks.beck,path:lanes131.walks.beck.path.slice().reverse(),title:'От улицы',label:'От верхней улицы к каналу'},
+ 'log-yard':{...lanes131.walks.wood,side:true,title:'Дрова',label:'К поленнице'},
+ 'shed-yard':{...lanes131.walks.shed,side:true,title:'Сарай',label:'К лестнице сарая'},
+ 'canal-path':{...lanes131.walks.beck,title:'У канала',key:'J',label:'Тропа у канала'},
  'temple-yard':{...lanes131.walks.kuri,title:'Во двор',key:'K',label:'К ступеням Myōzen-ji'},
  porch:{path:D.spur.path,title:'Крыльцо',key:'8',label:'Крыльцо Wada'},
  museum:{...D.spur.museum,title:'Музей',key:'9',label:'Музей Binen Yumeromu'},
@@ -1822,11 +1826,22 @@ for(const [id,line] of Object.entries(walks)){
   for(let i=1;i<line.path.length;i++)line.lengths.push(line.lengths.at(-1)+dist(line.path[i-1],line.path[i]))
   line.total=line.lengths.at(-1)
   const b=line.button=document.createElement('button')
-  b.textContent=line.title;b.title=line.label+' · '+metres(line.total)+' м · клавиша '+line.key
+  b.textContent=line.title;b.title=line.label+' · '+metres(line.total)+' м'+(line.key?' · клавиша '+line.key:'')
+  b.hidden=!line.key
   b.onclick=()=>toLane(id)
   buttons[id==='porch'?4:id==='museum'?3:1].after(b)
 }
-const backToStreet=document.createElement('button')
+const canal132=walks['canal-path']
+ D.alleyLength132=canal132.total
+ let fromNorth132=false
+ for(const side of Object.values(walks).filter(w=>w.side)){
+   let closest=Infinity
+   canal132.route.forEach((p,i)=>{
+     const gap=dist(p,side.path[0])
+     if(gap<closest){closest=gap;side.join=canal132.lengths[i]}
+   })
+ }
+ const backToStreet=document.createElement('button')
 backToStreet.textContent='На улицу'
 backToStreet.hidden=true
 $('position').after(backToStreet)
@@ -1834,7 +1849,10 @@ function chooseLine(id){
   const next=walks[id]||null
   if(branch===next&&!reverse130)return
   reverse130=false
+  if(next?.side&&!branch?.side)fromNorth132=branch===walks['north-path']
   branch=next;shortWalk=!!branch
+  for(const w of Object.values(walks))if(!w.key)w.button.hidden=!(branch===canal132||branch===walks['north-path']||branch?.side)
+  backToStreet.textContent=branch?.side?'На тропу':'На улицу'
   const line=branch||mainLine
   route=line.route;lengths=line.lengths;total=line.total
   $('progress').max=total
@@ -1846,6 +1864,7 @@ function chooseLine(id){
   pathDrape.geometry=new T.BufferGeometry().setFromPoints(route.map(([x,y],j)=>new V(x,y,roadZ(lengths[j])+.8)))
 }
 function toLane(id){
+  const keepClosed132=$('guide').hidden
   leaveShot()
   chooseLine(id)
   selected=-1;distance=0;pitch=branch===walks.museum?.025:-.09;yaw=0
@@ -1853,9 +1872,16 @@ function toLane(id){
   focus=[x,y,ground(x,y)];orbit=-1.24;elev=.52;zoom=35
   home();center=[x,y];scale=12
   switchMode('walk')
+  if(keepClosed132&&(branch===canal132||branch===walks['north-path']||branch?.side))$('guide').hidden=true
 }
 function toPorch(){toLane('porch')}
 backToStreet.onclick=()=>{
+  if(branch?.side){
+    const s=branch.join
+    toLane(fromNorth132?'north-path':'canal-path')
+    distance=fromNorth132?total-s:s
+    update();return
+  }
   const station=branch?.station
   if(station==null){go(4);switchMode('walk');return}
   chooseLine(false);selected=-1;distance=station;pitch=.025;yaw=0
@@ -1889,7 +1915,7 @@ function porchHeight(d){
     plane.hidden=!map;canvas.hidden=map;$('layers').hidden=!map||innerWidth<850||innerHeight<600
     $('conditions').hidden=map
     $('guide').hidden=m!=='walk'||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
-    $('hint').textContent=m==='aerial'?'W/S — по взгляду, A/D — в стороны. Q/E — вниз и вверх. Shift ускоряет. Тяните мышью или кликните для захвата. Esc освобождает курсор. Колесо — вперёд и назад. R — вернуть вид, 1–7 — сменить, H — скрыть панели.':'Идите по маршруту клавишами W и S. Мышь — обзор, F — следы под ногами, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
+    $('hint').textContent=m==='aerial'?'W/S — по взгляду, A/D — в стороны. Q/E — вниз и вверх. Shift ускоряет. Тяните мышью или кликните для захвата. Esc освобождает курсор. Колесо — вперёд и назад. R — вернуть вид, 1–7 — сменить, H — скрыть панели.':'Идите по маршруту клавишами W и S. Мышь — обзор, F — следы под ногами, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом, J — канал, K — двор у храма. Esc возвращает из двора на тропу, с тропы на улицу.'
     lastShadow=null;update()
  }
  function togglePlay(){
@@ -2871,7 +2897,10 @@ function surface(D,line,d) {
     if(d<1.7167)return 'sett'
     return 'snow'
   }
+  if(line==='north-path'){line='canal-path';d=D.alleyLength132-d}
+  if(line==='log-yard'||line==='shed-yard')return 'snow'
   if(line==='canal-path'||line==='temple-yard'){
+    if(line==='canal-path'&&d>D.alleyLength132-1.6)return 'slush'
     if(line==='temple-yard'&&d>6.97)return 'sett'
     return d<1.46?'asphalt':d<2.22?'slush':'snow'
   }
@@ -3389,7 +3418,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 })()
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
- const waterViews={...{"gate-lane": [[25.58, -649.43, -0.9829], [32.4, -652.42, -1.8586], 23], "kuri-path": [[32.78, -653.11, -0.7233], [30.61, -662.01, -1.629], 24], "porch-stone": [[29.77, -651.36, -1.7927], [34.48, -653.62, -1.9992], 29], "lane-back": [[33.66, -653.52, -0.856], [26.33, -649.95, -2.1655], 25], "temple-steps": [[28.45, -663.59, -0.639], [27.66, -668.22, -1.5863], 26], "canal-turn": [[43.47, -595.84, -1.3086], [37.01, -593.65, -3.0878], 24], "yard-turn": [[38.47, -593.72, -1.7098], [43.24, -595.92, -2.5342], 23], "canal-yard": [[33.9, -590.96, -2.2985], [38.98, -594.27, -2.7735], 24], "branch-wide": [[42.47, -590.46, 2.4255], [36.55, -595.32, -3.0194], 26], "entry-wide": [[27.5, -645.21, 1.9225], [32, -654.4, -2.198], 25], "winter-foot": [[52.2813, -659.7775, -0.1767], [49.5381, -659.5661, -0.9248], 27], "reed-foot": [[51.22805, -659.5667, -0.83476], [49.71702, -659.90199, -1.35476], 32]},...{"temple-way": [[28.8079, -643.6164, -1.0782], [24.4949, -653.7356, -0.9108], 26], "drain": [[47.5524, -589.011, -1.4039], [42.6305, -592.4496, -2.6269], 23], "asphalt": [[26.4013, -469.0697, -4.1526], [36.8343, -472.556, -5.2136], 29], "museum-road": [[5.6646, -458.6744, -4.0224], [10.2781, -463.6808, -4.5905], 23], "tracks-road": [[88.0787, -557.598, -2.4353], [87.0767, -562.4128, -2.9034], 35], "runoff": [[45.55, -590.1, -1.96], [43.11, -590.12, -3.04], 25], "stream-road": [[42.3, -584.45, 1.31], [46.3, -592.11, -2.61], 30], "yukigakoi": [[52.2813, -659.7775, -0.1767], [49.5381, -659.5661, -0.9248], 27], "binding": [[50.7622, -659.7603, -0.183], [49.5381, -659.5661, -0.9248], 34], "reed-screen": [[67.2475, -563.5084, -1.0155], [69.6745, -562.2124, -1.7115], 27]},...{"turn": [[106.7055, -230.5889, -6.4532], [111.2925, -230.8019, -7.3226], 23], "back": [[111.622, -227.2672, -6.5256], [110.9918, -231.1275, -7.5372], 23], "edge": [[109.4042, -230.9284, -7.6075], [111.286, -230.8716, -7.8202], 31], "approach": [[73.5379, -230.2184, -5.9138], [76.5918, -226.8087, -7.2275], 26], "thaw": [[79.5485, -227.1806, -6.9233], [76.9589, -226.8547, -7.6244], 32], "lane": [[90.4331, -228.5468, -6.3435], [109.2851, -230.9134, -7.9305], 33], "bend": [[100.3552, -222.89239999999998, -2.1551], [111.3714, -229.9556, -7.7724], 29]},...{"snow-ridge": [[32.2, -314.3, 6.65], [43, -303, 1.18], 39], "snow-wing": [[34.55, -301.27, -0.8], [39.78, -295.2, -3.04], 36], "snow-lip": [[89.52, -584.45, 2.4], [94, -577, 1.55], 44]},...{"yard": [[43.671, -329.182, -4.89], [49.45, -328.1, -5.27], 23], "shed": [[47.411, -315.657, -5.02], [55.483, -314.225, -5.584], 50], "row": [[68, -330, 16], [42, -309, -0.5], 30], "fields": [[19, -298, 10], [43, -306, -0.6], 27], "annex": [[81, -589, 5.75], [99, -577, 2.4], 30], "kuri": [[30.8, -646, 0.12], [35.42, -653.52, 0.04], 24], "kuri-door": [[28.76, -648.645, -0.92], [36.098, -651.838, -0.07], 23], "wada-north": [[130, -191, -5.34], [134, -218, -1.7], 35], "wada-ridge": [[120, -204, 2.43], [134, -218, 0.01], 42], "courtyard": [[44.606, -325.801, -4.906], [50.3, -326.8, -5.22], 29], "storehouse": [[47.411, -315.657, -5.02], [55.42, -317.2, -5.13], 33], "vessels": [[-83.202, -614.24, -2.381], [-79.6, -610.1, -3], 27], "cedar-close": [[1.17, -460.69, -4.31], [-0.83, -459.45, -4.45], 43], "shoji": [[48.66, -326.95, -5.08], [51.8, -328.51, -3.96], 38], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25]},...{"loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "ladder": [[29.83, -427.98, -3.7], [26.88, -438.94, -1.19], 24], "mats": [[85.29, -191.03, -5.95], [89.87, -176.17, -3.14], 25], "shutters": [[57.95, -255.83, -4.96], [51.33, -265.42, -2.31], 25], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "joinery": [[46.476, -319.038, -4.98], [42.132, -309.314, -3.77], 26], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "sidewall": [[215.226, -259.159, -3.29], [224.598, -264.999, -1.82], 26], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "ladder-side": [[21.83, -423.08, 0.32], [25.68, -438.41, -0.88], 22]},
+ const waterViews={...{"past-house": [[32.0536, -590.0392, -2.4446], [27.2852, -587.2356, -3.8389], 23], "alley-turn": [[27.7665, -588.3312, -2.9209], [29.7095, -580.6604, -4.1375], 24], "backwater": [[28.249, -584.9826, -3.0297], [31.8768, -588.9496, -3.7508], 25], "yard-lane": [[30.2575, -579.9095, -3.1608], [34.9713, -570.9893, -2.9367], 24], "shed-walk": [[33.7844, -571.7696, -2.5143], [39.4078, -565.4008, -1.9938], 24], "north-return": [[41.1615, -551.6193, -2.6776], [36.8839, -564.7206, -2.8165], 27], "upper-yard": [[39.2144, -558.0371, -2.4582], [42.8946, -548.7813, -3.4061], 26], "end-lane": [[43.2571, -542.9311, -2.7093], [42.0462, -548.716, -3.4604], 24], "water-end": [[31.6719, -588.2862, -2.8078], [34.9482, -588.1763, -4.0981], 25], "yards-above": [[18.1326, -591.3612, 11.2526], [34.1612, -577.7566, -3.9583], 24], "cut-bank": [[29.2751, -583.6357, -4.0171], [30.5851, -581.0783, -4.5417], 31], "byre-view": [[31.826, -576.071, -2.7885], [39.9084, -578.9819, -0.9144], 35], "toolshed": [[36.7803, -577.6817, -1.3344], [39.4648, -580.3478, -1.1744], 28], "firewood": [[33.361, -572.509, -2.61], [28.48, -571.39, -3.83], 33], "log-ends": [[30.88, -571.21, -3.37], [28.51, -571.4, -3.9], 27], "basket": [[54, -567, -0.8475], [53.38, -571.88, -0.77], 28]},...{"gate-lane": [[25.58, -649.43, -0.9829], [32.4, -652.42, -1.8586], 23], "kuri-path": [[32.78, -653.11, -0.7233], [30.61, -662.01, -1.629], 24], "porch-stone": [[29.77, -651.36, -1.7927], [34.48, -653.62, -1.9992], 29], "lane-back": [[33.66, -653.52, -0.856], [26.33, -649.95, -2.1655], 25], "temple-steps": [[28.45, -663.59, -0.639], [27.66, -668.22, -1.5863], 26], "canal-turn": [[43.47, -595.84, -1.3086], [37.01, -593.65, -3.0878], 24], "yard-turn": [[38.47, -593.72, -1.7098], [43.24, -595.92, -2.5342], 23], "canal-yard": [[33.9, -590.96, -2.2985], [38.98, -594.27, -2.7735], 24], "branch-wide": [[42.47, -590.46, 2.4255], [36.55, -595.32, -3.0194], 26], "entry-wide": [[27.5, -645.21, 1.9225], [32, -654.4, -2.198], 25], "winter-foot": [[52.2813, -659.7775, -0.1767], [49.5381, -659.5661, -0.9248], 27], "reed-foot": [[51.22805, -659.5667, -0.83476], [49.71702, -659.90199, -1.35476], 32]},...{"temple-way": [[28.8079, -643.6164, -1.0782], [24.4949, -653.7356, -0.9108], 26], "drain": [[47.5524, -589.011, -1.4039], [42.6305, -592.4496, -2.6269], 23], "asphalt": [[26.4013, -469.0697, -4.1526], [36.8343, -472.556, -5.2136], 29], "museum-road": [[5.6646, -458.6744, -4.0224], [10.2781, -463.6808, -4.5905], 23], "tracks-road": [[88.0787, -557.598, -2.4353], [87.0767, -562.4128, -2.9034], 35], "runoff": [[45.55, -590.1, -1.96], [43.11, -590.12, -3.04], 25], "stream-road": [[42.3, -584.45, 1.31], [46.3, -592.11, -2.61], 30], "yukigakoi": [[52.2813, -659.7775, -0.1767], [49.5381, -659.5661, -0.9248], 27], "binding": [[50.7622, -659.7603, -0.183], [49.5381, -659.5661, -0.9248], 34], "reed-screen": [[67.2475, -563.5084, -1.0155], [69.6745, -562.2124, -1.7115], 27]},...{"turn": [[106.7055, -230.5889, -6.4532], [111.2925, -230.8019, -7.3226], 23], "back": [[111.622, -227.2672, -6.5256], [110.9918, -231.1275, -7.5372], 23], "edge": [[109.4042, -230.9284, -7.6075], [111.286, -230.8716, -7.8202], 31], "approach": [[73.5379, -230.2184, -5.9138], [76.5918, -226.8087, -7.2275], 26], "thaw": [[79.5485, -227.1806, -6.9233], [76.9589, -226.8547, -7.6244], 32], "lane": [[90.4331, -228.5468, -6.3435], [109.2851, -230.9134, -7.9305], 33], "bend": [[100.3552, -222.89239999999998, -2.1551], [111.3714, -229.9556, -7.7724], 29]},...{"snow-ridge": [[32.2, -314.3, 6.65], [43, -303, 1.18], 39], "snow-wing": [[34.55, -301.27, -0.8], [39.78, -295.2, -3.04], 36], "snow-lip": [[89.52, -584.45, 2.4], [94, -577, 1.55], 44]},...{"yard": [[43.671, -329.182, -4.89], [49.45, -328.1, -5.27], 23], "shed": [[47.411, -315.657, -5.02], [55.483, -314.225, -5.584], 50], "row": [[68, -330, 16], [42, -309, -0.5], 30], "fields": [[19, -298, 10], [43, -306, -0.6], 27], "annex": [[81, -589, 5.75], [99, -577, 2.4], 30], "kuri": [[30.8, -646, 0.12], [35.42, -653.52, 0.04], 24], "kuri-door": [[28.76, -648.645, -0.92], [36.098, -651.838, -0.07], 23], "wada-north": [[130, -191, -5.34], [134, -218, -1.7], 35], "wada-ridge": [[120, -204, 2.43], [134, -218, 0.01], 42], "courtyard": [[44.606, -325.801, -4.906], [50.3, -326.8, -5.22], 29], "storehouse": [[47.411, -315.657, -5.02], [55.42, -317.2, -5.13], 33], "vessels": [[-83.202, -614.24, -2.381], [-79.6, -610.1, -3], 27], "cedar-close": [[1.17, -460.69, -4.31], [-0.83, -459.45, -4.45], 43], "shoji": [[48.66, -326.95, -5.08], [51.8, -328.51, -3.96], 38], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25]},...{"loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "ladder": [[29.83, -427.98, -3.7], [26.88, -438.94, -1.19], 24], "mats": [[85.29, -191.03, -5.95], [89.87, -176.17, -3.14], 25], "shutters": [[57.95, -255.83, -4.96], [51.33, -265.42, -2.31], 25], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "joinery": [[46.476, -319.038, -4.98], [42.132, -309.314, -3.77], 26], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "sidewall": [[215.226, -259.159, -3.29], [224.598, -264.999, -1.82], 26], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "ladder-side": [[21.83, -423.08, 0.32], [25.68, -438.41, -0.88], 22]},
     'roof-slide':[[4.56906,-459.65997,-1.71573],[-.63099,-459.36539,-3.13573],16.8],
     'after-slide':[[1.97894,-459.58143,-3.96573],[.30331,-459.72243,-5.26573],32],
     'path':[[122.6922,-236.2818,-6.1484],[124.7,-231.73,-6.61],22],
@@ -3406,12 +3435,12 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  }
  function waterView(name){
     const [eye,target,lens]=waterViews[name]
-    const villageStops={...{"gate-lane": 1, "kuri-path": 1, "porch-stone": 1, "lane-back": 1, "temple-steps": 1, "canal-turn": 1, "yard-turn": 1, "canal-yard": 1, "branch-wide": 1, "entry-wide": 1, "winter-foot": 1, "reed-foot": 1},...{"temple-way": 1, "drain": 1, "asphalt": 2, "museum-road": 3, "tracks-road": 2, "runoff": 1, "stream-road": 1, "yukigakoi": 1, "binding": 1, "reed-screen": 2},...{"turn": 4, "back": 4, "edge": 4, "approach": 4, "thaw": 4, "lane": 4, "bend": 4},...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
+    const villageStops={...{"past-house": 1, "alley-turn": 1, "backwater": 1, "yard-lane": 1, "shed-walk": 1, "north-return": 1, "upper-yard": 1, "end-lane": 1, "water-end": 1, "yards-above": 1, "cut-bank": 1, "byre-view": 1, "toolshed": 1, "firewood": 1, "log-ends": 1, "basket": 1},...{"gate-lane": 1, "kuri-path": 1, "porch-stone": 1, "lane-back": 1, "temple-steps": 1, "canal-turn": 1, "yard-turn": 1, "canal-yard": 1, "branch-wide": 1, "entry-wide": 1, "winter-foot": 1, "reed-foot": 1},...{"temple-way": 1, "drain": 1, "asphalt": 2, "museum-road": 3, "tracks-road": 2, "runoff": 1, "stream-road": 1, "yukigakoi": 1, "binding": 1, "reed-screen": 2},...{"turn": 4, "back": 4, "edge": 4, "approach": 4, "thaw": 4, "lane": 4, "bend": 4},...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
     go(villageStops[name]??(name==='river'?0:4))
     focus=target.slice()
     const [x,y,z]=eye.map((v,i)=>v-focus[i])
     orbit=Math.atan2(x,y);elev=Math.atan2(z,Math.hypot(x,y));zoom=Math.hypot(x,y,z)
-    shotHome=[eye,target,["gate-lane", "kuri-path", "porch-stone", "lane-back", "temple-steps", "canal-turn", "yard-turn", "canal-yard", "branch-wide", "entry-wide", "winter-foot", "reed-foot"].includes(name)||name==='edge'||name==='thaw'||["temple-way", "drain", "asphalt", "museum-road", "tracks-road", "runoff", "stream-road", "yukigakoi", "binding", "reed-screen"].includes(name)];flight.shot(...shotHome)
+    shotHome=[eye,target,["past-house", "alley-turn", "backwater", "yard-lane", "shed-walk", "north-return", "upper-yard", "end-lane", "water-end", "yards-above", "cut-bank", "byre-view", "toolshed", "firewood", "log-ends", "basket"].includes(name)||["gate-lane", "kuri-path", "porch-stone", "lane-back", "temple-steps", "canal-turn", "yard-turn", "canal-yard", "branch-wide", "entry-wide", "winter-foot", "reed-foot"].includes(name)||name==='edge'||name==='thaw'||["temple-way", "drain", "asphalt", "museum-road", "tracks-road", "runoff", "stream-road", "yukigakoi", "binding", "reed-screen"].includes(name)];flight.shot(...shotHome)
     camera.fov=name==='canopy'?70:360/Math.PI*Math.atan(18/(lens*Math.max(1,camera.aspect)))
     camera.updateProjectionMatrix()
     if(mode!=='aerial')switchMode('aerial')
@@ -3429,7 +3458,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  }
  if(Object.hasOwn(walks,view)){
    toLane(view)
-   if(view==='canal-path'||view==='temple-yard'){
+   if(view==='canal-path'||view==='temple-yard'||!walks[view].key){
      $('sun').value=100;$('snowfall').value=0;lighting();$('guide').hidden=true
    }
  }
