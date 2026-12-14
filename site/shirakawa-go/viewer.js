@@ -6,8 +6,8 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=17'),
-   load('./osm.json?v=17'),load('./landscape.json?v=17')
+   import('./three.module.min.js'),import('./mesh.js?v=18'),
+   load('./osm.json?v=18'),load('./landscape.json?v=18')
  ])
  const D={...terrain,...osm}
  D.compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
@@ -35,6 +35,8 @@ async function main(){
    }`
  }))
  sky.frustumCulled=false;sky.renderOrder=-2;world.add(sky)
+ const lamp=new T.PointLight(0xffa05f,1.3,4)
+ lamp.position.fromArray(D.spur.lamp);world.add(lamp)
  function lighting(){
     const t=+$('sun').value/100
     world.background.set(0x142649).lerp(new T.Color(0xc0d4e5),t*t)
@@ -47,9 +49,10 @@ async function main(){
  }
  let mode='aerial',dirty=true,distance=0,playing=false,rate=1,keys=new Set(),drag=null
  let focus=[0,-301,0],orbit=-.31,elev=.56,zoom=808,yaw=0,pitch=.055,lastShadow=null
- const route=D.route,lengths=[0],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
+ let shortWalk=false
+ let route=D.route,lengths=[0],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
  for(let i=1;i<route.length;i++)lengths.push(lengths.at(-1)+dist(route[i],route[i-1]))
- const total=lengths.at(-1)
+ let total=lengths.at(-1)
  function at(s){
    if(s<=0)return route[0]
    if(s>=total)return route.at(-1)
@@ -60,10 +63,11 @@ async function main(){
  }
  function roadZ(s){
    const p=at(s)
+   if(shortWalk)return p[2]
    return s<D.marks[1]?deck(s/D.marks[1]):ground(...p)+.14
  }
  function bearing(s){
-   const a=at(s-3),b=at(s+5)
+   const a=at(s-(shortWalk?.9:3)),b=at(s+(shortWalk?2.45:5))
    return Math.atan2(b[0]-a[0],b[1]-a[1])
  }
  const pathDrape=new T.Line(new T.BufferGeometry().setFromPoints(route.map(([x,y],j)=>new V(x,y,roadZ(lengths[j])+.8))),
@@ -76,6 +80,7 @@ async function main(){
  const buttons=[]
  let selected=-1
  function go(i){
+    chooseLine(false)
     const [label,k,xy,range]=points[i];distance=i===4?952:i===6?total:Math.min(total,D.marks[k]);selected=i
     focus=[...xy,ground(...xy)];zoom=range;elev=.52;orbit=-.55;pitch=.025;yaw=0
     if(i===4){orbit=-1.05;elev=.34}
@@ -91,8 +96,45 @@ async function main(){
     const el=document.createElement('button')
     el.textContent=points[i][0];el.onclick=()=>go(i);$('poi').append(el);buttons.push(el)
  }
+// Short approach uses the same controls but an independent chainage and elevation.
+const mainLine={route,lengths,total}
+const spurLine={route:D.spur.path,lengths:[0]}
+for(let i=1;i<spurLine.route.length;i++){
+  const p=spurLine.route
+  spurLine.lengths.push(spurLine.lengths.at(-1)+dist(p[i-1],p[i]))
+}
+spurLine.total=spurLine.lengths.at(-1)
+const porchButton=document.createElement('button')
+porchButton.textContent='Крыльцо'
+porchButton.title='От мостика к двери дома Wada · 17,6 м · клавиша 8'
+buttons[4].after(porchButton)
+function chooseLine(isPorch){
+  if(isPorch===shortWalk)return
+  shortWalk=isPorch
+  const line=shortWalk?spurLine:mainLine
+  route=line.route;lengths=line.lengths;total=line.total
+  $('progress').max=total
+  $('progress').step=shortWalk?.01:.1
+  $('progress').setAttribute('aria-label',shortWalk?'Путь к крыльцу':'Положение на маршруте')
+  porchButton.classList.toggle('on',shortWalk)
+  pathDrape.geometry.dispose()
+  pathDrape.geometry=new T.BufferGeometry().setFromPoints(route.map(([x,y],j)=>new V(x,y,roadZ(lengths[j])+.8)))
+}
+function toPorch(){
+  chooseLine(true)
+  selected=-1;distance=0;pitch=-.09;yaw=0
+  focus=[122,-237,ground(122,-237)];orbit=-1.24;elev=.52;zoom=35
+  center=[122,-237];scale=12
+  switchMode('walk')
+}
+porchButton.onclick=toPorch
+function porchHeight(d){
+  // Ease the eye across treads. Foot-level support stays in the audited path.
+  return (roadZ(d-.28)+2*roadZ(d-.14)+3*roadZ(d)+2*roadZ(d+.14)+roadZ(d+.28))/9
+}
+
  function update(){
-    dirty=true;$('progress').value=distance;$('position').textContent=Math.round(distance)+' / 1 608 м'
+    dirty=true;$('progress').value=distance;$('position').textContent=shortWalk?distance.toFixed(1).replace('.',',')+' / 17,6 м':Math.round(distance)+' / 1 608 м'
     for(let i=0;i<buttons.length;i++)buttons[i].classList.toggle('on',selected===i)
  }
  function stop(){playing=false;$('go').textContent='▶　Идти'}
@@ -102,14 +144,14 @@ async function main(){
     const map=m==='plan'
     plane.hidden=!map;canvas.hidden=map;$('layers').hidden=!map||innerWidth<850||innerHeight<600
     $('guide').hidden=map||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
-    $('hint').textContent=m==='aerial'?'Тяните для вращения, Shift + мышь для сдвига. Колесо меняет расстояние. Нажмите 1–7, чтобы выбрать вид.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд по ходу движения.'
+    $('hint').textContent=m==='aerial'?'Тяните для вращения, Shift + мышь для сдвига. Колесо меняет расстояние. 1–7 выбирают вид. 8 ведёт к крыльцу Wada.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 ведёт к крыльцу, 5 на улицу.'
     lastShadow=null;update()
  }
  function togglePlay(){
     if(playing){stop();return}
-    if(distance>=total-.1)go(0)
+    if(distance>=total-.01){if(shortWalk)toPorch();else go(0)}
     if(mode!=='walk')switchMode('walk')
-    yaw=0;pitch=.018;playing=true;selected=-1;$('go').textContent='Ⅱ　Стоп';update()
+    yaw=0;pitch=shortWalk?-.09:.018;playing=true;selected=-1;$('go').textContent='Ⅱ　Стоп';update()
  }
  for(const id of ['aerial','walk','plan'])$(id).onclick=()=>switchMode(id)
  $('info').onclick=()=>{if(mode==='plan')$('layers').hidden=!$('layers').hidden;else $('guide').hidden=!$('guide').hidden}
@@ -127,9 +169,9 @@ async function main(){
        camera.lookAt(...focus)
     }else{
        const [x,y]=at(distance),a=bearing(distance)+yaw
-       const h=(roadZ(distance-.6)+roadZ(distance)*2+roadZ(distance+.6))/4
-       camera.position.set(x,y,h+1.62)
-       const tilt=Math.max(-.37,Math.min(.37,Math.atan2(roadZ(distance+7)-h,7)))
+       const h=shortWalk?porchHeight(distance):(roadZ(distance-.6)+roadZ(distance)*2+roadZ(distance+.6))/4
+       camera.position.set(x,y,h+(shortWalk?1.60:1.62))
+       const tilt=shortWalk?0:Math.max(-.37,Math.min(.37,Math.atan2(roadZ(distance+7)-h,7)))
        const theta=Math.min(1.48,Math.max(-1.48,pitch+tilt))
        camera.lookAt(x+Math.sin(a),y+Math.cos(a),camera.position.z+Math.tan(theta))
     }
@@ -245,7 +287,7 @@ async function main(){
  }
  function advance(ds){
     selected=-1
-    distance=Math.max(0,Math.min(total,distance+ds));if(distance>=total){stop();yaw=Math.atan2(-142,-470)-bearing(distance);pitch=-.19}
+    distance=Math.max(0,Math.min(total,distance+ds));if(distance>=total&&shortWalk){stop();yaw=0;pitch=-.08}else if(distance>=total){stop();yaw=Math.atan2(-142,-470)-bearing(distance);pitch=-.19}
     update()
  }
  addEventListener('keydown',e=>{
@@ -253,6 +295,7 @@ async function main(){
     if(e.ctrlKey||e.altKey||e.metaKey)return
     keys.add(e.code);if(e.repeat)return
     if(e.code==='KeyG')togglePlay()
+    if(e.code==='Digit8')toPorch()
     if(e.code==='KeyM')switchMode(mode==='plan'?'aerial':'plan')
     if(e.code==='KeyH')for(const el of document.querySelectorAll('header,footer,#guide:not([hidden]),aside:not([hidden]),[data-hide]')){
        if(el.hidden){el.hidden=false;delete el.dataset.hide}else{el.hidden=true;el.dataset.hide='1'}
@@ -271,6 +314,7 @@ async function main(){
  }
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
  const view=location.hash.slice(1)
+ if(view==='porch')toPorch()
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}
@@ -280,7 +324,7 @@ async function main(){
  function frame(now){
     const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now
     const input=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
-    if(playing||input)advance((playing?1:input)*dt*1.55*rate*(keys.has('ShiftLeft')?2:1))
+    if(playing||input)advance((playing?1:input)*dt*(shortWalk?(distance>14?.68:1.04):1.55)*rate*(keys.has('ShiftLeft')?2:1))
     if(dirty){render();dirty=false}
     requestAnimationFrame(frame)
  }

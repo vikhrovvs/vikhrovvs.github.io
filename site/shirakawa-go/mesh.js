@@ -248,8 +248,10 @@ export function landscape(T,world,D){
  const snow=0xe6eef7,ice=0xb3cad5,cedar=0x523427,dark=0x302320,metal=0x494442
  const boards=[0x724833,0x684533,0x674031,0x593626,0x78523b,0x5e3a2a]
  const straw=[0x88603a,0x644029,0x9b7045,0x59351d,0x75502e]
+ let skipGarden=false
  const batches=new Map(),colors=new Map()
  function tri(key,c,p,q,r){
+   if(skipGarden)return
    if(!batches.has(key))batches.set(key,{v:[],c:[]})
    const b=batches.get(key)
    if(!colors.has(c))colors.set(c,new T.Color(c).toArray())
@@ -390,7 +392,7 @@ export function landscape(T,world,D){
      const z=road.bridge?mix(za,zb,i/(n-1)):ground(x,y)
      return [x,y,z+.124+h]
    }
-   const big=width>3.5,roadway=big?0x75797c:width<2?0xa4b1b8:0x899398
+   const big=width>3.5,roadway=big?0x606468:width<2?0x98a4a9:0x777e81
    const edges=big?[-.5,-.455,-.39,-.32,-.23,-.16,-.1,0,.1,.16,.23,.32,.39,.455,.5]:[-.5,-.36,0,.36,.5]
    for(let i=1;i<n;i++){
      function point(j,k){
@@ -403,7 +405,7 @@ export function landscape(T,world,D){
      }
      for(let k=1;k<edges.length;k++){
        const side=abs(edges[k]+edges[k-1])/2
-       const color=side>.45?0xb7c0c5:big&&side>.16&&side<.23?0x64696d:roadway
+       const color=side>.45?0xb7c0c5:big&&side>.16&&side<.23?0x515457:roadway
        quad('paving',color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
      }
    }
@@ -616,7 +618,10 @@ export function landscape(T,world,D){
    for(let j=0;j<7;j++)fork(lerp(stem,crown,.56+rand()*.44),j*2.39,h*(.18+rand()*.11),h*.011,4)
    lump('snow',snow,[x,y,z+.17],.71,.69,.34)
  }
- for(const v of [[114.8,-214,5.5],[120,-210.2,5.8],[144,-206,8],[149,-232,9],[151,-236,8],[107,-220,4.4],[94,-214,6.5],[94,-205,9],[91,-201,7],[106,-189,5.4]])tree(...v)
+ const garden=[[114.8,-214,5.5],[120,-210.2,5.8],[144,-206,8],[149,-232,9],[151,-236,8],[107,-220,4.4],[94,-214,6.5],[94,-205,9],[91,-201,7],[106,-189,5.4]]
+ skipGarden=true
+ for(const v of garden)tree(...v)
+ skipGarden=false
  // Gravel and exposed stones along the Shō, with intermittent snow on larger rocks.
  for(const {p} of D.river)for(let i=1;i<p.length;i++){
    const a=p[i-1],b=p[i],n=ceil(hypot(...vec(a,b))/.85)
@@ -671,8 +676,12 @@ export function landscape(T,world,D){
  const api={T,world,D,ground,tri,quad,rod,block,lump,flush,lerp,vec,add,unit,up,
             snow,ice,cedar,dark,metal,boards,straw,doors:[]}
  facades(api)
- channels(api)
+ banks(api)
+ for(const v of garden)deciduous(api,...v)
+ flush()
  winter(api,env.shells)
+ landing(api)
+ slush(api)
  return {...env,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
@@ -883,135 +892,6 @@ export function facades(api) {
 }
 
 // ENU metres. Crossings inherit the road centreline, grade and mapped surface.
-export function channels(api){
- const {D,ground,tri,quad,block,lump,flush,lerp,vec,unit,add,snow,dark,boards}=api
- const {min,max,ceil,round,sin,hypot}=Math
- let seed=171214
- const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
- const pick=a=>a[Math.floor(rand()*a.length)]
- const stones=[0x554f48,0x645e55,0x474440,0x615c57,0x767065,0x525354]
- const wet=[0x2d3536,0x3e403e,0x31332d,0x42413d]
- function crossing({id,surface}){
-   const road=D.roads.find(r=>r.id===id),a=road.p[0],b=road.p.at(-1)
-   const length=hypot(...vec(a,b)),w=road.width/2
-   const za=ground(...a),zb=ground(...b),[dx,dy]=unit(vec(a,b))
-   const P=(u,v,h)=>[a[0]+dx*u-dy*v,a[1]+dy*u+dx*v,za+(zb-za)*u/length+.124+h]
-   const timber=surface==='wood',roadway=surface==='asphalt'
-   block(timber?'wood':'stone',timber?dark:0x575955,P,0,length,-w,w,-.21,roadway?-.009:.012)
-   if(!roadway){
-     const n=round(length/(timber?.16:.23)),step=length/n
-     if(timber){
-       for(let i=0;i<n;i++){
-         const x=i*step,h=.052+.005*rand()
-         block('wood',pick(boards),P,x,x+step-.007,-w,w,.01,h)
-         for(const s of [-1,1])lump('iron',0x51483c,P(x+.5*step,s*(w-.11),h),.012,.012,.006,5)
-       }
-     }else{
-       const rows=ceil(w*2/.28),pitch=w*2/rows
-       for(let j=0;j<rows;j++){
-         const y=j*pitch-w
-         for(let i=0;i<n+j%2;i++){
-           const x=(i-(j%2)/2)*step
-           block('stone',pick(stones),P,max(0,x),min(length,x+step)-.008,
-                 y,y+pitch-.009,.01,.051+rand()*.009)
-         }
-       }
-     }
-   }
-   for(const s of [-1,1]){
-     const y=s*(w-.043)
-     block(timber?'wood':'stone',timber?dark:0x74746b,P,0,length,y-.066,y+.066,0,roadway?.23:.109)
-     const n=ceil(length/.085)
-     let prev
-     for(let i=0;i<=n;i++){
-       const x=length*i/n, taper=min(1,i*.45,(n-i)*.45)
-       const width=.132+.024*sin(7*x+y)+.013*sin(17*x)
-       const depth=.102+.031*sin(x*5+s)+.015*sin(16*x+y)
-       const ring=[[-.79,-.23],[-1,.35],[-.78,.76],[-.4,.93],[0,1],[.55,.93],[.93,.62],[1,.3],[.79,-.23]]
-         .map(([u,v])=>P(x,y+u*width,(roadway?.23:.109)-.031+taper*(.031+v*depth)))
-       if(prev)for(let j=1;j<ring.length;j++)
-         quad('powder',snow,prev[j-1],ring[j-1],ring[j],prev[j])
-       prev=ring
-     }
-   }
- }
- for(const reach of D.channels){
-   const S=reach.stations,n=S.length-1,w=reach.width_m/2,wide=w>1
-   const decks=reach.crossings.map(({id})=>{
-     const road=D.roads.find(r=>r.id===id),a=road.p[0],b=road.p.at(-1)
-     const [dx,dy]=unit(vec(a,b)),length=hypot(...vec(a,b))
-     return p=>{
-       const [x,y]=vec(a,p),t=(x*dx+y*dy)/length
-       if(Math.abs(x*dy-y*dx)<road.width/2+.5&&t>=-.1&&t<=1.1)
-         p[2]=min(p[2],ground(...a)*(1-t)+ground(...b)*t+.044)
-     }
-   })
-   const rows=S.map(([x,y,a,b],i)=>{
-     const [dx,dy]=unit(vec(S[max(0,i-1)].slice(0,2),S[min(n,i+1)].slice(0,2)))
-     const P=(v,h)=>{
-       const u=x-v*dy,t=y+v*dx
-       return [u,t,ground(u,t)+h]
-     }
-     // Keep the stream visible over the DEM without changing the walking surface.
-     const level=.066+.003*sin(i*1.6)
-     const water=[-1,-.82,-.32,.32,.82,1].map(f=>P(f*w,level+.003*rand()))
-     for(const p of water)for(const lower of decks)lower(p)
-     return {P,water,a,b}
-   })
-   for(let i=1;i<=n;i++){
-     const l=rows[i-1].water,r=rows[i].water
-     for(let j=0;j<5;j++){
-       const col=[0x1d3439,0x254953,0x2a545d,0x24454f,0x1b3437][j]
-       quad('river',col,l[j],r[j],r[j+1],l[j+1])
-     }
-     if(rand()<.48){
-       const j=rand()<.5?1:3,u=lerp(l[j],r[j],.09),v=lerp(l[j],r[j],.91)
-       const k=p=>add(p,[0,0,.006])
-       tri('river',pick([0x4c7981,0x719897,0x38666d]),k(u),k(v),k(lerp(v,r[j+1],.12)))
-     }
-   }
-   for(const s of [-1,1]){
-     let prev
-     for(let i=0;i<=n;i++){
-       const {P,a,b}=rows[i],clear=s<0?a:b
-       if(clear<.27){prev=null;continue}
-       const scale=min(1,(clear-.27)/.57)
-       const offset=.106+.039*sin(i*.27)+.031*rand()
-       const h=.085+scale*((wide?.285:.165)+.066*sin(i*.83)+.056*rand())
-       const height=h+scale*((wide?.32:.17)+.097*sin(i*.31)+.046*rand())
-       const side=(u,z)=>P(s*(w+offset+u),z)
-       const rock=side(0,h*.53)
-       lump('stone',pick(stones),rock,.202+.064*rand(),.247+.046*rand(),.58*h,6)
-       if(wide&&i%2===0)
-         lump('stone',pick(wet),side(-.168,.064),.178,.248,.082+.078*rand(),5)
-       const span=(wide?.38:.212)*(.9+.16*rand()+.17*sin(i*.68+s)+.12*sin(i*.31))
-       const profile=[[-.95,-.05],[-1,.29],[-.83,.69],[-.54,.9],[0,1],[.68,.92],[1,.55],[1.3,-.74]]
-       const ring=profile.map(([u,f])=>side(span*u,h*.67+(height-h*.67)*f))
-       const cap=sign=>{
-         const center=side(0,h*.71)
-         for(let j=0;j<ring.length;j++){
-           const pair=[ring[j],ring[(j+1)%ring.length]]
-           tri('powder',snow,center,...(sign*s>0?pair.reverse():pair))
-         }
-       }
-       if(!prev)cap(-1)
-       if(i===n||S[i+1][s<0?2:3]<.27)cap(1)
-       if(prev){
-         quad('stone',0x3f4039,prev.base,side(0,-.12),side(0,h*.86),prev.high)
-         for(let j=1;j<ring.length;j++){
-           const q=[prev.ring[j-1],ring[j-1],ring[j],prev.ring[j]]
-           quad('powder',j===1?0xb5c4c9:snow,...(s===1?q:q.reverse()))
-         }
-       }
-       prev={ring,base:side(0,-.12),high:side(0,h*.86)}
-     }
-   }
-   for(const bridge of reach.crossings)crossing(bridge)
- }
- flush()
-}
-
-// Static interpretation of ploughing, settling and roof accumulation in metres.
 export function winter(api, shells) {
  const {D,ground,quad,flush,lerp,vec,unit,add,snow,doors}=api
  const {min,max,sin,cos,hypot,ceil,abs,PI}=Math
@@ -1119,20 +999,460 @@ export function winter(api, shells) {
        if(!(mask[i]||mask[i-1]))continue
        const len=hypot(...vec(p[i-1],p[i]))
        if(len<.01)continue
-       ribbon(ceil(len/(D.compact?.48:.21)),t=>{
+       ribbon(ceil(len/(D.compact?.48:.137)),t=>{
          const q=lerp(p[i-1],p[i],t),[a,b]=unit(lerp(tangent(i-1),tangent(i),t))
          const fade=smooth(mask[i-1]*(1-t)+mask[i]*t)
          const edge=add(q,[-b,a],s*f.width/2),j=swell(...edge)
          const w=(big?1:.7)*(.98+.51*j)
+         const grit=.023*sin(q[0]*21+q[1]*14)+.036*cos(q[0]*9-q[1]*17)
          return [[-.19,-.01],[-.09,.064],[-.03,.22],[.015,.38],[.075,.56],[.18,.82],
                  [.31,.96],[.44,1],[.59,.94],[.76,.73],[.94,.37],[1.14,-.16]].map(([r,k])=>{
-           const [x,y]=add(edge,[-b,a],s*(w*r+.24*j))
-           const h=(big?.79:.54)*k*(.94+.5*j+.52*swell(x,y))
+           const [x,y]=add(edge,[-b,a],s*(w*r+.24*j+grit*(1-smooth(r*1.86))))
+           const h=(big?.79:.54)*k*(.94+.5*j+.52*swell(x,y)+grit*(1-smooth(r*1.7)))
            return [x,y,ground(x,y)-.12+fade*(.236+h)]
          })
-       },'drift',[0x858580,0x93918a,0xabb0b1,0xb7bfc4,0xcbd6de,0xdbe5ec,snow,snow,snow,snow,0xdbe6ee])
+       },'drift',[0x656359,0x847f73,0x9c9b8e,0xb4b7b1,0xcbd6de,0xdbe5ec,snow,snow,snow,snow,0xdbe6ee])
      }
    }
    flush()
  }
+}
+
+// ENU metres. Crossings inherit the road centreline, grade and mapped surface.
+export function banks(api){
+ const {D,ground,tri,quad,block,lump,flush,lerp,vec,unit,add,snow,dark,boards}=api
+ const {min,max,ceil,round,sin,hypot}=Math
+ let seed=171214
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[Math.floor(rand()*a.length)]
+ const stones=[0x554f48,0x645e55,0x474440,0x615c57,0x767065,0x525354]
+ const wet=[0x2d3536,0x3e403e,0x31332d,0x42413d]
+ function crossing({id,surface}){
+   const road=D.roads.find(r=>r.id===id),a=road.p[0],b=road.p.at(-1)
+   const length=hypot(...vec(a,b)),w=road.width/2
+   const za=ground(...a),zb=ground(...b),[dx,dy]=unit(vec(a,b))
+   const P=(u,v,h)=>[a[0]+dx*u-dy*v,a[1]+dy*u+dx*v,za+(zb-za)*u/length+.124+h]
+   const timber=surface==='wood',roadway=surface==='asphalt'
+   block(timber?'wood':'stone',timber?dark:0x575955,P,0,length,-w,w,-.21,roadway?-.009:.012)
+   if(!roadway){
+     const n=round(length/(timber?.16:.23)),step=length/n
+     if(timber){
+       for(let i=0;i<n;i++){
+         const x=i*step,h=.052+.005*rand()
+         block('wood',pick(boards),P,x,x+step-.007,-w,w,.01,h)
+         for(const s of [-1,1])lump('iron',0x51483c,P(x+.5*step,s*(w-.11),h),.012,.012,.006,5)
+       }
+     }else{
+       const rows=ceil(w*2/.28),pitch=w*2/rows
+       for(let j=0;j<rows;j++){
+         const y=j*pitch-w
+         for(let i=0;i<n+j%2;i++){
+           const x=(i-(j%2)/2)*step
+           block('stone',pick(stones),P,max(0,x),min(length,x+step)-.008,
+                 y,y+pitch-.009,.01,.051+rand()*.009)
+         }
+       }
+     }
+   }
+   for(const s of [-1,1]){
+     const y=s*(w-.043)
+     block(timber?'wood':'stone',timber?dark:0x74746b,P,0,length,y-.066,y+.066,0,roadway?.23:.109)
+     const n=ceil(length/.085)
+     let prev
+     for(let i=0;i<=n;i++){
+       const x=length*i/n, taper=min(1,i*.45,(n-i)*.45)
+       const width=.132+.024*sin(7*x+y)+.013*sin(17*x)
+       const depth=.102+.031*sin(x*5+s)+.015*sin(16*x+y)
+       const ring=[[-.79,-.23],[-1,.35],[-.78,.76],[-.4,.93],[0,1],[.55,.93],[.93,.62],[1,.3],[.79,-.23]]
+         .map(([u,v])=>P(x,y+u*width,(roadway?.23:.109)-.031+taper*(.031+v*depth)))
+       if(prev)for(let j=1;j<ring.length;j++)
+         quad('powder',snow,prev[j-1],ring[j-1],ring[j],prev[j])
+       prev=ring
+     }
+   }
+ }
+ // The western footpath is close to the lip. Give the opposite bank a deeper,
+ // slumped cornice. All elevations are relative to the local DEM.
+ function wada(rows,w){
+   const {cos,PI,abs}=Math
+   const smooth=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
+   const seed0=seed
+   seed=181214
+   function tuft(origin){
+     const n=7+round(10*rand())
+     for(let j=0;j<n;j++){
+       const t=rand()*2*PI,u=cos(t),v=sin(t),len=.115+rand()**2*.34
+       const bend=.18+rand()*.65
+       const pos=f=>add(origin,[u*(.024+len*bend*f*f),v*(.024+len*bend*f*f),len*(f-.48*bend*f**3)])
+       const left=f=>add(pos(f),[-v,u,0],.0048*(1-.82*f))
+       const right=f=>add(pos(f),[v,-u,0],.0048*(1-.82*f))
+       const color=pick([0x81633a,0x927453,0x594936,0xb49b6a])
+       for(let m=0;m<4;m++){
+         const a=m*.25,b=a+.25
+         quad('straw',color,left(a),right(a),right(b),left(b))
+       }
+       if(rand()<.18)lump('straw',0x907451,pos(.93),.008,.009,.021,4)
+     }
+   }
+   for(const s of [-1,1]){
+     const east=s===1
+     let prev,wall
+     for(let i=0;i<rows.length-1;i++){
+       const L=rows[i],R=rows[i+1],key=east?'b':'a'
+       for(let k=0;k<4;k++){
+         const t=k*.25,q=i+t,dist=q*.38
+         const clearance=(1-t)*L[key]+t*R[key]
+         if(clearance<.27){prev=wall=null;continue}
+         const edge=smooth((clearance-.27)/.64)
+         const swell=.56*sin(.84*dist+2.34*s)+.29*sin(2.42*dist+.37*s)+.15*sin(4.27*dist+s)
+         const offset=.107+.039*sin(.9*dist+1.6*s)+.018*cos(4.9*dist-s)
+         const side=(u,z)=>lerp(L.P(s*(w+offset+u),z),R.P(s*(w+offset+u),z),t)
+         const h=.085+edge*(.207+.055*sin(dist*3.4+s)+.048*swell)
+         const cover=smooth((swell+(east?.61:.32))/.69)*edge
+         if(!k){
+           const lo=side(-.015,.082),hi=side(.002,.67*h)
+           lump('stone',pick(wet),lo,.167+.043*rand(),.22+.074*rand(),.104+.033*rand(),7)
+           lump('stone',pick([...wet,...stones]),hi,.129+.059*rand(),.21+.068*rand(),h*(.32+.061*rand()),7)
+           if(wall)quad('stone',0x2d302b,wall.lo,lo,hi,wall.hi)
+           wall={lo,hi}
+           if(edge>.7&&rand()<.49){
+             const z=.06+.035*rand(),r=.062+.052*rand(),p=side(-.163,z)
+             lump('stone',pick(wet),p,r,r*1.6,r*.92,6)
+             if(cover>.55&&rand()<.53)
+               lump('snow',snow,add(p,[0,0,r*.8]),r*.92,r*1.52,r*.47,7)
+           }
+           if(cover<.45&&edge>.72&&rand()<.44)
+             tuft(side(.034,.65*h))
+         }
+         // The narrow ice shelf breaks up against protruding wet stones.
+         const frost=smooth((sin(1.87*dist+s)+.51*sin(3.9*dist-s)-.32)/.64)*edge
+         const width=frost*(.095+.072*rand())
+         const rim=[side(-offset-.064,.075),side(-offset-.078-width,.079+.004*rand()),
+                    side(-offset-.083-width,.062)]
+         // Return the underside under the lip, then bury the downhill edge in snow.
+         const depth=(east?.373:.235)*cover*(1+.29*swell+.095*sin(6.6*dist-s))
+         const base=h*(.925-.29*cover)
+         const span=(.07+(east?.247:.188)*cover)*(1+.114*sin(5.1*dist+s)+.047*cos(13.3*dist))
+         const profile=[[-.36,-.09],[-.76,-.07],[-.96,.07],[-1,.32],[-.93,.61],[-.75,.8],
+                        [-.43,.93],[-.08,1],[.31,.98],[.68,.78],[.85,.42],[.94,.04]]
+         const ring=profile.map(([u,f],j)=>{
+           const droop=j>8?(j-8)/3:0
+           const z=base+depth*f-droop*(base+.055)
+           return side(span*u+.016*cover*sin(9*dist+u*2),z)
+         })
+         if(prev){
+           if(frost>0||prev.frost>0)for(let j=1;j<3;j++)
+             quad('ice',j===1?0x718c94:0x506671,prev.rim[j-1],rim[j-1],rim[j],prev.rim[j])
+           if(cover>0||prev.cover>0)for(let j=1;j<ring.length;j++){
+             const face=[prev.ring[j-1],ring[j-1],ring[j],prev.ring[j]]
+             quad('powder',j<3?0xa9bbc0:j<5?0xd4e1e6:snow,...(east?face:face.reverse()))
+           }
+         }
+         prev={ring,cover,rim,frost}
+       }
+     }
+   }
+   seed=seed0
+ }
+ for(const reach of D.channels){
+   const S=reach.stations,n=S.length-1,w=reach.width_m/2,wide=w>1
+   const decks=reach.crossings.map(({id})=>{
+     const road=D.roads.find(r=>r.id===id),a=road.p[0],b=road.p.at(-1)
+     const [dx,dy]=unit(vec(a,b)),length=hypot(...vec(a,b))
+     return p=>{
+       const [x,y]=vec(a,p),t=(x*dx+y*dy)/length
+       if(Math.abs(x*dy-y*dx)<road.width/2+.5&&t>=-.1&&t<=1.1)
+         p[2]=min(p[2],ground(...a)*(1-t)+ground(...b)*t+.044)
+     }
+   })
+   const rows=S.map(([x,y,a,b],i)=>{
+     const [dx,dy]=unit(vec(S[max(0,i-1)].slice(0,2),S[min(n,i+1)].slice(0,2)))
+     const P=(v,h)=>{
+       const u=x-v*dy,t=y+v*dx
+       return [u,t,ground(u,t)+h]
+     }
+     // Keep the stream visible over the DEM without changing the walking surface.
+     const level=.066+.003*sin(i*1.6)
+     const water=[-1,-.82,-.32,.32,.82,1].map(f=>P(f*w,level+.003*rand()))
+     for(const p of water)for(const lower of decks)lower(p)
+     return {P,water,a,b}
+   })
+   for(let i=1;i<=n;i++){
+     const l=rows[i-1].water,r=rows[i].water
+     for(let j=0;j<5;j++){
+       const col=[0x1d3439,0x254953,0x2a545d,0x24454f,0x1b3437][j]
+       quad('river',col,l[j],r[j],r[j+1],l[j+1])
+     }
+     if(rand()<.48){
+       const j=rand()<.5?1:3,u=lerp(l[j],r[j],.09),v=lerp(l[j],r[j],.91)
+       const k=p=>add(p,[0,0,.006])
+       tri('river',pick([0x4c7981,0x719897,0x38666d]),k(u),k(v),k(lerp(v,r[j+1],.12)))
+     }
+   }
+   if(!wide)wada(rows,w)
+   else for(const s of [-1,1]){
+     let prev
+     for(let i=0;i<=n;i++){
+       const {P,a,b}=rows[i],clear=s<0?a:b
+       if(clear<.27){prev=null;continue}
+       const scale=min(1,(clear-.27)/.57)
+       const offset=.106+.039*sin(i*.27)+.031*rand()
+       const h=.085+scale*((wide?.285:.165)+.066*sin(i*.83)+.056*rand())
+       const height=h+scale*((wide?.32:.17)+.097*sin(i*.31)+.046*rand())
+       const side=(u,z)=>P(s*(w+offset+u),z)
+       const rock=side(0,h*.53)
+       lump('stone',pick(stones),rock,.202+.064*rand(),.247+.046*rand(),.58*h,6)
+       if(wide&&i%2===0)
+         lump('stone',pick(wet),side(-.168,.064),.178,.248,.082+.078*rand(),5)
+       const span=(wide?.38:.212)*(.9+.16*rand()+.17*sin(i*.68+s)+.12*sin(i*.31))
+       const profile=[[-.95,-.05],[-1,.29],[-.83,.69],[-.54,.9],[0,1],[.68,.92],[1,.55],[1.3,-.74]]
+       const ring=profile.map(([u,f])=>side(span*u,h*.67+(height-h*.67)*f))
+       const cap=sign=>{
+         const center=side(0,h*.71)
+         for(let j=0;j<ring.length;j++){
+           const pair=[ring[j],ring[(j+1)%ring.length]]
+           tri('powder',snow,center,...(sign*s>0?pair.reverse():pair))
+         }
+       }
+       if(!prev)cap(-1)
+       if(i===n||S[i+1][s<0?2:3]<.27)cap(1)
+       if(prev){
+         quad('stone',0x3f4039,prev.base,side(0,-.12),side(0,h*.86),prev.high)
+         for(let j=1;j<ring.length;j++){
+           const q=[prev.ring[j-1],ring[j-1],ring[j],prev.ring[j]]
+           quad('powder',j===1?0xb5c4c9:snow,...(s===1?q:q.reverse()))
+         }
+       }
+       prev={ring,base:side(0,-.12),high:side(0,h*.86)}
+     }
+   }
+   for(const bridge of reach.crossings)crossing(bridge)
+ }
+ flush()
+}
+
+// Winter garden, ENU metres. Only the ten individual trees around Wada.
+export function deciduous(api,x,y,h){
+ const {ground,tri,quad,rod,lump,unit,vec,add,lerp,up,snow}=api
+ const {cos,sin,PI,min,max,round,floor,pow}=Math
+ let seed=Math.imul(round(x*100),73856093)^Math.imul(round(y*100),19349663)^api.D.detail.seed
+ function rand(){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   return seed/4294967296
+ }
+ const wiggle=k=>(rand()*2-1)*k
+ const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d]
+ const dir=(a,b)=>[cos(a)*cos(b),sin(a)*cos(b),sin(b)]
+ // The two trees between the Wada camera and the entrance have narrower crowns.
+ const foreground=(x===114.8&&y===-214)||(x===120&&y===-210.2)
+ const z=ground(x,y),phase=2*PI*rand(),spread=(.88+.22*rand())*(foreground?.77:1)
+ const colors=[0x3e322b,0x524338,0x4c433c,0x443b34,0x574b3f,0x3e3832]
+ const bark=colors[floor(rand()*colors.length)]
+
+ // Parallel-transport the section along the curve. Continuous rings keep the
+ // branch elbows closed and share the shallow longitudinal furrows of the bark.
+ function sweep(path,radii,n){
+   let previous,side
+   const grain=Array.from({length:n},()=>1+wiggle(.11))
+   const shades=grain.map(g=>g<.936?0x372f2a:g>1.085?0x62544a:bark)
+   for(let j=0;j<path.length;j++){
+     const tangent=unit(vec(path[max(0,j-1)],path[min(path.length-1,j+1)]))
+     if(!side)side=Math.abs(tangent[0])<.87?[1,0,0]:[0,1,0]
+     const normal=unit(cross(tangent,side))
+     side=cross(normal,tangent)
+     const ring=grain.map((g,i)=>{
+       const a=2*PI*i/n,r=radii[j]*(n<7?1:g)
+       return add(add(path[j],side,r*cos(a)),normal,r*sin(a))
+     })
+     for(let i=0;i<n;i++){
+       const k=(i+1)%n
+       if(previous)quad('bark',n>=7?shades[i]:bark,previous[i],previous[k],ring[k],ring[i])
+       if(j===path.length-1)tri('bark',bark,path[j],ring[i],ring[k])
+     }
+     previous=ring
+   }
+ }
+
+ // A short, irregular snow ridge on the upper side of a supporting bough.
+ function cushion(a,b,r){
+   const axis=unit(vec(a,b)),left=unit(cross(up,axis))
+   const lift=cross(axis,left)
+   const width=r*(1.15+rand()*.45)
+   let prev
+   for(const [t,f] of [[-.04,.08],[.14,.91],[.45,1.08],[.78,.83],[1,.09]]){
+     const p=add(lerp(a,b,t),lift,r*(.62-.3*t))
+     const row=[[-.84,0],[-1,.51],[-.65,1.11],[.07,1.38],[.81,.94],[1,.37],[.85,0]]
+       .map(([u,v])=>add(add(p,left,width*f*u),lift,width*f*v*(1+wiggle(.14))))
+     if(prev)for(let i=1;i<row.length;i++)
+       quad('powder',snow,prev[i-1],row[i-1],row[i],prev[i])
+     prev=row
+   }
+ }
+
+ // Lateral growth alternates on a continuing leader. Each order has its own
+ // segment count and curvature. The fine twigs have no uniform snow outline.
+ function limb(p,az,elev,len,r,order){
+   const n=[7,5,3][order],path=[p],radii=[r]
+   const turn=wiggle(.5),rise=.29+rand()*.46
+   let side=rand()<.5?1:-1
+   for(let i=1;i<=n;i++){
+     az+=turn/n+wiggle(.18)
+     elev=min(1.51,elev+rise*i/(n*n)+wiggle(.13))
+     path.push(add(path.at(-1),dir(az,elev),len*(1+wiggle(.24))/n))
+     radii.push(r*pow(1-.91*i/n,.83))
+     if(i===n||i===1&&order===0||rand()<.16)continue
+     side*=-1
+     const a=az+side*(.4+rand()*.94),b=min(1.48,elev+wiggle(.53)+.14)
+     const length=len*(.63-.36*i/n)*(1+wiggle(.3))
+     if(order<2)limb(path[i],a,b,length,radii[i]*(.52+rand()*.21),order+1)
+     else rod('bark',bark,path[i],add(path[i],dir(a,b),length),max(.0022,radii[i]*.54),3,.001)
+   }
+   sweep(path,radii,[8,5,3][order])
+   if(order===0){
+     lump('snow',snow,add(path[1],up,r*.87),r*1.9,r*1.8,r*1.47,6)
+     for(let i=0;i<4;i++)if(rand()<.69&&path[i+1][2]-path[i][2]<len/n*.87)
+       cushion(path[i],path[i+1],radii[i])
+   }
+ }
+
+ // A flared foot, exposed roots and a drift broken by the trunk.
+ const R=h*(.022+rand()*.006)
+ for(let i=0;i<6;i++){
+   const angle=phase+i*PI/3+wiggle(.24),d=dir(angle,0)
+   const a=add([x,y,z+1.9*R],d,.62*R),b=add([x,y,z+.04],d,R*(1.6+rand()))
+   const q=add(b,dir(angle+wiggle(.43),0),R*(1.8+rand()))
+   q[2]=ground(q[0],q[1])-.12
+   sweep([a,b,q],[R*.49,R*.39,.018],6)
+   if(i!==2&&i!==3)lump('snow',snow,add(b,up,-.045),R*2.7,R*2.1,R*(1+rand()),7)
+ }
+ const trunk=[[x,y,z-.19]],radii=[1.78*R]
+ let drift=phase
+ for(const f of [0,.064,.175,.282,.346,.415,.51,.584,.65,.711,.803,.88,.949,1]){
+   drift+=wiggle(1.16)
+   const t=f-(trunk.at(-1)[2]-z)/h
+   const q=add(trunk.at(-1),dir(drift,0),h*t*(.07+.24*rand()))
+   trunk.push([q[0],q[1],z+h*f])
+   radii.push(R*(1.04-f)*(f<.04?1.46:1))
+ }
+ sweep(trunk,radii,13)
+ let angle=phase
+ for(let j=4;j<=12;j++){
+   angle+=2.4+wiggle(.57)
+   const f=(trunk[j][2]-z)/h
+   const elevation=.12+.83*f+wiggle(.27)
+   const length=h*min(.49,.97*(1-f))*spread*(1+wiggle(.18))
+   limb(trunk[j],angle,elevation,length,radii[j]*(.51+rand()*.21),0)
+ }
+}
+
+// Inferred packed snow between the mapped path junction and the first Wada tread.
+export function landing(api){
+ const {D,ground,lerp,quad,flush}=api
+ const W=D.detail.wada,h=D.buildings.find(o=>o.id===W.id)
+ const [cx,cy]=h.center,z=ground(cx,cy),a=h.ridge_deg*Math.PI/180
+ const s=Math.sin(a),c=Math.cos(a),r=D.roads.find(o=>o.id===984794589)
+ const [x,y]=r.p[0],half=r.width/2
+ // Overlap the end of the packed path and tuck the raised apron into the riser.
+ // Outside the walking surface feather both shoulders into the existing DEM.
+ function row(t){
+   const out=[]
+   for(const k of [-1.6,-1.23,-1,-.72,-.34,0,.34,.72,1,1.23,1.6]){
+     const v=k*half,u=-W.width/2-3.35
+     const start=[x-.09+v*c,y+v*s]
+     const end=[cx+u*s+(v-2.78)*c,cy-u*c+(v-2.78)*s]
+     const p=lerp(start,end,t),edge=Math.abs(k)
+     const crown=.022*Math.min(1,edge)
+     const height=(ground(...start)+.146)*(1-t)+z*t-crown
+     const fade=Math.max(0,(edge-1)/.6)
+     const ripple=.004*Math.sin(16*t+5*k)*Math.sin(Math.PI*t)
+     out.push([...p,(height+ripple)*(1-fade)+(ground(...p)-.04)*fade])
+   }
+   return out
+ }
+ let prev=row(0)
+ for(let i=1;i<=10;i++){
+   const cur=row(i/10)
+   for(let j=1;j<cur.length;j++){
+     const shoulder=j<=2||j>=cur.length-2
+     const color=shoulder?0xcbd6de:j===3||j===8?0xb7c0c5:0xa4b1b8
+     quad('paving',color,prev[j-1],cur[j-1],cur[j],prev[j])
+   }
+   prev=cur
+ }
+ flush()
+}
+
+// Broken aggregates along the plough blade and grit dragged back onto the road.
+export function slush(api) {
+ const {D,ground,tri,quad,flush,lerp,vec,unit,add}=api
+ const {floor,ceil,sin,cos,hypot,min,max}=Math
+ let seed=181214
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ function clod(p,axis,r,h,c){
+   const [x,y]=p,z=ground(x,y)+.125,[a,b]=axis
+   const apex=[x+r*.17,y-r*.15,z+h],phase=rand()*6.28,ring=[],top=[]
+   for(let j=0;j<5;j++){
+     const angle=phase+j*1.257,rx=r*cos(angle)*(.7+.6*rand()),ry=r*.64*sin(angle)
+     ring.push([x+a*rx-b*ry,y+b*rx+a*ry,z-.012])
+     top.push([x+.69*(a*rx-b*ry),y+.69*(b*rx+a*ry),z+h*(.68+.21*sin(j+phase))])
+   }
+   for(let j=0;j<5;j++){
+     const k=(j+1)%5
+     quad('slush',c,ring[j],ring[k],top[k],top[j])
+     tri('slush',c,top[j],top[k],apex)
+   }
+ }
+ for(const f of D.roads)if(f.banks&&f.width>=3.3){
+   for(const s of [-1,1]){
+     const m=f.banks[+(s>0)]
+     for(let i=1;i<f.p.length;i++){
+       if(!(m[i-1]&&m[i]))continue
+       const a=f.p[i-1],b=f.p[i],v=vec(a,b),u=unit(v),l=hypot(...v)
+       for(let j=0;j<l;j+=.18+rand()*.45){
+         const q=lerp(a,b,j/l),dirt=sin(q[0]*2.7+q[1]*.83)+cos(q[1]*3.2)
+         if(dirt<-.58||rand()<.22)continue
+         const side=[-u[1]*s,u[0]*s],pos=add(q,side,f.width/2-.063)
+         const n=D.compact?2:3+floor(rand()*6)
+         for(let k=0;k<n;k++){
+           const p=add(add(pos,u,rand()*.54-.27),side,.13-rand()**2*.34)
+           const size=.018+.144*rand()**2
+           clod(p,u,size,size*(.29+.49*rand()),[0x978e7c,0x83827a,0xc0c2be,0xa9a399,0x74736d][floor(rand()*5)])
+         }
+       }
+     }
+   }
+ }
+ flush()
+ // The packed path around the Wada ditch meets deep snow on the field side.
+ // Taper at both bridgeheads and at the turn onto the porch apron.
+ for(const f of D.roads)if([984794589,984794594].includes(f.id)){
+   const length=[0],p=f.p
+   for(let i=1;i<p.length;i++)length.push(length.at(-1)+hypot(...vec(p[i-1],p[i])))
+   const tangent=i=>unit(vec(p[max(0,i-1)],p[min(p.length-1,i+1)]))
+   for(const s of [-1,1]){
+     // East edge of 984794594 is already the stone-lined lip in banks.mjs.
+     if(f.id===984794594&&s===1)continue
+     let prev
+     for(let i=1;i<p.length;i++){
+       const n=ceil((length[i]-length[i-1])/.115)
+       for(let j=+(i>1);j<=n;j++){
+         const t=j/n,d=length[i-1]+t*(length[i]-length[i-1])
+         if(d>15.5)break
+         const [x,y]=lerp(p[i-1],p[i],t),[a,b]=unit(lerp(tangent(i-1),tangent(i),t))
+         const gap=f.id===984794594?Math.abs(y+241.93):100
+         const fade=max(0,min(1,(d-.8)/.85,(length.at(-1)-d-.87)/.85,(gap-.87)/.77,(15.5-d)/2))
+         const wobble=.054*sin(3.2*d+s)+.044*cos(d*5.8)+.023*sin(d*11.4)
+         const depth=(.19+.108*sin(d*1.54+s)+.064*cos(d*2.7)+wobble*.61)*fade
+         const row=[[-.155,.0,.118],[-.08,.38,.14],[.04,.81,.147],[.16,1,.145],[.31,.91,.108],[.47,.54,.064],[.68,0,-.045]].map(([r,k,h])=>{
+           const out=s*(f.width/2+r*(.9+wobble*1.6)+wobble)
+           const u=x-b*out,v=y+a*out
+           return [u,v,ground(u,v)-.08+fade*(h+.08)+k*depth]
+         })
+         if(prev)for(let k=1;k<row.length;k++)quad('powder',k<2?0xc2c9ca:0xe3ebf1,prev[k-1],row[k-1],row[k],prev[k])
+         prev=row
+       }
+     }
+   }
+ }
+ flush()
 }
