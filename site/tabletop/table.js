@@ -1,12 +1,14 @@
 import {connect} from '../marrakech/network.js?v=1';
 import {storage} from './storage.js?v=1';
-import {getHostSeat, reseat, shufflePlayers, nextPlayers, startRound} from './seating.js?v=1';
+import {getHostSeat, reseat, shufflePlayers, nextPlayers, startRound} from './seating.js?v=2';
 
 let settings, save, saves, load;
 const $ = id => document.getElementById(id);
 let room, channel, network, busy = false;
 let online = {}, connected = false, requests = {}, timer;
 const host = () => !channel || channel.host === channel.uid;
+const modeFor = table => settings.modes?.[table.mode ?? settings.defaultMode];
+const capacity = () => modeFor(room)?.seats ?? 4;
 const display = id => id.slice(0, 4) + '-' + id.slice(4);
 const normalize = text => text.trim().toUpperCase().replace(/[- ]/g, '');
 const name = () => $('name').value.trim().normalize('NFC').slice(0, 24);
@@ -99,25 +101,50 @@ function drawRemove(row, index) {
   }
 }
 
+function drawModes(panel) {
+  if (!settings.modes) return;
+  const selected = modeFor(room);
+  const modes = Object.entries(settings.modes).filter(([, m]) => !room.game || m.seats === room.players.length);
+  if (modes.length < 2) return;
+  if (room.game) add(panel, 'small', 'Режим реванша');
+  if (!host()) {
+    add(panel, 'strong', selected.label);
+    return;
+  }
+  const group = add(panel, 'div', '', 'modes');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', room.game ? 'Режим реванша' : 'Режим партии');
+  for (const [mode, option] of modes) {
+    const choice = button(group, option.label, () => {
+      if (option !== selected) return commit({...room, mode});
+    });
+    choice.setAttribute('aria-pressed', option === selected);
+    choice.disabled = option.seats < room.players.length;
+    add(choice, 'small', option.detail);
+  }
+}
+
 function drawStart(panel) {
+  if (room.game) drawModes(panel);
   if (room.rematchOrder) add(panel, 'p', 'Порядок реванша · ' + nextPlayers(room).map(p => p.name).join(' → '));
   if (!host()) return;
   if (room.players.length > 1) {
     button(panel, 'Перемешать игроков', () => commit(shufflePlayers(room)));
   }
   button(panel, room.game ? 'Реванш' : 'Начать партию', () =>
-    commit(startRound(room, settings.start)), 'primary').disabled = room.players.length < settings.minimum;
+    commit(startRound(room, settings.start)), 'primary').disabled = room.players.length < (modeFor(room)?.seats ?? settings.minimum);
 }
 
 function drawLobby() {
   const panel = $('controls');
   panel.replaceChildren();
-  add(panel, 'h2', 'За столом ' + room.players.length + ' из 4');
+  add(panel, 'h2', 'За столом ' + room.players.length + ' из ' + capacity());
+  drawModes(panel);
   if (!host()) {
     add(panel, 'p', room.players.some(p => p.uid === channel.uid) ? 'Ведущий начнёт партию.' : 'Ждём подтверждения ведущего.');
     return;
   }
-  if (room.local && room.players.length < 4) {
+  if (room.local && room.players.length < capacity()) {
     const input = add(panel, 'input', '');
     input.placeholder = 'Имя игрока';
     input.maxLength = 24;
@@ -180,7 +207,7 @@ function drawRequests() {
       await commit(next);
       await channel.clear(uid, raw);
     }
-    if (!room.game && room.players.length < 4) button(panel, 'Принять', () => seat(), 'primary');
+    if (!room.game && room.players.length < capacity()) button(panel, 'Принять', () => seat(), 'primary');
     if (room.game) room.players.forEach((p,i) => {
       if (i !== getHostSeat(room) && !online[p.uid]) button(panel, 'Вернуть место · ' + p.name, () => seat(i));
     });
@@ -318,7 +345,9 @@ async function home() {
     const title = (item.local ? 'За одним экраном' : display(item.code)) + ' · ' +
       item.players.map(p => p.name).join(', ');
     const entry = button($('list'), title, () => openRoom(item.code));
-    add(entry, 'small', !item.game ? 'Лобби' : item.game.phase === 'end' ? 'Итоги' : 'Ход ' + item.game.number);
+    const stage = !item.game ? 'Лобби' : item.game.phase === 'end' ? 'Итоги' : 'Ход ' + item.game.number;
+    const mode = modeFor(item.game ?? item);
+    add(entry, 'small', mode ? mode.label + ' · ' + stage : stage);
   }
   if (id) {
     $('code').value = display(id);

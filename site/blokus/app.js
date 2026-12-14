@@ -1,6 +1,6 @@
-import {$, add, button, room, channel, online, drawRemove, act, setup} from '../tabletop/table.js?v=2';
-import {colors, labels, size, corners, pieces, start, move, placements, transform, scores} from './game.js?v=1';
-import {code, exportSave, readSave} from './store.js?v=2';
+import {$, add, button, room, channel, online, drawRemove, act, setup} from '../tabletop/table.js?v=3';
+import {colors, labels, size, corners, pieces, modes, hands, currentColor, start, move, placements, transform, scores} from './game.js?v=2';
+import {code, exportSave, readSave} from './store.js?v=3';
 
 let piece, orientation, selected, cursor, active;
 const options = new Map();
@@ -15,17 +15,24 @@ function reset() {
   options.clear();
 }
 
+function swatch(row, color) {
+  const tile = add(row, 'span', '', 'swatch ' + colors[color]);
+  tile.title = labels[color];
+  tile.setAttribute('aria-label', tile.title);
+}
+
 function drawPlayers(players, game) {
   const panel = $('players');
   panel.replaceChildren();
-  players.forEach((p, index) => {
-    const playing = game?.turn === index && !p.blocked;
+  const rows = game ? hands(game) : players;
+  rows.forEach((p, index) => {
+    const owner = players[index % players.length];
+    const playing = game && currentColor(game) === index && !p.blocked;
     const row = add(panel, 'div', '', playing ? 'row active' : 'row');
-    const swatch = add(row, 'span', '', 'swatch ' + colors[index]);
-    swatch.title = labels[index];
-    swatch.setAttribute('aria-label', labels[index]);
-    add(row, 'strong', p.name + (channel?.uid === p.uid ? ' · вы' : ''));
-    if (channel && !online[p.uid]) add(row, 'small', 'вне сети');
+    swatch(row, index);
+    if (!game && room.mode === 'pairs') swatch(row, index + 2);
+    add(row, 'strong', owner.name + (channel?.uid === owner.uid ? ' · вы' : ''));
+    if (channel && !online[owner.uid]) add(row, 'small', 'вне сети');
     if (game) {
       const count = p.left.reduce((n, id) => n + pieces[id].variants[0].offsets.length, 0);
       if (!p.left.length) {
@@ -50,7 +57,7 @@ function drawBoard(game, canPlay) {
   $('cover').hidden = !!game;
   $('tray').hidden = !active;
   if (!game) return;
-  board.className = colors[game.turn];
+  board.className = colors[currentColor(game)];
   if (!board.children.length) {
     for (let cell = 0; cell < size * size; cell++) {
       const square = button(board, '', () => choose(cell), 'square');
@@ -143,7 +150,7 @@ function shape(parent, id, index) {
 }
 
 function refresh() {
-  const first = room.game.players[room.game.turn].left.length === pieces.length;
+  const first = hands(room.game)[currentColor(room.game)].left.length === pieces.length;
   for (const [i, square] of Array.from(board.children).entries()) {
     const possible = options.has(i);
     square.classList.toggle('possible', possible);
@@ -178,16 +185,20 @@ function drawControls(game, canPlay) {
     const results = scores(game);
     const winners = results.filter(p => p.total === results[0].total);
     add(panel, 'h2', 'Победа · ' + winners.map(p => p.name).join(', '));
+    const signed = n => (n > 0 ? '+' : '') + n;
     for (const p of results) {
       const line = add(panel, 'div', '', 'line');
-      add(line, 'span', labels[p.color] + ' · ' + p.name);
-      add(line, 'b', (p.total > 0 ? '+' : '') + p.total);
+      const info = add(line, 'div', p.name);
+      add(info, 'small', p.parts.map(({color, points}) =>
+        labels[color] + (p.parts.length > 1 ? ' ' + signed(points) : '')).join(' · '));
+      add(line, 'b', signed(p.total));
     }
     return;
   }
   const player = game.players[game.turn];
+  const color = currentColor(game);
   const heading = add(panel, 'div', '', 'line');
-  add(heading, 'span', 'Ход ' + game.number + ' · ' + labels[game.turn], 'kicker ' + colors[game.turn]);
+  add(heading, 'span', 'Ход ' + game.number + ' · ' + labels[color], 'kicker ' + colors[color]);
   add(heading, 'strong', player.name);
   const instruction = add(panel, 'p', 'Ждём хода игрока…');
   instruction.id = 'instruction';
@@ -201,9 +212,9 @@ function drawControls(game, canPlay) {
     return act({type:'place', piece, orientation, origin});
   }, 'primary').id = 'confirm';
   const tray = $('tray');
-  tray.className = colors[game.turn];
+  tray.className = colors[color];
   tray.replaceChildren();
-  for (const id of player.left) {
+  for (const id of hands(game)[color].left) {
     const item = button(tray, '', () => {
       select(piece === id ? null : id);
       if (options.size && item.matches(':focus-visible')) board.children[cursor].focus();
@@ -235,6 +246,6 @@ document.addEventListener('keydown', e => {
 });
 
 setup({
-  id:'blokus', title:'Блокус', minimum:4, joinType:'join-blokus',
+  id:'blokus', title:'Блокус', modes, defaultMode:'classic', joinType:'join-blokus',
   code, start, move, reset, drawPlayers, drawBoard, drawControls, readSave, exportSave
 });

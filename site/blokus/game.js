@@ -2,6 +2,15 @@ export const size = 20;
 export const colors = ['blue', 'yellow', 'red', 'green'];
 export const labels = ['Синий', 'Жёлтый', 'Красный', 'Зелёный'];
 export const corners = [0, 19, 399, 380];
+export const modes = {
+  classic: {seats: 4, colors: 4, label: 'Вчетвером', detail: 'По одному цвету'},
+  pairs: {seats: 2, colors: 4, label: 'Вдвоём · по два цвета', detail: 'Очки двух цветов складываются'},
+  duel: {seats: 2, colors: 2, label: 'Вдвоём · по одному цвету', detail: 'Синий против жёлтого'}
+};
+
+// Old IndexedDB snapshots stored one hand per player and had no separate color index.
+export const hands = game => game.hands ?? game.players;
+export const currentColor = game => game.color ?? game.turn;
 
 // Each free polyomino appears once. Coordinates use the top left of its bounding box.
 const shapes = {
@@ -47,10 +56,13 @@ export function transform(piece, orientation, flip) {
   return variants.findIndex(v => next.every(d => v.offsets.includes(d)));
 }
 
-export function start(players) {
-  if (players.length !== 4) throw Error('Для классической партии нужны четыре игрока.');
+export function start(players, mode = 'classic') {
+  if (typeof mode !== 'string' || !Object.hasOwn(modes, mode) || players.length !== modes[mode].seats) {
+    throw Error('Число игроков не подходит для выбранного режима.');
+  }
   return {
-    players: players.map(({name, uid}) => ({name, uid, left: pieces.map((_, i) => i)})),
+    mode, color: 0, players: players.map(({name, uid}) => ({name, uid})),
+    hands: Array.from({length: modes[mode].colors}, () => ({left: pieces.map((_, i) => i)})),
     board: Array(size * size).fill(null), turn: 0, number: 1, phase: 'place', moves: []
   };
 }
@@ -64,11 +76,13 @@ const diagonals = sides.map((_, i) => neighbors(i, [-size-1, -size+1, size-1, si
 
 // Generate placements from corners only. Once blocked, a color cannot regain a move.
 export function* placements(game, piece) {
-  const {board, turn, players} = game;
-  if (game.phase === 'end' || !players[turn].left.includes(piece)) return;
-  const own = n => board[n] === turn;
+  const {board} = game;
+  const color = currentColor(game);
+  const hand = hands(game)[color];
+  if (game.phase === 'end' || !hand.left.includes(piece)) return;
+  const own = n => board[n] === color;
   const free = board.map((c, i) => c === null && !sides[i].some(own));
-  const anchors = players[turn].left.length === pieces.length ? corners :
+  const anchors = hand.left.length === pieces.length ? corners :
     board.flatMap((_, i) => free[i] && diagonals[i].some(own) ? [i] : []);
   for (const [orientation, variant] of pieces[piece].variants.entries()) {
     const {offsets, width, height} = variant;
@@ -98,14 +112,18 @@ export function move(game, action) {
   }
   if (!placement) throw Error('Так поставить фигуру нельзя.');
   const next = structuredClone(game);
-  const player = next.players[next.turn];
-  player.left.splice(player.left.indexOf(piece), 1);
-  if (!player.left.length) player.bonus = piece === 0 ? 20 : 15;
-  for (const cell of placement.cells) next.board[cell] = next.turn;
+  const sets = hands(next);
+  next.color = currentColor(game);
+  const hand = sets[next.color];
+  hand.left.splice(hand.left.indexOf(piece), 1);
+  if (!hand.left.length) hand.bonus = piece === 0 ? 20 : 15;
+  for (const cell of placement.cells) next.board[cell] = next.color;
   next.moves.push([piece, orientation, origin]);
-  for (let i = 0; i < 4; i++) {
-    next.turn = (next.turn + 1) % 4;
-    const candidate = next.players[next.turn];
+  // The table authorizes a human seat. Placement and passes belong to a color.
+  for (let i = 0; i < sets.length; i++) {
+    next.color = (next.color + 1) % sets.length;
+    next.turn = next.color % next.players.length;
+    const candidate = sets[next.color];
     if (candidate.blocked) continue;
     if (candidate.left.some(id => !placements(next, id).next().done)) {
       next.number++;
@@ -118,8 +136,12 @@ export function move(game, action) {
 }
 
 export function scores(game) {
-  return game.players.map((p, color) => ({
-    name: p.name, color, total: p.bonus ?? -p.left.reduce((n, id) =>
-      n + pieces[id].variants[0].offsets.length, 0)
-  })).sort((a, b) => b.total - a.total);
+  const results = game.players.map(({name}) => ({name, parts: [], total: 0}));
+  hands(game).forEach((hand, color) => {
+    const points = hand.bonus ?? -hand.left.reduce((n, id) => n + pieces[id].variants[0].offsets.length, 0);
+    const player = results[color % results.length];
+    player.parts.push({color, points});
+    player.total += points;
+  });
+  return results.sort((a, b) => b.total - a.total);
 }

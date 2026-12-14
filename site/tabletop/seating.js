@@ -37,5 +37,5 @@ export function nextPlayers(room) {
 export function startRound(room, start) {
   const {rematchOrder, ...current} = room;
   const players = nextPlayers(room);
-  return {...reseat(current, players), game:start(players)};
+  return {...reseat(current, players), game:start(players, current.mode)};
 }

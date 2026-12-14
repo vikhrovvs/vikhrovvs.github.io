@@ -93,6 +93,31 @@
 #controls { padding:18px; gap:10px }
 #controls .kicker { margin:0; color:var(--color) }
 #controls p { margin:0; font-size:14px }
+#controls .line small { display:block }
+.modes { display:grid; gap:6px }
+.modes button {
+  position:relative;
+  padding:9px 10px 9px 38px;
+  text-align:left;
+  font-size:14px;
+  line-height:1.35;
+  background:#242820;
+}
+.modes button::before {
+  content:"";
+  position:absolute;
+  left:13px;
+  top:calc(50% - 7px);
+  width:12px;
+  height:12px;
+  border:1px solid var(--muted);
+  border-radius:50%;
+}
+.modes button[aria-pressed=true] { border-color:var(--lime); background:#30371e }
+.modes button[aria-pressed=true]::before { border-color:var(--lime); background:var(--lime); box-shadow:inset 0 0 0 3px #30371e }
+.modes small { display:block; font-weight:500; margin-top:2px }
+.row.active .swatch { outline:2px solid var(--lime); outline-offset:2px }
+.row .swatch + .swatch { margin-left:-6px; transform:none }
 .actions { display:grid; grid-template-columns:auto auto 1fr; gap:6px }
 .actions button { padding:10px 8px; font-size:14px }
 #tray {

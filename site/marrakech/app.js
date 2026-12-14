@@ -1,6 +1,6 @@
 import {start, move, placements, scores, arrows, colors, labels, code} from './game.js?v=1';
-import {exportSave, readSave} from './store.js?v=3';
-import {$, add, button, channel, online, drawRemove, act, render, setup} from '../tabletop/table.js?v=2';
+import {exportSave, readSave} from './store.js?v=4';
+import {$, add, button, channel, online, drawRemove, act, render, setup} from '../tabletop/table.js?v=3';
 
 let rotation = 0, selected = [];
 

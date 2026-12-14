@@ -1,5 +1,5 @@
 import {colors, code} from './game.js?v=1';
-import {getHostSeat} from '../tabletop/seating.js?v=1';
+import {getHostSeat} from '../tabletop/seating.js?v=2';
 
 export function exportSave({game, local, hostSeat = 0}) {
   return {format: 1, game, local, hostSeat};
