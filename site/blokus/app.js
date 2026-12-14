@@ -1,6 +1,6 @@
-import {$, add, button, room, channel, online, host, commit, act, setup} from '../tabletop/table.js?v=1';
+import {$, add, button, room, channel, online, drawRemove, act, setup} from '../tabletop/table.js?v=2';
 import {colors, labels, size, corners, pieces, start, move, placements, transform, scores} from './game.js?v=1';
-import {code, exportSave, readSave} from './store.js?v=1';
+import {code, exportSave, readSave} from './store.js?v=2';
 
 let piece, orientation, selected, cursor, active;
 const options = new Map();
@@ -40,9 +40,7 @@ function drawPlayers(players, game) {
         item.setAttribute('aria-label', pieces[id].name);
         shape(item, id, 0);
       }
-    } else if (index && host()) {
-      button(row, 'Убрать', () => commit({...room, players: players.filter(x => x.uid !== p.uid)}), 'link');
-    }
+    } else drawRemove(row, index);
   });
 }
 
@@ -185,7 +183,6 @@ function drawControls(game, canPlay) {
       add(line, 'span', labels[p.color] + ' · ' + p.name);
       add(line, 'b', (p.total > 0 ? '+' : '') + p.total);
     }
-    if (host()) button(panel, 'Реванш', () => commit({...room, game:start(room.players)}), 'primary');
     return;
   }
   const player = game.players[game.turn];

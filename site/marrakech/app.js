@@ -1,6 +1,6 @@
 import {start, move, placements, scores, arrows, colors, labels, code} from './game.js?v=1';
-import {readSave} from './store.js?v=2';
-import {$, add, button, room, channel, online, host, commit, act, render, setup} from '../tabletop/table.js?v=1';
+import {exportSave, readSave} from './store.js?v=3';
+import {$, add, button, channel, online, drawRemove, act, render, setup} from '../tabletop/table.js?v=2';
 
 let rotation = 0, selected = [];
 
@@ -84,8 +84,7 @@ function drawPlayers(players, game) {
       const balance = add(row, 'span', '');
       addCoins(balance, p.coins);
       balance.append(' · ковров ' + p.left);
-    } else if (index && host()) button(row, 'Убрать', () =>
-      commit({...room, players: players.filter(x => x.uid !== p.uid)}), 'link');
+    } else drawRemove(row, index);
   });
 }
 
@@ -101,7 +100,6 @@ function drawControls(game, active) {
       addCoins(result, p.coins);
       result.append(' = ' + p.total);
     }
-    if (host()) button(panel, 'Реванш', () => commit({...room, game:start(room.players)}), 'primary');
     return;
   }
   const player = game.players[game.turn];
@@ -145,7 +143,6 @@ function drawControls(game, active) {
 
 setup({
   id: 'marrakech', title: 'Марракеш', minimum: 2, joinType: 'join',
-  start, move, code, readSave, drawPlayers, drawBoard, drawControls,
-  reset() { selected = []; rotation = 0; },
-  exportSave: ({game, local}) => ({format: 1, game, local})
+  start, move, code, readSave, exportSave, drawPlayers, drawBoard, drawControls,
+  reset() { selected = []; rotation = 0; }
 });

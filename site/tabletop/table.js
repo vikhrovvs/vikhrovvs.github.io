@@ -1,5 +1,6 @@
 import {connect} from '../marrakech/network.js?v=1';
 import {storage} from './storage.js?v=1';
+import {getHostSeat, reseat, shufflePlayers, nextPlayers, startRound} from './seating.js?v=1';
 
 let settings, save, saves, load;
 const $ = id => document.getElementById(id);
@@ -92,6 +93,22 @@ function act(action) {
   return commit({...room, game: settings.move(room.game, action)});
 }
 
+function drawRemove(row, index) {
+  if (host() && index !== getHostSeat(room)) {
+    button(row, 'Убрать', () => commit(reseat(room, room.players.filter((_, i) => i !== index))), 'link');
+  }
+}
+
+function drawStart(panel) {
+  if (room.rematchOrder) add(panel, 'p', 'Порядок реванша · ' + nextPlayers(room).map(p => p.name).join(' → '));
+  if (!host()) return;
+  if (room.players.length > 1) {
+    button(panel, 'Перемешать игроков', () => commit(shufflePlayers(room)));
+  }
+  button(panel, room.game ? 'Реванш' : 'Начать партию', () =>
+    commit(startRound(room, settings.start)), 'primary').disabled = room.players.length < settings.minimum;
+}
+
 function drawLobby() {
   const panel = $('controls');
   panel.replaceChildren();
@@ -111,7 +128,7 @@ function drawLobby() {
     });
     input.onkeydown = e => { if (e.key === 'Enter') append.click(); };
   } else if (!room.local) add(panel, 'p', 'Отправьте ссылку друзьям. Держите вкладку открытой во время партии.');
-  button(panel, 'Начать партию', () => commit({...room, game:settings.start(room.players)}), 'primary').disabled = room.players.length < settings.minimum;
+  drawStart(panel);
 }
 
 function render() {
@@ -132,8 +149,10 @@ function render() {
     !online[channel.host] ? 'Ждём ведущего…' : '';
   settings.drawBoard(game, active);
   settings.drawPlayers(players, game);
-  if (game) settings.drawControls(game, active);
-  else drawLobby();
+  if (game) {
+    settings.drawControls(game, active);
+    if (game.phase === 'end') drawStart($('controls'));
+  } else drawLobby();
   drawRequests();
 }
 
@@ -163,7 +182,7 @@ function drawRequests() {
     }
     if (!room.game && room.players.length < 4) button(panel, 'Принять', () => seat(), 'primary');
     if (room.game) room.players.forEach((p,i) => {
-      if (i && !online[p.uid]) button(panel, 'Вернуть место · ' + p.name, () => seat(i));
+      if (i !== getHostSeat(room) && !online[p.uid]) button(panel, 'Вернуть место · ' + p.name, () => seat(i));
     });
     button(panel, 'Отклонить', () => channel.clear(uid, raw), 'link');
   }
@@ -201,7 +220,8 @@ async function openRoom(id, create = false, imported = null) {
     if (!create && !previous) throw Error('На этом устройстве нет сохранения ведущего. Откройте файл партии.');
     const next = previous || {format:1, version:0, code:id, players:[{uid:channel.uid, name:name()}]};
     if (imported && channel) {
-      next.players[0].uid = next.game.players[0].uid = channel.uid;
+      const seat = getHostSeat(next);
+      next.players[seat].uid = next.game.players[seat].uid = channel.uid;
     }
     await new Promise((resolve, reject) => {
       navigator.locks.request(settings.id + '-' + id, {ifAvailable:true}, lock => {
@@ -314,4 +334,4 @@ export function setup(options) {
   home().catch(failure);
 }
 
-export { $, add, button, room, channel, online, host, commit, act, render };
+export { $, add, button, room, channel, online, drawRemove, act, render };

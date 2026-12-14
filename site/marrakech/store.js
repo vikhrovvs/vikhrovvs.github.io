@@ -1,7 +1,12 @@
 import {colors, code} from './game.js?v=1';
+import {getHostSeat} from '../tabletop/seating.js?v=1';
+
+export function exportSave({game, local, hostSeat = 0}) {
+  return {format: 1, game, local, hostSeat};
+}
 
 export function readSave(text) {
-  const {game, format, local} = JSON.parse(text);
+  const {game, format, local, hostSeat} = JSON.parse(text);
   const {players, board, decks, phase, turn, number, direction, pawn, color} = game;
   const validColor = c => Number.isInteger(c) && !!colors[c];
   const count = players.length;
@@ -24,5 +29,5 @@ export function readSave(text) {
   if (phase === 'place' && (!Array.isArray(game.last?.area) || !Array.isArray(game.last?.path))) {
     throw Error('Нет результата броска.');
   }
-  return {format, code: code(), local: local === true, version: 0, game, players};
+  return {format, code: code(), local: local === true, version: 0, game, players, hostSeat:getHostSeat({hostSeat, players})};
 }

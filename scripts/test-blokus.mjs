@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {start, move, placements, scores, pieces, transform} from '../site/blokus/game.js';
 import {exportSave, readSave} from '../site/blokus/store.js';
+import {shufflePlayers, nextPlayers, startRound} from '../site/tabletop/seating.js';
 
 const players = ['А', 'Б', 'В', 'Г'].map((name, i) => ({name, uid:String(i)}));
 const initial = start(players);
@@ -92,6 +93,18 @@ for (const {color, total} of scores(game)) {
 }
 const file = exportSave({game, local:true});
 const restored = readSave(JSON.stringify(file));
+assert.equal(readSave(JSON.stringify({...file, hostSeat:undefined})).hostSeat, 0);
+assert.throws(() => readSave(JSON.stringify({...file, hostSeat:-1})));
+const pending = shufflePlayers({game, players, local:true});
+assert.deepEqual(exportSave(pending), file);
+assert.notDeepEqual(nextPlayers(pending), players);
+const rematch = startRound(pending, start);
+assert.deepEqual(rematch.players, nextPlayers(pending));
+assert.deepEqual(rematch.game.players.map(p => p.uid), rematch.players.map(p => p.uid));
+assert.deepEqual(rematch.players.map(p => p.uid).sort(), players.map(p => p.uid));
+const copy = readSave(JSON.stringify(exportSave(rematch)));
+assert.equal(copy.players[copy.hostSeat].name, players[0].name);
+assert.equal(copy.game.moves.length, 0);
 assert.deepEqual(restored.game.board, game.board);
 assert.deepEqual(scores(restored.game), scores(game));
 assert.notEqual(restored.players[0].uid, players[0].uid);
