@@ -84,3 +84,29 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
 @media(max-width:640px){nav button{padding:7px 8px}nav{max-width:100%;gap:0}}
 @media(max-width:395px){nav button{font-size:13px;padding:7px 6px}#sound{gap:3px}}
 @media(max-width:345px){#sound svg{display:none}}
+
+#conditions{display:flex;align-items:center;gap:3px;position:absolute;right:0;top:52px;padding:4px;
+ border:1px solid #ffffff30;background:#10150fec;border-radius:12px;box-shadow:0 6px 26px #01142624}
+#conditions button{font-size:13px;padding:6px 11px}
+#conditions button.on:hover{background:#e8f9cf;color:#101822}
+#conditions button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#conditions #flurries{margin-left:7px;display:inline-flex;align-items:center;gap:5px}
+#conditions #flurries:not(.on){outline:1px solid #ffffff35}
+#conditions #flurries.on{background:#c9e6ff;color:#101822}
+#guide #light,#guide #fall{display:grid;grid-template-columns:46px 1fr}
+#sun,#snowfall{width:100%;margin:0}
+#guide{max-height:calc(100dvh - 286px);overflow:auto}
+#weatherHint{margin:0 0 7px}
+@media(max-width:850px){
+  #conditions{top:48px;right:0}
+  #guide{top:108px;max-height:calc(100dvh - 255px)}
+}
+@media(max-width:640px){
+  #conditions{top:90px;left:0;right:auto}
+  #guide{top:140px;max-height:calc(100dvh - 280px)}
+}
+@media(max-height:520px){
+  #conditions{top:49px;left:auto;right:0}
+  #guide{top:62px;left:8px;max-height:calc(100dvh - 175px)}
+}
+.pending #conditions{display:none}

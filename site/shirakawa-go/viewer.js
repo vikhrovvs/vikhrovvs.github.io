@@ -30,7 +30,12 @@ async function main(){
    fragmentShader:`uniform vec3 horizon,zenith;varying vec3 dir;
    void main(){
      vec3 d=normalize(dir);float t=smoothstep(.0,.6,d.z);
-     gl_FragColor=vec4(mix(horizon,zenith,t),1.);
+     vec3 k=normalize(dir);
+     vec2 q=k.xy*vec2(4.,6.)+k.z*vec2(9.,14.);
+     float bank=.50+.24*sin(q.x+sin(1.7*q.y))+.16*cos(1.9*q.y-.6*q.x)
+               +.075*sin(4.4*q.x+sin(q.y*5.2))+.025*cos(10.*q.y+q.x);
+     vec3 layer=mix(horizon,zenith,t);
+     gl_FragColor=vec4(layer*(.92+.15*bank),1.);
      #include <colorspace_fragment>
    }`
  }))
@@ -39,16 +44,7 @@ async function main(){
  lamp.position.fromArray(D.spur.lamp);world.add(lamp)
  const entryLamp=new T.PointLight(0xffbf89,3.8,4.8)
  entryLamp.position.fromArray(museumLamp);world.add(entryLamp)
- function lighting(){
-    const t=+$('sun').value/100
-    world.background.set(0x142649).lerp(new T.Color(0xc0d4e5),t*t)
-    sky.material.uniforms.zenith.value.set(0x020817).lerp(new T.Color(0x4885c6),t*t)
-    world.fog.color.copy(world.background)
-    hemi.intensity=.115+1.51*t;sun.intensity=.05+2.02*t
-    sun.color.set(0x689fff).lerp(new T.Color(0xffe6c6),t*t)
-    materials.light.color.setRGB(3.2-2.94*t,1.66-1.42*t,.75-.48*t)
-    dirty=true
- }
+ function lighting(){climate.apply()}
  let mode='aerial',dirty=true,distance=0,playing=false,rate=1,keys=new Set(),drag=null
  let focus=[0,-301,0],orbit=-.31,elev=.56,zoom=808,yaw=0,pitch=.055,lastShadow=null
  let shortWalk=false
@@ -160,6 +156,7 @@ function porchHeight(d){
     for(const id of ['aerial','walk','plan'])$(id).classList.toggle('on',m===id)
     const map=m==='plan'
     plane.hidden=!map;canvas.hidden=map;$('layers').hidden=!map||innerWidth<850||innerHeight<600
+    $('conditions').hidden=map
     $('guide').hidden=map||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
     $('hint').textContent=m==='aerial'?'Тяните для вращения, Shift + мышь для сдвига. Колесо меняет расстояние. 1–7 выбирают вид. 8 ведёт к крыльцу Wada.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
     lastShadow=null;update()
@@ -204,7 +201,7 @@ function porchHeight(d){
        Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size,near:1,far:2400})
        sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true
     }
-    renderer.render(world,camera)
+    climate.draw(true)
  }
 
  let center=[0,-315],scale=1,selectedHouse=null
@@ -313,6 +310,7 @@ function porchHeight(d){
     if(e.target.type==='range'&&e.code.startsWith('Arrow'))return
     if(e.ctrlKey||e.altKey||e.metaKey)return
     keys.add(e.code);if(e.repeat)return
+    if(e.code==='KeyN')$('flurries').click()
     if(e.code==='KeyG')togglePlay()
     if(e.code==='KeyV')$('sound').click()
     if(e.code==='Digit8')toPorch()
@@ -696,7 +694,7 @@ function spatial(field,x,y,heading){
 }
 
 function listener(D) {
-  const field=makeAcoustics(D)
+  const field=windField
   let phase=.45, serial=0, strideScale=1, last='', seed=161214, prev=-1
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   return ({line,d,x,y,heading,level,delta=0,speed=1,seek=false})=>{
@@ -722,6 +720,7 @@ function listener(D) {
 }
 // The audio thread owns synthesis, smoothing and voice lifetimes. Main thread
 // messages carry only the latest spatial sample and one optional real contact.
+const windField=makeAcoustics(D)
 const sound = (()=>{
   const button=$('sound'), volume=$('volume'), status=$('soundStatus')
   const locate=listener(D)
@@ -796,11 +795,290 @@ const sound = (()=>{
   return {pose,move:ds=>{movement=ds},jump:()=>{movement=0;seek=true}}
 })()
 
-return sound
+return {...sound,windAt:(x,y)=>windField(x,y).wind}
 })()
+// A procedural Three.js derivative of the master, in its original ENU frame.
+const climate=(()=>{
+  // R1.12. Static scene in local ENU metres. The texture stores the highest
+// weather-facing surface, not camera depth, so it remains valid on rotation.
+function shelter(T,world,D,ground,deck){
+ const {floor,ceil,min,max,abs}=Math
+ const size=320,step=.2,half=size/2,tile=16
+ const data=new Float32Array(size*size)
+ const map=new T.DataTexture(data,size,size,T.RedFormat,T.FloatType)
+ map.minFilter=map.magFilter=T.NearestFilter
+ map.generateMipmaps=false
+ const origin=new T.Vector2()
+ const surfaces=new Set(['homes','iron','slab','snow','mantle','wood','reed','river'])
+ // Index large horizontal projections once. Scene batches are unindexed and
+ // already expressed in world coordinates. Keep references, not vertex copies.
+ const bins=new Map(),key=(i,j)=>i*65536+j
+ for(const mesh of world.children){
+   if(!surfaces.has(mesh.name)||!mesh.isMesh||mesh.geometry.index)continue
+   const v=mesh.geometry.attributes.position.array
+   for(let i=0;i<v.length;i+=9){
+     const x=v[i],y=v[i+1],a=v[i+3],b=v[i+4],c=v[i+6],d=v[i+7]
+     if(abs((a-x)*(d-y)-(c-x)*(b-y))<.055)continue
+     // One bin per triangle, including those spanning multiple tiles.
+     const i0=floor(min(x,a,c)/tile),j0=floor(min(y,b,d)/tile)
+     const outside=max(x,a,c)>(i0+2)*tile||max(y,b,d)>(j0+2)*tile
+     const id=outside?Infinity:key(i0,j0)
+     let batch=bins.get(id)
+     if(!batch){batch=[];bins.set(id,batch)}
+     batch.push(v,i)
+   }
+ }
+ function paint(batch){
+   if(!batch)return
+   for(let j=0;j<batch.length;j+=2){
+     const v=batch[j],i=batch[j+1]
+     const x=(v[i]-origin.x)/step-.5,y=(v[i+1]-origin.y)/step-.5,z=v[i+2]
+     const a=(v[i+3]-v[i])/step,b=(v[i+4]-v[i+1])/step
+     const c=(v[i+6]-v[i])/step,d=(v[i+7]-v[i+1])/step
+     const left=max(0,ceil(x+min(0,a,c))),right=min(size-1,floor(x+max(0,a,c)))
+     const bottom=max(0,ceil(y+min(0,b,d))),top=min(size-1,floor(y+max(0,b,d)))
+     if(left>right||bottom>top)continue
+     const det=1/(a*d-b*c),dz=v[i+5]-z,ez=v[i+8]-z
+     for(let k=bottom;k<=top;k++)for(let l=left;l<=right;l++){
+       const s=((l-x)*d-(k-y)*c)*det,t=((k-y)*a-(l-x)*b)*det
+       if(s<0||t<0||s+t>1)continue
+       const index=k*size+l
+       data[index]=max(data[index],z+s*dz+t*ez)
+     }
+   }
+ }
+ const bridge=D.roads.find(r=>r.id===D.detail.bridge.id)
+ const [x0,y0]=bridge.p[0],[x1,y1]=bridge.p.at(-1)
+ const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)
+ function surface(x,y){
+   const h=ground(x,y)
+   const t=((x-x0)*dx+(y-y0)*dy)/(len*len)
+   return t>=0&&t<=1&&abs((x-x0)*dy-(y-y0)*dx)<1.07*len?max(h,deck(t)):h
+ }
+ let cx=NaN,cy=NaN
+ function refresh(x,y){
+   if(abs(x-cx)<8&&abs(y-cy)<8)return
+   cx=Math.round(x);cy=Math.round(y)
+   origin.set(cx-half*step,cy-half*step)
+   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+     data[j*size+i]=surface(origin.x+(i+.5)*step,origin.y+(j+.5)*step)+.132
+   }
+   const a=floor(origin.x/tile),b=floor(origin.y/tile)
+   for(let j=b-1;j<=b+4;j++)for(let i=a-1;i<=a+4;i++)paint(bins.get(key(i,j)))
+   paint(bins.get(Infinity))
+   map.needsUpdate=true
+ }
+ return {map,origin,span:size*step,refresh,surface}
+}
+
+function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
+ const mask=shelter(T,world,D,ground,deck)
+ const count=D.compact?22000:48000,radius=D.compact?14:18
+ const geometry=new T.BufferGeometry()
+ const starts=new Float32Array(3*count),traits=new Float32Array(4*count)
+ let seed=121214
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ for(let i=0;i<count;i++){
+   starts[3*i]=rand()*radius*2
+   starts[3*i+1]=rand()*radius*2
+   starts[3*i+2]=rand()*radius*1.6
+   traits[4*i]=rand()
+   traits[4*i+1]=rand()
+   traits[4*i+2]=rand()
+   traits[4*i+3]=rand()
+ }
+ geometry.setAttribute('position',new T.BufferAttribute(starts,3))
+ geometry.setAttribute('flake',new T.BufferAttribute(traits,4))
+ const uniforms={
+   seconds:{value:0},travel:{value:0},density:{value:0},daylight:{value:1},
+   fieldRadius:{value:radius},pixelHeight:{value:1080},heightMap:{value:mask.map},
+   origin:{value:mask.origin},span:{value:mask.span},
+   porch:{value:new T.Vector4()},door:{value:new T.Vector4()},
+   porchColor:{value:new T.Color()},doorColor:{value:new T.Color()}
+ }
+ const material=new T.ShaderMaterial({
+   uniforms,transparent:true,depthWrite:false,depthTest:true,
+   vertexShader:`
+     uniform float seconds, travel, density, daylight, fieldRadius, pixelHeight, span;
+     uniform vec2 origin;
+     uniform sampler2D heightMap;
+     uniform vec4 porch, door;
+     uniform vec3 porchColor, doorColor;
+     attribute vec4 flake;
+     varying vec3 tint;
+     varying float opacity;
+     float roof(vec2 p){
+       return texture2D(heightMap,(p-origin)/span).r;
+     }
+     vec3 bounce(vec3 p,vec4 lightPos,vec3 energy){
+       vec3 d=lightPos.xyz-p;
+       float r2=dot(d,d);
+       float fall=max(0.,1.-r2/(lightPos.w*lightPos.w));
+       return energy*fall*fall/(.45+r2);
+     }
+     void main(){
+       float t=seconds,phase=flake.x*6.2831853;
+       float size=flake.y*flake.y;
+       float speed=.48+.55*size+.38*flake.z;
+       float sway=phase+t*(.79+.56*flake.z);
+       vec3 p=position+vec3(travel,.32*travel,-speed*t);
+       p+=vec3(.113*sin(sway)+.051*sin(1.81*sway),.138*cos(sway+.38)+.042*sin(2.2*sway),.035*cos(1.37*sway));
+       // Only the periodic copy changes with the camera. All copies wrap
+       // beyond the fade envelope even if the viewer turns around in place.
+       vec3 box=fieldRadius*vec3(2.,2.,1.6);
+       vec3 local=mod(p-cameraPosition+.5*box,box)-.5*box;
+       p=cameraPosition+local;
+       vec4 mv=viewMatrix*vec4(p,1.);
+       float r=length(local);
+       float vis=(1.-smoothstep(.59,.98,r/fieldRadius))
+                *(1.-smoothstep(.58,.79,abs(local.z)/fieldRadius))
+                *smoothstep(.36,1.08,-mv.z)
+                *smoothstep(flake.w*.92,flake.w*.92+.08,density);
+       if(vis<.001){
+         gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;opacity=0.;tint=vec3(0.);return;
+       }
+       float z=roof(p.xy);
+       z=max(z,roof(p.xy+vec2(.17,0.)));
+       z=max(z,roof(p.xy-vec2(.17,0.)));
+       z=max(z,roof(p.xy+vec2(0.,.17)));
+       z=max(z,roof(p.xy-vec2(0.,.17)));
+       vis*=smoothstep(.025,.29,p.z-z);
+       vec3 warm=bounce(p,porch,porchColor)+bounce(p,door,doorColor);
+       tint=mix(vec3(.38,.51,.73),vec3(.93,1.04,1.20),daylight)+warm;
+       float px=(.0055+.013*size)*.5*pixelHeight*projectionMatrix[1][1]/max(.3,-mv.z);
+       float blur=1.-smoothstep(.5,2.,-mv.z);
+       gl_PointSize=clamp(px+blur*3.,1.65,22.);
+       gl_Position=projectionMatrix*mv;
+       float fill=min(1.,px/gl_PointSize);
+       opacity=vis*fill*fill*(.65+.2*size+.117*sin(2.4*sway));
+     }`,
+   fragmentShader:`
+     varying vec3 tint;
+     varying float opacity;
+     void main(){
+       vec2 q=gl_PointCoord*2.-1.;
+       float a=opacity*(1.-smoothstep(.055,1.,dot(q,q)));
+       if(a<.003)discard;
+       gl_FragColor=vec4(tint,a);
+       #include <tonemapping_fragment>
+       #include <colorspace_fragment>
+     }`
+ })
+ const points=new T.Points(geometry,material),pixels=new T.Vector2()
+ points.name='flurry'
+ points.frustumCulled=false
+ points.visible=false
+ points.onBeforeRender=renderer=>{
+   uniforms.pixelHeight.value=renderer.getDrawingBufferSize(pixels).y
+ }
+ world.add(points)
+ function light(source,pos,color){
+   pos.value.set(source.position.x,source.position.y,source.position.z,source.distance||6)
+   color.value.copy(source.color).multiplyScalar(source.visible?source.intensity:0)
+ }
+ const phase=t=>.62*t-.23/.71*Math.cos(.71*t)-.12/1.37*Math.cos(1.37*t)
+ let last=0,previous=NaN,drift=0
+ return function update(camera,time,amount,day,wind){
+   const shelter=.16+.84*wind
+   if(time<last||!Number.isFinite(previous)){
+     drift=(phase(time)-phase(0))*shelter
+   }else{
+     drift+=(phase(time)-phase(last))*.5*(shelter+previous)
+   }
+   previous=shelter;last=time
+   const {x,y,z}=camera.position
+   const fade=Math.max(0,Math.min(1,(20-(z-mask.surface(x,y)))/12))
+   points.visible=amount>0&&fade>0
+   if(!points.visible)return
+   mask.refresh(x,y)
+   uniforms.seconds.value=time
+   uniforms.travel.value=drift
+   uniforms.density.value=amount*fade
+   uniforms.daylight.value=day
+   light(lamp,uniforms.porch,uniforms.porchColor)
+   light(entryLamp,uniforms.door,uniforms.doorColor)
+ }
+}
+
+  const snow=flurry(T,world,D,{ground,deck,lamp,entryLamp})
+  const control=$('snowfall'),light=$('sun')
+  let day=.04,amount=.56,seconds=0,remember=.56,wind=.8
+  const overcast=$('overcast'),twilight=$('twilight'),toggle=$('flurries')
+  // Adjacent triangles share the room brightness through their common corners.
+  for(const mesh of world.children){
+    if(mesh.name!=='light'||!mesh.isMesh)continue
+    const {position,color}=mesh.geometry.attributes
+    const weights=new Map()
+    for(let i=0;i<position.count;i+=3){
+      const ids=[i,i+1,i+2].map(j=>[position.getX(j),position.getY(j),position.getZ(j)].join('/'))
+      const x=position.getX(i),y=position.getY(i)
+      const home=(Math.floor((x+.7)/5.5)*73856093)^(Math.floor((y+.3)/5.5)*19349663)
+      const anchor=Math.hypot(x-127,y+232)<13||Math.hypot(x+7,y+458)<13
+      const gain=Math.hypot(x-48,y+313)<9&&x<49?.39:ids.map(key=>weights.get(key)).find(v=>v!=null)??
+        (anchor||(home&255)<158?.76+.24*((home>>8)&255)/255:.056)
+      ids.forEach((key,j)=>{
+        weights.set(key,gain)
+        color.setXYZ(i+j,color.getX(i+j)*gain,color.getY(i+j)*gain,color.getZ(i+j)*gain)
+      })
+    }
+    color.needsUpdate=true
+  }
+  // Three local bounce approximations at the Street windows. Remain in
+  // world space, just outside the shutters, irrespective of visitor position.
+  const pools=[[48.12,-306.45,-5.22],[56.24,-303.4,-5.12],[56.62,-299.32,-5.12]].map(pos=>{
+    const point=new T.PointLight(0xffae6c,1.1,4.7)
+    point.position.fromArray(pos);world.add(point)
+    return point
+  })
+  const tone=(target,a,b)=>target.set(a).lerp(new T.Color(b),day)
+  function apply(){
+    day=+light.value/100;amount=+control.value/100
+    if(amount>0)remember=amount
+    tone(world.background,0x8292ae,0xe1e5e8)
+    tone(sky.material.uniforms.zenith.value,0x253a65,0x889daf)
+    world.fog.color.copy(world.background)
+    tone(hemi.color,0xaccaff,0xe2edff);tone(hemi.groundColor,0x9ca9c4,0xe2dfd8)
+    hemi.intensity=.89+1.62*day
+    sun.intensity=.23+.75*day
+    tone(sun.color,0x96b4ff,0xfff0de)
+    materials.light.color.setRGB(2.53-2.03*day,1.26-.84*day,.61-.28*day)
+    for(const pool of pools)pool.intensity=1.52-1.38*day
+    lamp.intensity=3.2-2.6*day;entryLamp.intensity=5.8-4.25*day
+    for(const [b,active] of [[overcast,day===1],[twilight,day===0],[toggle,amount>0]]){
+      b.setAttribute('aria-pressed',String(active));b.classList.toggle('on',active)
+    }
+    dirty=true
+  }
+  overcast.onclick=()=>{light.value=100;apply()}
+  twilight.onclick=()=>{light.value=0;apply()}
+  toggle.onclick=()=>{control.value=amount?0:Math.round(100*remember);apply()}
+  control.oninput=apply
+  function draw(moved){
+    const walk=mode==='walk'
+    if(moved){
+      const {x,y}=camera.position
+      wind=walk?audioScene.windAt(x,y):1
+      world.fog.density=(walk?(distance>1500?.0013:.0023):.00069)*(1+amount*.65)
+    }
+    snow(camera,seconds,walk?amount:0,day,wind)
+    renderer.render(world,camera)
+  }
+  function tick(dt){
+    if(!document.hidden)seconds+=dt
+    return !document.hidden&&mode==='walk'&&amount>0
+  }
+  return {apply,draw,tick}
+})()
+
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
  const view=location.hash.slice(1)
  if(Object.hasOwn(walks,view))toLane(view)
+ if(view==='snow'||view==='day'||view==='blue'){
+    go(3);distance=811.46;selected=-1;pitch=.025;yaw=0
+    $('sun').value=view==='day'?100:0
+    $('snowfall').value=view==='snow'?56:0
+    lighting();switchMode('walk');$('guide').hidden=true
+ }
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}
@@ -808,10 +1086,11 @@ return sound
  if(view==='lookout'){go(6);switchMode('walk')}
  let last=performance.now()
  function frame(now){
-    const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now
+    const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed);last=now
+    const animate=climate.tick(elapsed)
     const input=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
     if(playing||input)advance((playing?1:input)*dt*(shortWalk?(distance>14?.68:1.04):1.55)*rate*(keys.has('ShiftLeft')?2:1))
-    if(dirty){render();dirty=false}
+    if(dirty){render();dirty=false}else if(animate)climate.draw(false)
     requestAnimationFrame(frame)
  }
  render()
