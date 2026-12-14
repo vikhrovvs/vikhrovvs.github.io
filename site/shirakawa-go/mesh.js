@@ -745,7 +745,8 @@ export function landscape(T,world,D){
  flush()
  const lane129=road129(api,materials)
  const wetStreet=street130(api),panels130=screens130(api)
- return {...env,street130:wetStreet,screens130:panels130,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ const lanes131=yard131(api),feet131=toes131(api)
+ return {...env,lanes131,feet131,street130:wetStreet,screens130:panels130,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -4899,6 +4900,297 @@ export function screens130(api){
        cap(bay*.59,bay*.94,z,d,.036)
      }
    }
+ }
+ flush()
+ return report
+}
+
+// R1.31. Two shovelled passages in the R1.30 ENU frame. The compacted
+// strip may meander inside a mapped corridor. No survey of winter depths.
+export function yard131(api){
+ const {D,T,world,ground,quad,tri,rod,lump,flush,unit,vec}=api
+ const {sin,cos,hypot,floor,ceil,min,max,abs,exp}=Math
+ const clamp=t=>max(0,min(1,t)),ease=t=>clamp(t)**2*(3-2*clamp(t))
+ const step=(a,b,x)=>ease((x-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t
+ const seed=1311412
+ let state=seed
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ function lattice(x,y){
+   let a=Math.imul(x,321317)+Math.imul(y,2134219)+seed|0
+   a=Math.imul(a^(a>>>13),0x7feb352d)
+   a=Math.imul(a^(a>>>16),0x846ca68b)
+   return ((a^(a>>>15))>>>0)/4294967296
+ }
+ function noise(x,y){
+   const i=floor(x),j=floor(y),u=ease(x-i),v=ease(y-j)
+   return mix(mix(lattice(i,j),lattice(i+1,j),u),mix(lattice(i,j+1),lattice(i+1,j+1),u),v)
+ }
+ const full=D.master128,compact=D.compact
+ const paving=world.getObjectByName('paving').geometry,v=paving.attributes.position.array
+ if(full)paving.userData.before131=v.slice()
+ const roads=new Map(D.roads.map(r=>[r.id,r]))
+ const report={classification:'interpretation',seed,roads:[],gravel:0,walks:{}}
+ const path=roads.get(27006189).p
+ const fronts=new Set([987028618,987028619,987028623,987028621,987028620])
+ // Recess just the obsolete road strips and their skirts. Keep the rest
+ // of the village, dry flags, abutments and triangle identities untouched.
+ let cursor=0
+ for(const f of D.roads){
+   if([26828141,236248800,236248804].includes(f.id))continue
+   const stride=18*((f.width>3.5?14:4)+(f.bridge?0:2))
+   const count=f.p.length-1,first=cursor
+   for(let j=0;j<count;j++){
+     const lane=f.id===27006189,exit=f.id===987028622
+     if(fronts.has(f.id)||lane&&j>=count-9||exit&&j===0){
+       for(let i=0;i<stride;i+=3){
+         const end=[1,2,3].includes(i/3%6)
+         if(lane&&j===count-9&&!end||exit&&end)continue
+         v[cursor+i+2]-=.24
+       }
+     }
+     cursor+=stride
+   }
+   if(fronts.has(f.id)||[27006189,987028622].includes(f.id))report.roads.push({id:f.id,first:first/9,last:cursor/9})
+ }
+ if(cursor!==v.length)throw Error('Yard paving order')
+ paving.computeVertexNormals()
+ paving.attributes.position.needsUpdate=true
+ for(const gate of [true,false]){
+   const origin=gate?roads.get(987028619).p[0]:path.at(-1)
+   const [dx,dy]=unit(vec(origin,gate?roads.get(987028623).p.at(-1):path.at(-10)))
+   const point=(s,r)=>[origin[0]+s*dx+r*dy,origin[1]+s*dy-r*dx]
+   const key=gate?'kuri':'beck'
+   const axis=s=>gate?-.23*step(4,8,s)+.072*sin(s*1.6):
+       step(1.05,4.52,s)*(.969+.095*sin(.85*s))*step(17.37,12.5,s)
+   const side=r=>7.59+.14*sin(.91*r)+.41*step(12,17.92,r)
+   const half=gate?1.01:.731
+   const limit=gate?7.46:12.25
+   const width=gate?10.14:18.04
+   const depth=gate?19.15:2.68
+   function field(s,r){
+     const [x,y]=point(s,r),g=ground(x,y)
+     const sidePath=gate&&r>0
+     const h0=noise(.77*x,.77*y),h1=noise(2.61*x,2.61*y)
+     const fine=noise(x*9,y*9),crust=noise(x*33,y*33)
+     const rough=.55*h0+.31*h1+.14*fine
+     const rag=.245*(h0-.5)+.074*(h1-.5)+.031*(fine-.5)
+     const a=abs(r-axis(s))-half
+     const b=sidePath?abs(s-side(r))-.765:9
+     // Rounded inside of the turn, continuous in both local directions.
+     const q=max(0,.68-abs(a-b))
+     const dist=min(a,b)-q*q/.68*.25+rag
+     const arm=b<a,along=arm?r:s,across=arm?s-side(r):r-axis(s)
+     const start=step(1.72,2.76,s)
+     const end=gate?step(19.14,17.12,r):step(17.54,14.61,s)
+     const wall=gate?step(9.76,8.41,s):step(-.31,.45,r)*step(2.65,2.12,r)
+     const fall=gate?step(9.76,9.16,s)*step(19.14,18.42,r):step(18.04,17.71,s)
+     const toe=step(-.41,.03,dist)
+     const peak=step(-.067,.42+.14*(h1-.5),dist)*step(1.55,.47,dist)
+     const nick=step(.51,.91,noise(x*1.14,y*1.14))
+     const bank=start*end*wall
+     const chipped=peak*(.313+.45*h0+.127*h1+.052*fine-.182*nick)
+     const loose=toe*(.071+.034*fine+.015*crust)*step(1.73,.45,dist)
+     const groove=abs(abs(across+.043*sin(1.37*along))-.168)
+     const wheel=step(.234,.025,groove)*(.33+.67*noise(across*19,along*2.7))
+     const compacted=.131+.063*rough+.018*(fine-.5)+.013*(crust-.5)-.026*wheel
+     const apron=gate?step(6.83,7.99,s)*step(1.53,.81,abs(r+.13)):0
+     const upper=gate?step(14.55,14.89,r)*step(17.26,16.9,r)*step(.97,.61,abs(across)):0
+     const rise=gate?(step(15.32,15.37,r)+step(16.33,16.38,r)-(r-14.83))*.095*upper:0
+     let top=g+compacted+bank*(chipped+loose)+rise
+     top=mix(top,g+.153+.012*rough,apron)
+     const inlet=.19*(h1-.5)+.093*(fine-.5)-.14*step(.6,1.1,abs(r))
+     const merge=gate?step(.98,1.89,s+inlet):step(.83,1.78,s-.13*r+inlet)
+     // Drop the buried perimeter through the underlying village snow.
+     const fade=min(step(-2.51,-1.89,r),step(depth,depth-.48,r),step(width,width-.42,s),fall,merge,
+         gate?max(step(3.13,2.63,r),step(4.72,5.29,s)):1)
+     const bed=g-.083
+     const lip=step(1.91,2.67,s)
+     const smoothTop=mix(g+.137+.028*rough,top,lip)
+     const z=mix(bed,smoothTop,fade)
+     const white=step(-.015,.335,dist+.082*(fine-.5))*mix(.4,1,step(1.7,2.67,s+.17*h0))
+     const grime=step(.16,.76,rough+.11*wheel-.16*toe)
+     const striae=noise(across*22,along*1.78)
+     const wet=clamp(.65*grime+.28*wheel+.17*striae+.19*(1-start)+.21*apron)
+     const hue=mix(.17,.56,1-wet)*(.72+.42*crust+.16*fine)
+     const dirt=step(-.32,.04,dist)*step(.34,.02,dist)
+     const cap=.68+.168*h0+.063*fine-.19*dirt
+     const color=[mix(hue*(.86+.25*dirt),cap*.91,white),mix(hue*(.947+.073*dirt),cap*.974,white),
+                  mix(hue*(1.015-.066*dirt),cap*1.05,white)]
+     return {p:[x,y,z],color,dist,bank,fade}
+   }
+   const n=ceil(limit/.04)
+   const route=[]
+   for(let i=0;i<=n;i++){
+     const s=limit*i/n,{p}=field(s,axis(s))
+     p[2]=max(p[2],ground(...p)+.14)
+     route.push(p)
+   }
+   report.walks[key]={station:gate?D.marks[2]:416.236,path:route}
+   const pitch=full?.035:compact?.108:.062
+   const nx=ceil((width-.92)/pitch),ny=ceil((depth+2.52)/pitch)
+   const pos=[],col=[],indices=[]
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+     const s=.92+(width-.92)*i/nx,r=-2.52+(depth+2.52)*j/ny
+     if(gate&&r>3.31&&s<4.55)continue
+     const f=field(s,r),m=pos.length/3
+     pos.push(...f.p);col.push(...f.color)
+     if(!j||!i||gate&&r>3.31&&s-(width-.92)/nx<4.55)continue
+     const skip=gate&&r>3.31?ceil((4.55-.92)*nx/(width-.92)):0
+     const prev=m-nx-1+skip
+     indices.push(prev-1,m-1,m,prev-1,m,prev)
+   }
+   const geom=new T.BufferGeometry()
+   geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+   geom.setAttribute('color',new T.Float32BufferAttribute(col,3))
+   geom.setIndex(indices);geom.computeVertexNormals()
+   const o=new T.Mesh(geom.toNonIndexed(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+   geom.dispose()
+   o.name=key+'131';o.castShadow=o.receiveShadow=true
+   world.add(o)
+   if(gate){
+     // An inferred landing between packed snow and the measured-in-model
+     // base of the R1.26 steps. Independent worn arrises, open bed joints.
+     const stones=[0x76736c,0x6a6862,0x71706b,0x67625c,0x70695e,0x74716b]
+     const rows=[[-1.24,-.63,.105,.76],[-1.22,-.832,-.14,.42,.76],[-1.22,-.568,.194,.76]]
+     for(const [j,edges] of rows.entries()){
+       for(let i=1;i<edges.length;i++){
+         const l=edges[i-1]+.006,h=edges[i]-.006
+         const a=6.982+j*.39,b=a+.376,z=-2.306+j*.019+.007*rand()
+         const ring=[[a,l+.028],[a+.023,l],[b-.019,l],[b,l+.035],
+                     [b,h-.018],[b-.031,h],[a+.025,h],[a,h-.023]]
+         const F=(s,r,t)=>[...point(s,r),t+.009*(s-a)-.004*r]
+         const rim=ring.map(([s,r])=>F(s,r,z-.014))
+         const crown=ring.map(([s,r])=>F(mix(s,(a+b)*.5,.063),mix(r,(l+h)*.5,.048),z-.003*rand()))
+         const centre=F((a+b)*.5,(l+h)*.5,z+.002)
+         const c=stones[(i*3+j*2)%stones.length]
+         for(let k=0;k<8;k++){
+           const p=(k+1)%8
+           tri('flags131',c,centre,crown[p],crown[k])
+           quad('flags131',0x635f57,crown[k],crown[p],rim[p],rim[k])
+           const down=u=>[u[0],u[1],u[2]-.139]
+           quad('flags131',0x4c4946,rim[k],rim[p],down(rim[p]),down(rim[k]))
+         }
+       }
+     }
+   }else{
+     // One thin snow guide on the canal-side shoulder, as in F05.
+     const at=h=>[...point(3.21+.014*h,1.55+.021*h),ground(...point(3.21,1.55))+h]
+     for(let i=0;i<7;i++)rod('guide131',i%2?0xdad7c7:0x9e3026,at(.08+.216*i),at(.296+.216*i),.021,10)
+     rod('guide131',0x594e40,at(.021),at(.819),.027,10)
+     lump('guide131',0xd1dadf,at(1.592),.026,.028,.021,8)
+   }
+   // Embed centimetre-sized slush and mineral chips in the cut shoulders.
+   for(let k=0;k<5200;k++){
+     const arm=gate&&rand()<.66
+     const along=arm?1+rand()*16.7:2.13+rand()*(gate?5.72:13.12)
+     const off=(rand()<.5?-1:1)*((arm?.765:half)-.25*rand()**3+.24*rand())
+     const {p,dist,bank,fade}=arm?field(side(along)+off,along):field(along,axis(along)+off)
+     const t=rand(),u=rand(),size=.008+.041*t**4
+     if(k>=(full?1650:compact?270:720)||fade<.99||bank<.27||dist<-.32||dist>.18)continue
+     const shade=u>.47?0xcbd6d8:u>.21?0xa9aea9:u>.084?0x8e8d81:0x6a645c
+     p[2]-=size*.28
+     lump('chips131',shade,p,size,size*(.71+.28*u),size*(.32+.41*t),full?7:5)
+     report.gravel++
+   }
+ }
+ flush()
+ return report
+}
+
+// R1.31. Residual snow under the six R1.30 winter screens. ENU metres.
+// F01: uneven remnants with a darker undercut and a clear threshold.
+// F12: soft contact against inclined mats. Individual profiles are
+// interpretations fitted to R1.30 powder and DEM, not measured depths.
+export function toes131(api){
+ const {D,screens,roofs,ground,quad,rod,flush}=api
+ const {min,max,sin,cos,exp,round}=Math
+ const report={classification:'interpretation',seed:1311214,panels:[],straw:0}
+ // Heights above Q(v,0) along each panel. The first and last threshold
+ // share 80 mm of their bay with the adjacent stone steps.
+ const profile=[
+   [236248630, 1,-7.653,[.22,.19,.09,.16,.28,.18,.13,.06],true],
+   [236248630, 1, 1.913,[.39,.46,.54,.42,.38,.45,.51,.42]],
+   [236248630, 1, 7.653,[.14,.28,.32,.45,.41,.42,.56,.47]],
+   [236408781,-1,-6.720,[.08,.12,.17,.13,.22,.33,.23,.17]],
+   [236408781,-1,  .960,[.12,.19,.26,.23,.14,.13,.21,.24]],
+   [586010780,-1,-4.340,[.08,.16,.29,.26,.21,.28,.12,.07],true]
+ ]
+ const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
+ const bell=t=>exp(-t*t)
+ for(const {h,s,Q,u,bay} of screens){
+   const row=profile.find(([id,side,v])=>id===h.id&&side===s&&Math.abs(u-v)<.001)
+   if(!row)continue
+   const [,,,heights,step]=row
+   const {P}=roofs.find(o=>o.h.id===h.id)
+   const N=P(s,0,0).map((v,i)=>v-P(0,0,0)[i])
+   const origin=Q(u,0),A=Q(u+1,0).map((v,i)=>v-origin[i])
+   const F=(x,d,z)=>[origin[0]+A[0]*x+N[0]*d,origin[1]+A[1]*x+N[1]*d,origin[2]+z]
+   let state=(h.id^report.seed^round(1000*u))>>>0
+   const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+   const phase=rand()*6.283,skew=rand()-.5
+   const left=-.106,right=bay+(step?-.115:.112)
+   // Sag and compacted pockets around the lower edge. Use continuous
+   // functions so the same contact line survives the three tessellations.
+   function section(x){
+     const t=max(0,min(1,x/bay))*(heights.length-1)
+     const k=min(heights.length-2,Math.floor(t))
+     const top=heights[k]+ease(t-k)*(heights[k+1]-heights[k])
+     const crest=top+.021*sin(14*x+phase)+.008*sin(41*x+phase)
+     const lip=.477+.063*cos(x*8+phase)+.024*sin(x*17)+.029*cos(x*4)+.04*skew
+     const settling=.031+.022*sin(10*x+phase)+.006*cos(43*x)
+     const cut=.025-crest*.4/1.68+settling*.22
+     const end=ease(min(x-left,right-x)/(step&&x>bay*.67?.213:.157))
+     return {crest,lip,settling,cut,end}
+   }
+   function surface(x,d,{crest,lip,settling,cut,end}){
+     const base=ground(...F(x,d,0))-origin[2]-.034
+     const shoulder=.102+.044*cos(x*9+phase)
+     const run=ease((d-shoulder)/(lip-shoulder))
+     const back=ease((d+.195)/.085)
+     const hollow=settling*bell((d-cut-.018)/.048)
+     const fluting=.011*sin(20*d+12*x+phase)+.006*sin(45*d-31*x)
+       +.0026*sin(83*x+13*d)*cos(81*d)+.0018*sin(133*d-95*x)
+     const crust=crest-hollow+fluting-.024*bell((d-lip*.74)/.053)
+     return base+(crust-base)*back*end*(1-run)
+   }
+   const nx=D.master128?126:D.compact?32:66
+   const nd=D.master128?48:D.compact?14:26
+   let prev,outer=0,peak=-Infinity
+   for(let j=0;j<=nx;j++){
+     const x=left+(right-left)*j/nx,sc=section(x)
+     const points=[]
+     for(let k=0;k<=nd;k++){
+       const d=-.195+(sc.lip+.195)*k/nd
+       const z=surface(x,d,sc)
+       outer=max(outer,d)
+       peak=max(peak,z)
+       points.push(F(x,d,z))
+       if(j&&k){
+         const wet=d/sc.lip+.034*sin(17*x+phase)+.024*sin(27*x)
+         const colour=wet>.88?0x9ea7a7:wet>.79?0xb7c7cf:wet>.67?0xcbdbe4:
+           Math.abs(d-sc.cut-.012)<.032?0xcddde8:0xe4edf4
+         const corners=[prev[k-1],prev[k],points[k],points[k-1]]
+         quad('footSnow131',colour,...(s===1?corners:corners.reverse()))
+       }
+     }
+     prev=points
+   }
+   // A few bent split ends emerge from each mat and sink back into the
+   // crest. Start inside the reeds, not in mid-air above the trough.
+   for(let i=0;i<7;i++){
+     const x=.14+rand()*(right-.37),sc=section(x)
+     const dx=(rand()-.5)*.084,reach=.048+.065*rand()
+     const z=sc.crest+.055+rand()*.051
+     const a=F(x,.018-z*.4/1.68,z)
+     const b=F(x+.38*dx,sc.cut+.025,sc.crest+.026)
+     const d=sc.cut+reach
+     const c=F(x+dx,d,surface(x+dx,d,section(x+dx))-.022)
+     const col=[0x8c704d,0x927c59,0x685439,0xb0905f][i%4]
+     rod('straw131',col,a,b,.0028,4,.0024)
+     rod('straw131',col,b,c,.0024,4,.0012)
+     report.straw++
+   }
+   report.panels.push({id:h.id,side:s,bay:u,outer,peak,stepClearance:step?bay-right-.08:null})
  }
  flush()
  return report
