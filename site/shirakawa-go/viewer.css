@@ -121,3 +121,8 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
 @media(max-width:850px){#flight .extra{display:none}}
 @media(max-width:440px){#flight{gap:4px;justify-content:space-between;font-size:12px}#height{display:none}}
 @media(pointer:coarse){#flight>span:first-child{display:none}}
+
+#pond{border:1px solid #ffffff30;color:#d8ff43;font-size:13px;padding:6px 9px}
+@media(max-width:940px){#flight .extra{display:none}}
+@media(max-width:555px){#height{display:none}#flight{justify-content:space-between}}
+@media(max-width:390px){#flight>span:first-child{display:none}}

@@ -28,14 +28,28 @@ footer a{color:inherit}
 details{margin:0 0 24px;border-top:1px solid #394034;padding:14px 0}
 summary{cursor:pointer;color:#d8ff43;font:600 19px Onest,system-ui,sans-serif}
 details figure{margin-top:22px}
-</style>
+audio{width:100%}details section{margin-bottom:20px}</style>
 </head>
 <body>
 <header><a class="projects-back" href="../">← Проекты</a><a href="./#snow">К зимней улице →</a></header>
 <main>
-<small>白川郷　 /　 SHIRAKAWA　 /　 R1.15　 /　 R2.1</small>
+<small>白川郷　 /　 SHIRAKAWA　 /　 R1.16　 /　 R2.2</small>
 <h1>Зимняя Огимати</h1>
-<p>От моста через Сё к усадьбе Вада. Кадры из основной 3D-сцены в Blender Cycles. Контуры зданий и рельеф взяты с карт. Проёмы, предметы быта, снег и освещение смоделированы приближённо.</p>
+<p>От моста через Сё к усадьбе Вада. Здесь собраны виды из прогулки WebGL и рендеры основной сцены в Blender Cycles. Контуры зданий и рельеф взяты с карт. Проёмы, предметы быта, снег и освещение смоделированы приближённо.</p>
+<figure id="water"><a href="./#water"><img src="./pond-blue-116.jpg?v=116" width="1920" height="1080" alt="В воде у дома Вада отражаются окна и фонарь"></a>
+<figcaption class="row">Пруд в сумерках · WebGL, R1.16<a href="./#water">К воде →</a></figcaption></figure>
+<p>Во время полёта клавиша B переключает старый и новый материалы воды в том же ракурсе. H скрывает панели. Начните с <a href="./#cover">ракурса обложки</a>, <a href="./#pond">берега пруда</a>, <a href="./#channel">канала</a> или <a href="./#river">моста Дэай</a>.</p>
+<details id="reflections"><summary>Как изменились пруд и река</summary>
+<figure><a href="./water-116.jpg?v=116"><img src="./water-116.jpg?v=116" width="1932" height="1232" loading="lazy" alt="Одинаковые камеры до и после добавления отражений"></a><figcaption>Слева прежний материал, справа отражения и рябь в WebGL. Глубина у берега и движение воды смоделированы условно.</figcaption></figure></details>
+<details id="snowfall"><summary>Как снег засыпает след · H01, R2.2</summary>
+<p>Слева след сразу после нагрузки, справа тот же участок через час косого снегопада. В нижнем ряду правая часть площадки находится под укрытием. На открытом месте за час выпадает 24 мм снега. Кромка блестит благодаря материалу. Все параметры заданы для опыта.</p>
+<figure><a href="./weather-220.jpg?v=220"><img src="./weather-220.jpg?v=220" width="1976" height="1956" loading="lazy" alt="Следы в боковом свете, вблизи и сверху до и после часа осадков"></a><figcaption>Cycles · шаг сетки 8 мм · отдельная площадка H01</figcaption></figure>
+<section>
+<div><h3>Четыре шага по сухому снегу</h3><audio aria-label="Шаги по сухому снегу" controls preload="none" src="./steps-dry-220.wav"></audio></div>
+<div><h3>Возвращение после снегопада</h3><audio aria-label="Шаги по свежему слою" controls preload="none" src="./steps-return-220.wav"></audio></div>
+</section>
+<p>Оба фрагмента синтезированы. В первом опыте две стопы повторно попадают в те же места. Во втором первые шаги приходятся на засыпанные следы, следующие два смещены и повёрнуты. Звук и сжатие запускаются одним событием. В самой прогулке снег пока статичен.</p></details>
+<script>for(const id of ['reflections','snowfall'])if(location.hash==='#'+id)document.getElementById(id).open=true</script>
 <figure id="clearing"><a href="./clearing.html"><img src="./clearing-cleared.jpg?v=210" width="1920" height="1080" alt="Полоса срезанного снега и вал справа от неё"></a>
 <figcaption class="row">Колея и расчистка · H01, R2.1<a href="./clearing.html">Сравнить до и после →</a></figcaption></figure>
 <p>Посмотрите, как меняется профиль снега после повторного проезда и куда уходит снег при расчистке. Кадры и сечения для трёх сеток рассчитаны заранее на отдельной площадке. Ровный торец полосы отмечает границу модели.</p>

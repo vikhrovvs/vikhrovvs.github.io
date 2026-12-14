@@ -10,7 +10,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&amp;family=Onest:wght@600&amp;display=swap">
 <link rel="stylesheet" href="../project-nav.css">
-<link rel="stylesheet" href="./viewer.css?v=113flight1">
+<link rel="stylesheet" href="./viewer.css?v=116">
 </head>
 <body class="pending">
 <canvas id="view"></canvas><canvas id="map" hidden></canvas>
@@ -18,7 +18,7 @@
 <div class="project-heading">
 <a class="projects-back" href="../">← Проекты</a>
 <h1>Сиракава-го <span lang="ja">白川郷</span></h1>
-<small id="tag">Огимати · R1.13</small><a class="gallery" href="./gallery.html">Галерея</a>
+<small id="tag">Огимати · R1.16</small><a class="gallery" href="./gallery.html">Галерея</a>
 </div>
 <nav><button id="aerial">Долина</button><button id="walk">Прогулка</button><button id="plan">Карта</button><button id="sound" type="button" aria-pressed="false" aria-keyshortcuts="V" title="Включить звук · V">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg>Звук</button>
@@ -44,18 +44,18 @@
 <label id="light">Свет<input id="sun" type="range" min="0" max="100" value="0"></label>
 <label id="fall">Снег<input id="snowfall" type="range" min="0" max="100" value="56" aria-label="Интенсивность снегопада"></label>
 <small id="weatherHint">N — снег в прогулке. Обзор с высоты показывает дымку над долиной.</small>
-<label id="legend"><input id="showLine" type="checkbox">Маршрут по долине</label>
+<label><input id="waterFX" type="checkbox" checked aria-keyshortcuts="B">Вода R1.16 · B</label><label id="legend"><input id="showLine" type="checkbox">Маршрут по долине</label>
 <small>Deai-bashi · 107 м. Дом Wada · 22,3 × 12,8 м. Фасады, снег и русло у Wada условны.</small>
 </div>
 <footer><section id="controls"><button id="go">▶　Идти</button><input id="progress" type="range" min="0" max="1608.352" step=".1" value="0" aria-label="Положение на маршруте">
 <div id="flight" hidden>
 <span><b>WASD</b> полёт <span class="extra">· Q/E высота · Shift быстрее · <span id="lookHint">мышь — обзор</span> · H панели</span></span>
-<span id="height"></span><button id="home" title="Вернуться к исходному виду · R">Сброс <b>R</b></button>
+<button id="pond" title="Пруд у дома Вада">К пруду</button><span id="height"></span><button id="home" title="Вернуться к исходному виду · R">Сброс <b>R</b></button>
 </div><span id="position"></span><button id="speed" title="Скорость прогулки">1×</button></section>
 <div id="poi" role="group" aria-label="Остановки"></div></footer>
 <div id="credit">Обработка SHIRAKAWA · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="./osm.json?v=110" download>Данные ODbL</a> · 出典：<a href="https://github.com/gsi-cyberjapan/optimal_bvmap">国土地理院最適化ベクトルタイル</a> · <a href="https://maps.gsi.go.jp/help/use.html">地理院タイル</a></div>
 <div id="loading" role="status"><span>Загружаем долину…</span></div>
 <noscript>Для прогулки включите JavaScript.</noscript>
-<script type="module" src="./viewer.js?v=113flight1"></script>
+<script type="module" src="./viewer.js?v=116"></script>
 </body>
 </html>

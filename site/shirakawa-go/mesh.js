@@ -83,7 +83,7 @@ function baseValley(T,world,D){
     pts.push(p.at(-1))
     strip('bund',pts,.64,0xa9bbc7,(x,y)=>ground(x,y)+.118)
  }
- for(const p of D.ponds)if(!(p.id in D.detail.ponds))fill('river',p.p,0x356475,(x,y)=>ground(x,y)+.24)
+ for(const p of D.ponds)if(!(p.id in D.detail.ponds))fill('pond',p.p,0x356475,(x,y)=>ground(x,y)+.24)
  const profile=[[-950,-12.2],[-800,-13.7],[-610,-16.3],[-440,-17.5],[-310,-19.5],[-120,-21.5],[0,-23.6],[180,-25.5],[405,-27.5],[670,-29.4],[950,-31.2]]
  function level(y){
    let i=1;while(i<profile.length-1&&y>profile[i][0])i++
@@ -101,7 +101,7 @@ function baseValley(T,world,D){
     }
     for(const t of cut(points))wet(...t.map(i=>points[i]),0)
  }
- for(const f of D.streams)strip('river',f.p,3.8,0x2a5b74,(x,y)=>ground(x,y)+.18)
+ for(const f of D.streams)strip('stream',f.p,3.8,0x2a5b74,(x,y)=>ground(x,y)+.18)
  const bridge=D.roads.find(f=>f.id===26828141).p,ends=[bridge[0],bridge.at(-1)]
  const za=ground(...ends[0])+.22,zb=ground(...ends[1])+.22
  function deck(t){return mix(za,zb,t)+1.15*Math.sin(t*Math.PI)}
@@ -234,7 +234,7 @@ function baseValley(T,world,D){
     if(i%1800===0)flush()
  }
  flush()
- return {shells,ground,deck,trees,materials,valid:(x,y)=>bit(valid,idx(x,y))&&!bit(water,idx(x,y)),
+ return {shells,ground,deck,trees,materials,level,valid:(x,y)=>bit(valid,idx(x,y))&&!bit(water,idx(x,y)),
          correction:(x,y)=>corrections.get(idx(x,y))}
 }
 
@@ -291,6 +291,16 @@ export function landscape(T,world,D){
          nn.set(unit(v.slice(0,3)),i)
          if(v.length>3)for(let j=0;j<3;j++)g.attributes.color.array[i+j]=v[3+j]/v[6]
        }
+     }
+     if(key==='bankRock'){
+       const p=g.attributes.position
+       const levels=new Float32Array(p.count)
+       for(let j=0;j<p.count;j++){
+          const x=p.getX(j),y=p.getY(j)
+          levels[j]=x<0?env.level(y)+.14:y> -229.48?
+            (x>112?D.detail.ponds[586014673]:D.detail.ponds[662319024]):ground(x,y)+.066
+       }
+       g.setAttribute('waterline',new T.BufferAttribute(levels,1))
      }
      const m=materials[key]??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
      const o=new T.Mesh(g,m);o.name=key;o.castShadow=o.receiveShadow=true;world.add(o)
@@ -616,14 +626,14 @@ export function landscape(T,world,D){
    if(z===undefined)continue
    const pts=f.p,vs=pts.map(([x,y])=>new T.Vector2(x,y))
    for(const face of T.ShapeUtils.triangulateShape(vs,[]))
-     tri('river',0x284e58,...face.map(i=>[...pts[i],z]))
+     tri('pond',0x284e58,...face.map(i=>[...pts[i],z]))
    for(let i=0;i<pts.length;i++){
      const a=pts[i],b=pts[(i+1)%pts.length],n=ceil(hypot(...vec(a,b))/.44)
      for(let j=0;j<n;j++){
        const p=lerp(a,b,j/n),q=lerp(a,b,(j+1)/n)
        const h=max(z+.23,ground(...p)+.12)
-       quad('stone',0x3e403d,[...p,z-.55],[...q,z-.55],[...q,h],[...p,h])
-       for(let m=0;m<2;m++)lump('stone',pick([0x635c51,0x414143,0x514f48,0x716966]),[...p,h-.2-m*.27],.34,.34,.23+rand()*.07)
+       quad('bankRock',0x3e403d,[...p,z-.55],[...q,z-.55],[...q,h],[...p,h])
+       for(let m=0;m<2;m++)lump('bankRock',pick([0x635c51,0x414143,0x514f48,0x716966]),[...p,h-.2-m*.27],.34,.34,.23+rand()*.07)
        rand();rand();rand()
      }
    }
@@ -655,7 +665,7 @@ export function landscape(T,world,D){
        const u=x+rand()*5-2.5,v=y+rand()*2-1,z=ground(u,v)
        if(z> -11)continue
        const w=.22+rand()**2*.94
-       lump('stone',pick([0x4c4947,0x645e53,0x5b5753,0x423e3d]),[u,v,z+.19],w,w*.82,w*.83,6)
+       lump('bankRock',pick([0x4c4947,0x645e53,0x5b5753,0x423e3d]),[u,v,z+.19],w,w*.82,w*.83,6)
        if(w>.59&&rand()>.22)lump('snow',snow,[u,v,z+.19+w*.65],w*.81,w*.75,w*.31,6)
      }
    }
@@ -1149,13 +1159,13 @@ export function banks(api){
          const cover=smooth((swell+(east?.61:.32))/.69)*edge
          if(!k){
            const lo=side(-.015,.082),hi=side(.002,.67*h)
-           lump('stone',pick(wet),lo,.167+.043*rand(),.22+.074*rand(),.104+.033*rand(),7)
-           lump('stone',pick([...wet,...stones]),hi,.129+.059*rand(),.21+.068*rand(),h*(.32+.061*rand()),7)
-           if(wall)quad('stone',0x2d302b,wall.lo,lo,hi,wall.hi)
+           lump('bankRock',pick(wet),lo,.167+.043*rand(),.22+.074*rand(),.104+.033*rand(),7)
+           lump('bankRock',pick([...wet,...stones]),hi,.129+.059*rand(),.21+.068*rand(),h*(.32+.061*rand()),7)
+           if(wall)quad('bankRock',0x2d302b,wall.lo,lo,hi,wall.hi)
            wall={lo,hi}
            if(edge>.7&&rand()<.49){
              const z=.06+.035*rand(),r=.062+.052*rand(),p=side(-.163,z)
-             lump('stone',pick(wet),p,r,r*1.6,r*.92,6)
+             lump('bankRock',pick(wet),p,r,r*1.6,r*.92,6)
              if(cover>.55&&rand()<.53)
                lump('snow',snow,add(p,[0,0,r*.8]),r*.92,r*1.52,r*.47,7)
            }
@@ -1219,12 +1229,12 @@ export function banks(api){
      const l=rows[i-1].water,r=rows[i].water
      for(let j=0;j<5;j++){
        const col=[0x1d3439,0x254953,0x2a545d,0x24454f,0x1b3437][j]
-       quad('river',col,l[j],r[j],r[j+1],l[j+1])
+       quad('channel',col,l[j],r[j],r[j+1],l[j+1])
      }
      if(rand()<.48){
        const j=rand()<.5?1:3,u=lerp(l[j],r[j],.09),v=lerp(l[j],r[j],.91)
        const k=p=>add(p,[0,0,.006])
-       tri('river',pick([0x4c7981,0x719897,0x38666d]),k(u),k(v),k(lerp(v,r[j+1],.12)))
+       tri('glint',pick([0x4c7981,0x719897,0x38666d]),k(u),k(v),k(lerp(v,r[j+1],.12)))
      }
    }
    if(!wide)wada(rows,w)
@@ -1239,9 +1249,9 @@ export function banks(api){
        const height=h+scale*((wide?.32:.17)+.097*sin(i*.31)+.046*rand())
        const side=(u,z)=>P(s*(w+offset+u),z)
        const rock=side(0,h*.53)
-       lump('stone',pick(stones),rock,.202+.064*rand(),.247+.046*rand(),.58*h,6)
+       lump('bankRock',pick(stones),rock,.202+.064*rand(),.247+.046*rand(),.58*h,6)
        if(wide&&i%2===0)
-         lump('stone',pick(wet),side(-.168,.064),.178,.248,.082+.078*rand(),5)
+         lump('bankRock',pick(wet),side(-.168,.064),.178,.248,.082+.078*rand(),5)
        const span=(wide?.38:.212)*(.9+.16*rand()+.17*sin(i*.68+s)+.12*sin(i*.31))
        const profile=[[-.95,-.05],[-1,.29],[-.83,.69],[-.54,.9],[0,1],[.68,.92],[1,.55],[1.3,-.74]]
        const ring=profile.map(([u,f])=>side(span*u,h*.67+(height-h*.67)*f))
@@ -1255,7 +1265,7 @@ export function banks(api){
        if(!prev)cap(-1)
        if(i===n||S[i+1][s<0?2:3]<.27)cap(1)
        if(prev){
-         quad('stone',0x3f4039,prev.base,side(0,-.12),side(0,h*.86),prev.high)
+         quad('bankRock',0x3f4039,prev.base,side(0,-.12),side(0,h*.86),prev.high)
          for(let j=1;j<ring.length;j++){
            const q=[prev.ring[j-1],ring[j-1],ring[j],prev.ring[j]]
            quad('powder',j===1?0xb5c4c9:snow,...(s===1?q:q.reverse()))

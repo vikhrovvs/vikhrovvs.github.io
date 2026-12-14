@@ -1,3 +1,338 @@
+// R1.16 • ENU metres. Only the derived Three.js viewer uses this pass.
+// The original shoreline, walking surfaces and snow geometry are unchanged.
+const types=['pond','river','channel','stream']
+const sat=x=>Math.max(0,Math.min(1,x))
+function nearest(points,x,y,closed=false){
+  let best=Infinity,dx=0,dy=1,across=0
+  for(let i=closed?0:1;i<points.length;i++){
+    const [a,b]=points[i?i-1:points.length-1],u=points[i][0]-a,v=points[i][1]-b
+    const l=u*u+v*v
+    if(l<1e-10)continue
+    const t=sat(((x-a)*u+(y-b)*v)/l)
+    const d=(x-a-u*t)**2+(y-b-v*t)**2
+    if(d>=best)continue
+    best=d;dx=u/Math.sqrt(l);dy=v/Math.sqrt(l);across=dx*(y-b)-dy*(x-a)
+  }
+  return {distance:Math.sqrt(best),dx,dy,across}
+}
+
+// Approximate bed depth for the Shō, sampled in plan so large triangles
+// spanning opposite banks do not interpolate a constant depth of zero.
+function riverAtlas(T,D){
+  const paths=D.river.map(o=>o.p),all=paths.flat()
+  const x0=Math.floor(Math.min(...all.map(p=>p[0])))-4,y0=Math.floor(Math.min(...all.map(p=>p[1])))-4
+  const w=Math.ceil((Math.max(...all.map(p=>p[0]))+4-x0)/2),h=Math.ceil((Math.max(...all.map(p=>p[1]))+4-y0)/2)
+  const data=new Uint8Array(w*h).fill(255)
+  for(const path of paths)for(let k=1;k<path.length;k++){
+    const [x,y]=path[k-1],[a,b]=path[k],dx=a-x,dy=b-y,l=dx*dx+dy*dy
+    if(l<1e-9)continue
+    const i0=Math.max(0,Math.floor((Math.min(x,a)-x0-32)/2)),i1=Math.min(w,Math.ceil((Math.max(x,a)-x0+32)/2))
+    const j0=Math.max(0,Math.floor((Math.min(y,b)-y0-32)/2)),j1=Math.min(h,Math.ceil((Math.max(y,b)-y0+32)/2))
+    for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
+      const u=x0+2*i+1-x,v=y0+2*j+1-y,t=sat((u*dx+v*dy)/l)
+      const d=Math.sqrt((u-dx*t)**2+(v-dy*t)**2)
+      data[j*w+i]=Math.min(data[j*w+i],Math.round(d*8))
+    }
+  }
+  const tex=new T.DataTexture(data,w,h,T.RedFormat)
+  tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
+  return {tex,bounds:new T.Vector4(x0,y0,2*w,2*h)}
+}
+
+function prepareWater(T,world,D){
+  const meshes=world.children.filter(o=>o.isMesh&&types.includes(o.name))
+  const banks=[],places=[],table=new Map(),edges=[]
+  for(const f of D.ponds){
+    const z=D.detail.ponds[f.id]
+    if(z===undefined)continue
+    for(let i=0;i<f.p.length;i++){
+      const a=f.p[i],b=f.p[(i+1)%f.p.length]
+      edges.push(new T.Vector4(...a,...b))
+    }
+    banks.push({z,p:f.p})
+  }
+  const reaches=D.channels.map(c=>({p:c.stations,r:c.width_m/2}))
+  for(const mesh of meshes){
+    const geometry=mesh.geometry,position=geometry.attributes.position
+    const kind=types.indexOf(mesh.name)
+    const packed=new Float32Array(position.count*4)
+    for(let i=0;i<position.count;i++){
+      const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+      let dx=.28,dy=.96,side=1
+      if(kind===0){
+        side=banks.some(p=>Math.abs(p.z-z)<.002)?1:-1
+      }else if(kind===2||kind===3){
+        let best=Infinity
+        for(const c of kind===2?reaches:D.streams){
+          const n=nearest(c.p,x,y)
+          if(n.distance>=best)continue
+          best=n.distance;dx=n.dx;dy=n.dy;side=n.across/(c.r||1.9)
+        }
+      }
+      packed.set([kind,dx,dy,side],i*4)
+      // A low-cost visibility proxy independent of the scene's batching.
+      if(i%3===2){
+        const a=new T.Vector3().fromBufferAttribute(position,i-2),b=new T.Vector3().fromBufferAttribute(position,i-1)
+        const c=new T.Vector3(x,y,z),mid=a.clone().add(b).add(c).multiplyScalar(1/3)
+        const r=Math.max(a.distanceTo(mid),b.distanceTo(mid),c.distanceTo(mid))
+        const key=kind+'|'+Math.floor(mid.x/5)+'|'+Math.floor(mid.y/5)
+        let sample=table.get(key)
+        if(!sample){
+          sample={kind,bound:new T.Sphere(mid,r)}
+          places.push(sample);table.set(key,sample)
+        }else sample.bound.union(new T.Sphere(mid,r))
+      }
+    }
+    geometry.setAttribute('flow',new T.BufferAttribute(packed,4))
+    mesh.receiveShadow=false
+  }
+  return {meshes,places,edges}
+}
+
+// Reflect the eye and the forward vector in a horizontal water plane.
+// The oblique near plane discards terrain and objects below that surface.
+function mirrorView(T,camera,mirror,z){
+  const dir=camera.getWorldDirection(new T.Vector3())
+  mirror.position.copy(camera.position)
+  mirror.position.z=2*z-camera.position.z
+  dir.z=-dir.z
+  mirror.up.set(0,0,-1)
+  mirror.lookAt(dir.add(mirror.position))
+  mirror.updateMatrixWorld()
+  const plane=new T.Plane(new T.Vector3(0,0,1),-z+.012).applyMatrix4(mirror.matrixWorldInverse)
+  const clip=new T.Vector4(...plane.normal,plane.constant)
+  const corner=new T.Vector4(Math.sign(clip.x)||1,Math.sign(clip.y)||1,1,1).applyMatrix4(camera.projectionMatrixInverse)
+  const denom=clip.dot(corner)
+  if(denom<=1e-5)return false
+  clip.multiplyScalar(2/denom)
+  mirror.projectionMatrix.copy(camera.projectionMatrix)
+  const e=mirror.projectionMatrix.elements
+  e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1;e[14]=clip.w
+  mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
+  return true
+}
+
+function installWater(T,world,D,renderer,sky,overlays){
+  const {meshes,places,edges}=prepareWater(T,world,D)
+  const shore=world.children.filter(o=>o.isMesh&&o.name==='bankRock')
+  const old=meshes.concat(shore).map(o=>o.material)
+  const stone=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:47,specular:0x5b6b74})
+  stone.onBeforeCompile=s=>{
+    s.vertexShader='varying vec3 rock; varying float level; attribute float waterline;\n'+s.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\n rock=position; level=waterline;')
+    s.fragmentShader='varying vec3 rock; varying float level;\n'+s.fragmentShader.replace(
+      '#include <color_fragment>',`#include <color_fragment>
+      float grain=.5+.24*sin(dot(rock,vec3(84.,-42.,21.)))+.26*cos(dot(rock,vec3(70.,35.,29.)));
+      float wetness=1.-smoothstep(.0,.125,rock.z-level+.036*grain);
+      diffuseColor.rgb*=mix(.85+.26*grain,.32+.14*grain,wetness);`)
+      .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=.022+.86*wetness;')
+  }
+  for(const rock of shore)rock.material=stone
+  const mirror=new T.PerspectiveCamera(),vp=new T.Matrix4(),frustum=new T.Frustum()
+  const atlas=riverAtlas(T,D),size=new T.Vector2()
+  const target=new T.WebGLRenderTarget(1,1,{
+    type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
+    minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true
+  })
+  const uniforms={
+    seconds:{value:0},day:{value:0},bankMap:{value:atlas.tex},mapBox:{value:atlas.bounds},
+    bankEdges:{value:edges},mirrorMap:{value:target.texture},mirrorVP:{value:new T.Matrix4()},
+    planeHeight:{value:0},quality:{value:0},fogColor:{value:world.fog.color},fogDensity:{value:0},
+    lampPos:{value:new T.Vector3(...D.spur.lamp)},zenith:sky.material.uniforms.zenith
+  }
+  const mat=new T.ShaderMaterial({uniforms,side:T.DoubleSide,vertexShader,fragmentShader,
+    defines:{BANK_EDGES:edges.length}})
+  for(const mesh of meshes)mesh.material=mat
+  let enabled=true,animated=false
+  const saved=[]
+  for(const o of world.children)if(o.name==='glint')o.visible=false
+  function refresh(cam){
+    cam.updateMatrixWorld()
+    vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+    frustum.setFromProjectionMatrix(vp)
+    let score=Infinity,best=null,near=Infinity
+    const ahead=cam.getWorldDirection(new T.Vector3()),delta=new T.Vector3()
+    for(const {bound,kind} of places){
+      if(!frustum.intersectsSphere(bound))continue
+      const d=delta.subVectors(bound.center,cam.position).length()
+      near=Math.min(near,d-bound.radius)
+      if(cam.position.z<bound.center.z+.04)continue
+      const rank=(d+3)*(1+3*(1-delta.dot(ahead)/Math.max(d,.001)))*(kind===0?.8:1)
+      if(rank<score){score=rank;best=bound.center}
+    }
+    animated=near<135
+    uniforms.quality.value=0
+    if(!best||near>=220)return
+    const z=best.z
+    if(!mirrorView(T,cam,mirror,z))return
+    renderer.getDrawingBufferSize(size)
+    const scale=Math.min(1,(D.compact?800:1600)/Math.max(size.x,size.y))
+    target.setSize(Math.max(1,Math.round(size.x*scale)),Math.max(1,Math.round(size.y*scale)))
+    uniforms.planeHeight.value=z
+    uniforms.mirrorVP.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+    const prior=renderer.getRenderTarget()
+    const hidden=[...meshes,...overlays,...world.children.filter(o=>o.isPoints||o.name==='glint')]
+    saved.length=0
+    try{
+      for(const o of hidden){saved.push(o.visible);o.visible=false}
+      renderer.setRenderTarget(target)
+      renderer.render(world,mirror)
+      uniforms.quality.value=sat((220-near)/85)
+    }finally{
+      renderer.setRenderTarget(prior)
+      // The directional shadow pass is independent of the reflected eye.
+      hidden.forEach((o,i)=>o.visible=saved[i])
+    }
+  }
+  return {
+    set(enabledNext){
+      enabled=enabledNext
+      meshes.concat(shore).forEach((o,i)=>{o.material=enabled?(i<meshes.length?mat:stone):old[i]})
+      for(const o of world.children)if(o.name==='glint')o.visible=!enabled
+    },
+    draw(cam,time,day,moved){
+      if(!enabled)return
+      uniforms.seconds.value=time;uniforms.day.value=day
+      uniforms.fogDensity.value=world.fog.density
+      if(moved)refresh(cam)
+    },
+    active:()=>enabled&&animated
+  }
+}
+
+const vertexShader=`
+attribute vec4 flow;
+varying vec3 P;
+varying vec4 reach;
+void main(){
+  P=position; reach=flow;
+  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+}`
+const fragmentShader=`
+varying vec3 P;
+varying vec4 reach;
+uniform sampler2D mirrorMap,bankMap;
+uniform mat4 mirrorVP;
+uniform float planeHeight,quality,seconds,day,fogDensity;
+uniform vec3 fogColor,zenith,lampPos;
+uniform vec4 bankEdges[BANK_EDGES],mapBox;
+
+float hash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+// Value and analytic gradient of a smooth noise field.
+vec3 field(vec2 p){
+  vec2 i=floor(p),f=fract(p),w=f*f*(3.-2.*f);
+  float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+1.);
+  float k=a-b-c+d;
+  return vec3(a+(b-a)*w.x+(c-a)*w.y+k*w.x*w.y,
+              (vec2(b-a,c-a)+k*w.yx)*6.*f*(1.-f));
+}
+float pondEdge(vec2 p){
+  float d=100.;
+  for(int i=0;i<BANK_EDGES;i++){
+    vec2 a=bankEdges[i].xy,v=bankEdges[i].zw-a,x=p-a;
+    vec2 r=x-v*clamp(dot(x,v)/max(dot(v,v),.000001),0.,1.);
+    d=min(d,dot(r,r));
+  }
+  return sqrt(d);
+}
+float band(vec2 p){
+  return 1.-smoothstep(.20,1.05,max(length(dFdx(p)),length(dFdy(p))));
+}
+void main(){
+  vec3 eye=cameraPosition-P;
+  float dist=length(eye);
+  vec3 view=eye/max(dist,.0001);
+  bool pond=reach.x<.5,river=abs(reach.x-1.)<.5;
+  vec2 flow=normalize(reach.yz),across=vec2(-flow.y,flow.x);
+  float edge=pond?(reach.w>0.?pondEdge(P.xy):3.):river?
+    texture2D(bankMap,(P.xy-mapBox.xy)/mapBox.zw).r*31.875:
+    max(0.,1.-abs(reach.w))*(reach.x>2.5?1.9:.48);
+  float shoal=1.-smoothstep(.04,pond?1.65:river?10.:.34,edge);
+  float speed=(pond?.037:river?.84:.40)*(1.-.55*shoal);
+  // Do not shear the surface over long runs at changes of stream direction.
+  float cycle=seconds*(pond?.047:.18),u=fract(cycle),v=fract(cycle+.5);
+  vec2 drift=flow*speed/(pond?.047:.18);
+  float blend=abs(2.*u-1.);
+  vec2 base=P.xy;
+  vec2 warp=field(base*.39).yz*.12;
+  vec2 axis1=pond?vec2(.864,1.728):river?vec2(1.35,1.1):vec2(2.6,2.1);
+  vec2 axis2=pond?vec2(2.16,9.12):river?vec2(4.,6.7):vec2(6.6,9.1);
+  vec2 a=base+warp-drift*(u-.5),b=base+warp-drift*(v-.5);
+  vec3 longWave=mix(field(a*axis1),field(b*axis1),blend);
+  vec3 smallWave=mix(field(a*axis2),field(b*axis2),blend);
+  vec2 wind=base*vec2(12.,17.)-vec2(.46,.22)*seconds;
+  vec2 grain=field(wind).yz;
+  vec2 grad=longWave.yz*vec2(.65,1.)*band(base*axis1)
+           +smallWave.yz*vec2(.66,1.42)*band(base*axis2)
+           +grain*.68*band(wind);
+  float capillary=sin(dot(base,vec2(18.,34.))+4.*longWave.x-seconds*2.15);
+  grad+=vec2(.27,.56)*capillary*band(wind*.67);
+  float broken=smoothstep(.22,.67,longWave.x);
+  grad*=mix(.53,1.24,broken)*(pond?.016:river?.045:.028);
+  float crack=field(base*4.8).x*.065+field(base*1.35).x*.16;
+  float ice=pond?1.-smoothstep(.44,.55,edge-crack*1.76):
+    river?1.-smoothstep(.1,.45,edge-2.*crack):1.-smoothstep(.0,.034,edge-.16*crack);
+  grad*=1.-ice*.91;
+  vec3 N=normalize(vec3(-grad,1.));
+  vec3 R=reflect(-view,N);
+  float F=.02037+.97963*pow(1.-clamp(dot(view,N),0.,1.),5.);
+  // Synthetic shallow bed. Beer-Lambert attenuation over a refracted path.
+  float depth=(pond?.94:river?2.45:.44)*(1.-.94*shoal)+.04;
+  vec3 ray=refract(-view,N,1./1.333);
+  float path=depth/max(.35,-ray.z);
+  vec2 bedXY=base+ray.xy*path;
+  float grit=field(bedXY*14.).x;
+  float gravel=smoothstep(.26,.64,field(bedXY*5.+grit*.3).x);
+  vec3 bed=mix(vec3(.051,.055,.048),vec3(.20,.19,.15),gravel)*(.5+grit*.67);
+  vec3 deep=pond?vec3(.014,.029,.036):river?vec3(.009,.031,.044):vec3(.009,.024,.024);
+  vec3 baseColor=mix(deep,bed,exp(-vec3(6.,4.7,4.2)*path))*mix(.32,.90,day);
+  vec3 sky=mix(fogColor,zenith,smoothstep(.0,.85,R.z));
+  vec3 env=sky*(.42+.42*day);
+  float lod=clamp(mix(1.38,2.65,smoothstep(.33,.68,longWave.x))+ice*2.+(river?1.15:0.)+smoothstep(20.,95.,dist),0.,5.);
+  if(quality>0.){
+    vec4 reflected=mirrorVP*vec4(P.xy,planeHeight,1.);
+    vec2 uv=reflected.xy/max(.001,reflected.w)*.5+.5;
+    vec2 n=mat2(viewMatrix[0].xy,viewMatrix[1].xy)*grad;
+    // At low grazing angles the surface normal mainly shifts the vertical image.
+    uv+=vec2(n.x*.39,-dot(grad,normalize(eye.xy+vec2(.0001)))*.68);
+    vec2 inset=min(uv,1.-uv);
+    float valid=smoothstep(0.,.042,min(inset.x,inset.y))*step(.001,reflected.w);
+    float err=abs(planeHeight-P.z);
+    valid*=1.-smoothstep(.18+.006*dist,1.55+.04*dist,err);
+    vec3 scenery=textureLod(mirrorMap,clamp(uv,.001,.999),lod).rgb;
+    env=mix(env,scenery,valid*quality);
+  }
+  float contact=smoothstep(pond?.48:.01,pond?1.7:river?3.:.17,edge);
+  vec3 color=mix(baseColor,env,clamp(F*(1.12-.13*day)+.025,.0,1.));
+  color=mix(color,deep*(.52+.55*day),.18+.12*shoal);
+  color*=mix(.29,.9,contact);
+  // Overcast fill on the shaded side of the pond. Keep the warm specular separate.
+  color+=vec3(.010,.017,.024)*(.44+.56*day)*(pond?1.:.45)*contact;
+  // Wada lantern. An elongated highlight broken by the surface slope.
+  if(pond&&length(lampPos.xy-P.xy)<24.){
+    vec3 L=normalize(lampPos-P);
+    vec3 halfV=normalize(L+view);
+    vec2 sep=halfV.xy-N.xy;
+    float glint=exp(-dot(sep,sep)*680.);
+    color+=vec3(1.,.38,.074)*glint*(.82-.51*day)*contact;
+  }
+  float sparkle=pow(max(0.,dot(R,normalize(vec3(-.54,-.255,.69)))),190.);
+  color+=vec3(.71,.76,.82)*sparkle*day*.18;
+  if(!pond){
+    float churn=smoothstep(.71,.96,smallWave.x*.48+longWave.x*.52);
+    color+=vec3(.16,.21,.23)*churn*(.05+.72*shoal)*band(base*axis2);
+  }
+  color=mix(color,mix(vec3(.032,.050,.079),vec3(.114,.162,.197),day)*(.64+.46*grit),ice*.84);
+  float haze=1.-exp(-fogDensity*fogDensity*dist*dist);
+  gl_FragColor=vec4(mix(color,fogColor,haze),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+
 // Metric ENU. Heading is clockwise from north. Roll stays zero.
 function freeCamera(grid, ground) {
   const {x0,y0,nx,ny,step}=grid
@@ -17,6 +352,11 @@ function freeCamera(grid, ground) {
     place(east,north,Math.max(z+range*Math.sin(elevation),ground(east,north)+6))
     pose.heading=Math.atan2(x-pose.x,y-pose.y)
     pose.tilt=Math.atan2(z-pose.z,Math.hypot(x-pose.x,y-pose.y))
+  }
+  function shot([x,y,z],[a,b,c]) {
+    place(x,y,z)
+    pose.heading=Math.atan2(a-x,b-y)
+    pose.tilt=Math.atan2(c-pose.z,Math.hypot(a-x,b-y))
   }
   function look(dx,dy) {
     pose.heading+=dx*.0035
@@ -44,7 +384,7 @@ function freeCamera(grid, ground) {
     const {x,y,z,heading,tilt}=pose,d=distance*Math.cos(tilt)
     return [x+d*Math.sin(heading),y+d*Math.cos(heading),z+distance*Math.sin(tilt)]
   }
-  return {pose,reset,look,move,tick,target}
+  return {pose,reset,shot,look,move,tick,target}
 }
 
 const $=id=>document.getElementById(id)
@@ -55,7 +395,7 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=113'),
+   import('./three.module.min.js'),import('./mesh.js?v=116'),
    load('./osm.json?v=110'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
@@ -114,7 +454,7 @@ async function main(){
 
  const sky=new T.Mesh(new T.SphereGeometry(2900,32,20),new T.ShaderMaterial({
    side:T.BackSide,depthWrite:false,uniforms:{horizon:{value:world.fog.color},zenith:{value:new T.Color()}},
-   vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*dir,1.);}`,
+   vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*dir,1.);gl_Position.z=.999999*gl_Position.w;}`,
    fragmentShader:`uniform vec3 horizon,zenith;varying vec3 dir;
    void main(){
      vec3 d=normalize(dir);float t=smoothstep(.0,.6,d.z);
@@ -136,7 +476,15 @@ async function main(){
  let mode='aerial',dirty=true,distance=0,playing=false,rate=1,keys=new Set(),drag=null
  let focus=[0,-301,0],orbit=-.31,elev=.56,zoom=808,yaw=0,pitch=.055,lastShadow=null
  const flight=freeCamera(D.grid,ground)
- function home(){flight.reset(focus,orbit,elev,zoom);dirty=true}
+ let shotHome=null
+ function home(){
+    if(shotHome){flight.shot(...shotHome)}
+    else flight.reset(focus,orbit,elev,zoom)
+    dirty=true
+ }
+ function leaveShot(){
+    if(shotHome){shotHome=null;camera.fov=51;camera.updateProjectionMatrix()}
+ }
  home()
  let shortWalk=false
  let route=D.route,lengths=[0],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
@@ -169,6 +517,7 @@ async function main(){
  const buttons=[]
  let selected=-1
  function go(i){
+    leaveShot()
     chooseLine(false)
     const [label,k,xy,range]=points[i];distance=i===4?952:i===6?total:Math.min(total,D.marks[k]);selected=i
     focus=[...xy,ground(...xy)];zoom=range;elev=.52;orbit=-.55;pitch=.025;yaw=0
@@ -220,6 +569,7 @@ function chooseLine(id){
   pathDrape.geometry=new T.BufferGeometry().setFromPoints(route.map(([x,y],j)=>new V(x,y,roadZ(lengths[j])+.8)))
 }
 function toLane(id){
+  leaveShot()
   chooseLine(id)
   selected=-1;distance=0;pitch=branch===walks.museum?.025:-.09;yaw=0
   const [x,y]=at(total*.55)
@@ -248,9 +598,11 @@ function porchHeight(d){
        keys.clear();drag=null
        if(document.pointerLockElement===canvas)document.exitPointerLock()
     }
+    if(m==='walk')leaveShot()
     stop();mode=m
     $('flight').hidden=m!=='aerial'
     $('position').hidden=m==='aerial'
+    $('pond').hidden=m!=='aerial'
     $('progress').hidden=m==='aerial'
     $('speed').hidden=m==='aerial'
     backToStreet.hidden=m!=='walk'||!branch
@@ -443,6 +795,7 @@ function porchHeight(d){
     if(e.repeat)return
     keys.add(e.code)
     if(mode==='aerial'&&e.code.startsWith('Arrow'))e.preventDefault()
+    if(e.code==='KeyB')$('waterFX').click()
     if(e.code==='KeyN')$('flurries').click()
     if(e.code==='KeyG')togglePlay()
     if(e.code==='KeyV')$('sound').click()
@@ -945,7 +1298,7 @@ function shelter(T,world,D,ground,deck){
  map.minFilter=map.magFilter=T.NearestFilter
  map.generateMipmaps=false
  const origin=new T.Vector2()
- const surfaces=new Set(['homes','iron','slab','snow','mantle','wood','reed','river'])
+ const surfaces=new Set(['homes','iron','slab','snow','mantle','wood','reed','river','stream','pond','channel'])
  // Index large horizontal projections once. Scene batches are unindexed and
  // already expressed in world coordinates. Keep references, not vertex copies.
  const bins=new Map(),key=(i,j)=>i*65536+j
@@ -1137,6 +1490,8 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 }
 
   const snow=flurry(T,world,D,{ground,deck,lamp,entryLamp})
+  const water=installWater(T,world,D,renderer,sky,[pathDrape,marker])
+  $('waterFX').onchange=()=>{water.set($('waterFX').checked);dirty=true}
   const control=$('snowfall'),light=$('sun')
   let day=.04,amount=.56,seconds=0,remember=.56,wind=.8
   const overcast=$('overcast'),twilight=$('twilight'),toggle=$('flurries')
@@ -1197,17 +1552,42 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
       world.fog.density=(walk?(distance>1500?.0013:.0023):.00069)*(1+amount*.65)
     }
     snow(camera,seconds,walk?amount:0,day,wind)
+    water.draw(camera,seconds,day,moved)
     renderer.render(world,camera)
   }
   function tick(dt){
     if(!document.hidden)seconds+=dt
-    return !document.hidden&&mode==='walk'&&amount>0
+    return !document.hidden&&mode!=='plan'&&((mode==='walk'&&amount>0)||water.active())
   }
   return {apply,draw,tick}
 })()
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
+ const waterViews={
+    water:[[112.6,-217.2,-6.54],[124,-224,-7.45],25],
+    pond:[[112.6,-217.2,-6.54],[133,-230,-1.15],22],
+    cover:[[105,-193,-2.15],[133,-228,-1.34],35],
+    channel:[[118.85,-245.4,-6.03],[120.1,-236.8,-7.58],24],
+    river:[[-282,-558,5],[-185,-605,-6],32]
+ }
+ function waterView(name){
+    const [eye,target,lens]=waterViews[name]
+    go(name==='river'?0:4)
+    focus=target.slice()
+    const [x,y,z]=eye.map((v,i)=>v-focus[i])
+    orbit=Math.atan2(x,y);elev=Math.atan2(z,Math.hypot(x,y));zoom=Math.hypot(x,y,z)
+    shotHome=[eye,target];flight.shot(eye,target)
+    camera.fov=360/Math.PI*Math.atan(18/(lens*Math.max(1,camera.aspect)))
+    camera.updateProjectionMatrix()
+    if(mode!=='aerial')switchMode('aerial')
+    $('guide').hidden=true
+    dirty=true
+ }
+ $('pond').onclick=()=>waterView('water')
  const view=location.hash.slice(1)
+ if(Object.hasOwn(waterViews,view)){
+    $('sun').value=100;$('snowfall').value=0;lighting();waterView(view)
+ }
  if(Object.hasOwn(walks,view))toLane(view)
  if(view==='snow'||view==='day'||view==='blue'){
     go(3);distance=811.46;selected=-1;pitch=.025;yaw=0
