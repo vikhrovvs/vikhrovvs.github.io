@@ -258,7 +258,7 @@ export function landscape(T,world,D){
  let skipGarden=false
  const batches=new Map(),colors=new Map()
  function tri(key,c,p,q,r){
-   if(skipGarden)return
+   if(skipGarden||D.skipEave)return
    if(!batches.has(key))batches.set(key,{v:[],c:[]})
    const b=batches.get(key)
    if(!colors.has(c))colors.set(c,new T.Color(c).toArray())
@@ -575,20 +575,23 @@ export function landscape(T,world,D){
          }
          quad('reed',0x604129,roof(1,v,depth),roof(1,v1,depth),under(v1),under(v))
          quad('snow',snow,under(v),under(v1),cap(1,v1),cap(1,v))
-       }else quad('snow',snow,roof(1,v,depth),roof(1,v1,depth),cap(1,v1),cap(1,v))
+       }else if(!hero||s>0||!D.fullEave)quad('snow',snow,roof(1,v,depth),roof(1,v1,depth),cap(1,v1),cap(1,v))
        for(let j=0;j<m;j++){
          const t=j/m,t1=(j+1)/m
-         quad('mantle',snow,cap(t,v),cap(t1,v),cap(t1,v1),cap(t,v1))
+         if(!hero||s>0||!D.fullEave||j<26)quad('mantle',snow,cap(t,v),cap(t1,v),cap(t1,v1),cap(t,v1))
          if(i===0||i===n-1){
            const u=i?v1:v
            quad('snow',snow,roof(t,u,depth),roof(t1,u,depth),cap(t1,u),cap(t,u))
          }
        }
+       D.skipEave=hero&&s<0
        for(let k=0;k<(near?10:2);k++){
          const y=mix(v,v1,rand())
          rod('reed',pick(straw),roof(1,y,depth*rand()),roof(1+.009*rand(),y,-.065*rand()),.016)
        }
+       D.skipEave=hero&&s<0&&D.fullEave
        if(near&&rand()<.49)rod('ice',ice,roof(1,v),roof(1,v,-.13-.45*rand()),.034,6,.002)
+       D.skipEave=false
      }
      for(const v of [-L,0,L])bar(cedar,[0,v,peak-.27],[s*R,v,H-.22],.13)
    }
@@ -1683,6 +1686,7 @@ export function thatch(api){
      return [E(-.19,v,.19*pitch-.009),E(.034,v,-d),E(.065+d*.3,v,depth*m),
        E(.044+d*.52,v,depth*(m+.2)),E(.016+d*.14,v,depth-.037),E(-.008,v,depth-.01)]
    }
+   D.skipEave=hero&&s<0
    let v=-Y,row=profile(v)
    while(v<Y){
      const next=min(Y,v+.107+rand()*.16),end=profile(next),bias=jig(.034)
@@ -1701,6 +1705,7 @@ export function thatch(api){
      v=next
      row=end
    }
+   D.skipEave=false
    // Cut back the poles under the west porch so the two roofs do not cross.
    const porch=hero&&s<0
    const spans=porch?[[-Y+.1,-4.2],[-1.36,Y-.1]]:[[-Y+.1,Y-.1]]
@@ -1714,10 +1719,12 @@ export function thatch(api){
        rod('wood',0x513524,T(-.13,0,0),E(-.59,y,.59*pitch+.024),.058,7)
        // A continuous helical winding over the round projecting pole.
        const ring=(t,d)=>T(.094-.125*t+d,.078*cos(12*PI*t),.078*sin(12*PI*t))
+       D.skipEave=hero&&s<0&&D.fullEave
        const n=s<0?48:30
        for(let j=0;j<n;j++)
          quad('reed',pick(cord),ring(j/n,0),ring((j+1)/n,0),
            ring((j+1)/n,-.018),ring(j/n,-.018))
+       D.skipEave=false
        for(const k of [-1,1]){
          const x=E(-.17,y+k*.088,.037),q=T(-.131,-k*.078,-.066)
          tie(x,q,.013)

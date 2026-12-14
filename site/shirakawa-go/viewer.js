@@ -1,3 +1,50 @@
+// R1.18 full web derivative, seven indexed surfaces in ENU metres.
+function unpackEave(T,buffer){
+ if(buffer.byteLength!==9975424||new DataView(buffer).getUint32(0)!==0x57313138)
+   throw Error('Unexpected west eave')
+ const layers=['mantle','reed','reed','reed','ice','reed','wood']
+ let offset=4,count=0
+ const pieces=layers.map((layer,i)=>{
+   const [n,k]=new Uint32Array(buffer,offset,2)
+   offset+=8
+   const positions=new Float32Array(buffer,offset,3*n)
+   offset+=12*n
+   const ids=new Uint32Array(buffer,offset,k)
+   offset+=4*k
+   for(let j=1;j<k;j++)ids[j]+=ids[j-1]
+   const rgb=new Uint8Array(buffer,offset,3*n)
+   const colors=Float32Array.from(rgb,v=>(v/255)**2)
+   offset=(offset+3*n+3)&~3
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(positions,3))
+   g.setAttribute('color',new T.BufferAttribute(colors,3))
+   g.setIndex(new T.BufferAttribute(ids,1))
+   g.computeVertexNormals()
+   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:i===2||i===6})
+   const mesh=new T.Mesh(g,mat)
+   mesh.name=layer
+   mesh.userData.eave118=i
+   mesh.castShadow=mesh.receiveShadow=true
+   count+=k/3
+   return mesh
+ })
+ if(count!==444216||offset!==buffer.byteLength)throw Error('Incomplete west eave')
+ return pieces
+}
+
+async function fetchEave(T,compact){
+ if(compact||!globalThis.DecompressionStream)return null
+ try{
+   const r=await fetch('./eave-118.bin')
+   if(!r.ok)throw Error('West eave HTTP '+r.status)
+   const decoded=r.body.pipeThrough(new DecompressionStream('gzip'))
+   return unpackEave(T,await new Response(decoded).arrayBuffer())
+ }catch(e){
+   console.warn('Using compact west eave',e)
+   return null
+ }
+}
+
 // R1.16 • ENU metres. Only the derived Three.js viewer uses this pass.
 // The original shoreline, walking surfaces and snow geometry are unchanged.
 const types=['pond','river','channel','stream']
@@ -395,11 +442,13 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=116'),
-   load('./osm.json?v=110'),load('./landscape.json?v=110')
+   import('./three.module.min.js'),import('./mesh.js?v=118'),
+   load('./osm.json?v=118'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
  D.compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
+ const fullEave=await fetchEave(T,D.compact)
+ D.fullEave=Boolean(fullEave)
  const canvas=$('view'),plane=$('map'),ctx=plane.getContext('2d')
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error(gl.getShaderInfoLog(v)+gl.getShaderInfoLog(f))}
@@ -777,6 +826,221 @@ function addPorch(T,world,D,ground){
 }
 
 addPorch(T,world,D,ground)
+}
+if(fullEave)world.add(...fullEave)
+else{
+// Wada, west eave. Derived from the R1.17 mesh in local metres (u north,
+// d out from the wall, t up). The exposed bundles, melt and ice are interpretation.
+function addThatch(T,world,D,ground){
+ const W=D.detail.wada,h=D.buildings.find(o=>o.id===W.id)
+ const [cx,cy]=h.center,z=ground(cx,cy),a=h.ridge_deg*Math.PI/180
+ const s=Math.sin(a),c=Math.cos(a)
+ const P=(u,d,t)=>[cx-(W.width/2+d)*s+(u-2.78)*c,cy+(W.width/2+d)*c+(u-2.78)*s,z+t]
+ const local=(x,y,v)=>[(x-cx)*c+(y-cy)*s+2.78,(cx-x)*s+(y-cy)*c-W.width/2,v-z]
+ const {sin,cos,abs,min,max,floor}=Math
+ const mix=(a,b,k)=>a+(b-a)*k
+ const lerp=(p,q,k)=>p.map((x,j)=>mix(x,q[j],k))
+ const clamp=t=>max(0,min(1,t))
+ let seed=181218
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=arr=>arr[floor(rand()*arr.length)]
+ const jig=r=>r*(rand()*2-1)
+
+ // Extract the actual boundary of the last three cells of the mantle.
+ // Keep the side faces and lock the replacement to their old coordinates.
+ const roof=Array.from({length:106},()=>[]),seam=new Map(),edits=[]
+ const key=p=>p.map(Math.fround).join('/')
+ function cell([u,d,t]){
+   const row=(u+9.48)*105/24.52,i=Math.round(row),j=floor((1.2801-d)/.24)
+   if(i<0||i>105||abs(row-i)>.0002)return
+   if(abs(t-4.39)<.0001&&abs(d-1.28)<.0001)return [i,4]
+   const level=t+1.32*(d-1.28)
+   if(j>=0&&j<=3&&level>4.33&&level<5.02)return [i,j]
+ }
+ const removed={snow:0,mantle:0,ice:0}
+ for(const mesh of world.children){
+   if(!Object.hasOwn(removed,mesh.name)||mesh.geometry.index)continue
+   const attrs=mesh.geometry.attributes,pos=attrs.position.array,cut=[]
+   for(let i=0;i<pos.length;i+=9){
+     if(pos[i]<125||pos[i]>128||pos[i+1]< -243||pos[i+1]>-216)continue
+     const corners=[0,3,6].map(k=>local(pos[i+k],pos[i+k+1],pos[i+k+2]))
+     if(mesh.name==='ice'){
+       if(!corners.every(([,d,t])=>abs(d-1.28)<.052&&t<=3.66&&t>2.91))continue
+     }else{
+       const ids=corners.map(cell)
+       if(!ids.every(Boolean))continue
+       if(mesh.name==='snow'&&!ids.every(([,j])=>j===4||j===0))continue
+       ids.forEach(([r,j],k)=>{
+         roof[r][j]=corners[k]
+         if(j===3&&mesh.name==='mantle'){
+           const n=i+k*3
+           seam.set(key(P(...corners[k])),attrs.normal.array.slice(n,n+3))
+         }
+       })
+     }
+     cut.push(i/3)
+   }
+   if(cut.length)edits.push({mesh,attrs,cut})
+   removed[mesh.name]+=cut.length
+ }
+ if(removed.snow!==210||removed.mantle!==630||seam.size!==106||
+    roof.some(r=>r.filter(Boolean).length!==5))throw Error('Wada roof topology changed')
+ for(const {mesh,attrs,cut} of edits){
+   const g=new T.BufferGeometry()
+   for(const [name,attr] of Object.entries(attrs)){
+     const n=attr.itemSize,src=attr.array,dst=new src.constructor(src.length-cut.length*3*n)
+     let start=0,out=0
+     for(const i of cut){
+       dst.set(src.subarray(start,i*n),out)
+       out+=i*n-start
+       start=(i+3)*n
+     }
+     dst.set(src.subarray(start),out)
+     g.setAttribute(name,new T.BufferAttribute(dst,n,attr.normalized))
+   }
+   mesh.geometry.dispose()
+   mesh.geometry=g
+ }
+
+ const groups={},palette=new Map()
+ function face(k,col,...corners){
+   const b=groups[k]??={positions:[],colors:[]}
+   if(!palette.has(col))palette.set(col,new T.Color(col).toArray())
+   for(const i of corners.length===3?[0,1,2]:[0,1,2,0,2,3]){
+     b.positions.push(...P(...corners[i]))
+     b.colors.push(...palette.get(col))
+   }
+ }
+ const warm=[0x724a2b,0x95653b,0x865636,0x70472e,0x603e24,0x80522f]
+ const cut=[0x533d33,0x47372e,0x5c4232,0x59402e,0x463229,0x342820]
+ const tips=[0xb58a5d,0x996c49,0x9b7752,0x6a4830,0x885735,0xb38a5a]
+ const ice=[0xc0d1dc,0xaec6d7,0xd7e3ed,0xc2d6e6]
+ const melt=[[-6.22,.42,.34],[-3.45,.37,.27],[3.8,.46,.39],[5.3,.24,.25],[9.12,.51,.42],[12.05,.34,.30]]
+ const snow=[0xe6eef7,0xe6eef7,0xe7eff6,0xe2ebf5,0xdbe6ee,0xc2d3e2]
+ const N=420
+ function profile(i){
+   const j=min(104,floor(i/4))
+   const old=k=>lerp(roof[j][k],roof[j+1][k],i/4-j)
+   const [u]=old(0),edge=clamp(min(i,N-i)/6)
+   const retreat=min(.46,melt.reduce((v,[x,r,b])=>v+b*Math.exp(-(((u-x)/r)**2)),0)
+       +.018*(1+sin(7*u))+.009*(1+cos(23*u))+rand()*.035)
+   const a=1.28-retreat
+   const top=4.75+retreat*1.32+.061*cos(3*u)+.051*sin(5.3*u)+jig(.014)
+   const roll=.108+.039*sin(8.7*u)+.022*cos(27*u)+jig(.015)
+   const apron=.119+.072*sin(4*u)+.063*cos(13.6*u)+jig(.043)
+   const b=4.38+retreat*1.32-apron
+   const from=(v,d,t)=>lerp(v,[u,d,t],edge)
+   const rim=(k,d,t)=>from(lerp(old(0),old(4),k),d,t)
+   const anchor=old(3),crest=[u,a,top]
+   const mid=k=>{
+     const [,d,t]=lerp(anchor,crest,k)
+     return from(old(k<.6?2:1),d,t+.042*sin(Math.PI*k))
+   }
+   const w=.013*sin(u*13)+jig(.012),gold=.031*sin(u*4.3)+jig(.025)
+   return [anchor,mid(.43),mid(.79),from(old(0),a,top),
+     rim(.24,a+roll*.68,top-.084),rim(.61,a+roll,top-.205),
+     rim(1,a+roll*.66,b),
+     [u,1.37+w,4.295-apron*.79],[u,1.39+w,3.98+gold],
+     [u,1.399+w,3.83+gold],[u,1.38+w,3.576+gold],[u,1.104,3.84]]
+ }
+ const rows=Array.from({length:N+1},(_,i)=>profile(i))
+ // Each original boundary edge terminates in one triangle. No T junctions.
+ for(let i=0;i<N;i+=4){
+   const a=rows[i][0],b=rows[i+4][0]
+   face('snow',snow[0],a,b,rows[i+2][1])
+   for(let j=0;j<4;j++)face('snow',snow[0],j<2?a:b,rows[i+j+1][1],rows[i+j][1])
+ }
+ // Slightly curved stalks vary within a common bundle. Split tips and lower
+ // hanging straw use the same anchored cut as the solid section.
+ function fibre(col,p,q,r,emit){
+   const m=lerp(p,q,.61)
+   m[0]+=jig(.009)
+   m[1]+=.004+rand()*.005
+   if(!emit)return
+   const side=([u,d,t],w)=>[u+w,d,t]
+   const a=side(m,r*.69),b=side(m,-r*.69)
+   face('reed',col,side(p,-r),side(p,r),a,b)
+   face('reed',col,b,a,q)
+ }
+ function icicle([u,d,t],len){
+   const r=.004+len*.033
+   const ring=i=>[u+r*cos(i*Math.PI/3),d+r*sin(i*Math.PI/3),t+.011]
+   const tip=[u+jig(.007),d+.01,t-len]
+   for(let k=0;k<6;k++)face('ice',pick(ice),ring(k+1),ring(k),tip)
+ }
+ for(let i=0;i<N;i++){
+   const p=rows[i],q=rows[i+1]
+   for(let k=1;k<11;k++){
+     const col=k<6?snow[k]:k<8?pick(cut):k<10?pick(warm):0x493326
+     face(k<6?'snow':'reed',col,p[k],q[k],q[k+1],p[k+1])
+   }
+   const u=p[0][0],bias=.017*sin(u*9)+jig(.009)
+   const point=(k,f)=>lerp(p[k],q[k],f)
+   // Consume identical randomness in both modes. Keep the same silhouette
+   // and omit only some individual fibres from the compact export.
+   const n=21
+   for(let j=0;j<n;j++){
+     const f=(j+rand())/n,band=j%4+6
+     const a=point(band,f),b=point(band+1,f)
+     const start=lerp(a,b,rand()*.36),end=lerp(a,b,.72+.28*rand())
+     start[1]-=.002
+     end[0]+=bias+jig(.01)
+     end[1]+=.007+rand()*.028
+     end[2]-=band===9?.024+rand()**3*.143:rand()*.06
+     if(end[2]<4.22-abs(end[0])*.529)continue
+     fibre(pick(band<8?cut:rand()<.43?tips:warm),start,end,.0016+rand()*.0039,
+       !D.compact||j%3===0||j%3===2&&band===9)
+   }
+   if(abs(u)>1.65&&rand()<.14){
+     const n=1+floor(3*rand()),len=.041+.217*rand()**2
+     for(let j=0;j<n;j++){
+       const a=point(10,(j+.44)/n)
+       icicle(a,len*(.42+.69*rand()))
+     }
+   }
+ }
+ for(const i of [0,N]){
+   const row=rows[i],u=row[0][0],centre=[u+(i?.009:-.009),1.308,3.857]
+   const ring=[...row.slice(6),[u,1.28,3.62],row[6]]
+   for(let j=1;j<ring.length;j++)face('reed',pick(cut),centre,ring[j-1],ring[j])
+ }
+ const added=[]
+ for(const [k,b] of Object.entries(groups)){
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(b.positions,3))
+   g.setAttribute('color',new T.Float32BufferAttribute(b.colors,3))
+   g.computeVertexNormals()
+   if(k==='reed'){
+     const color=g.attributes.color.array
+     for(let i=0;i<color.length;i+=3){
+       const [u,d,t]=local(b.positions[i],b.positions[i+1],b.positions[i+2])
+       const damp=clamp((t-3.85)/.38),recess=clamp((1.39-d)/.11)
+       const light=1-.19*damp-.27*recess+.053*sin(14*u+3*t)+.06*cos(78*u-19*t)
+       color[i]*=light
+       color[i+1]*=light
+       color[i+2]*=light+.06*damp
+     }
+   }
+   if(k==='snow'){
+     const n=g.attributes.normal,sums=new Map()
+     const keys=Array.from({length:n.count},(_,i)=>key(b.positions.slice(i*3,i*3+3)))
+     keys.forEach((v,i)=>{
+       if(!sums.has(v))sums.set(v,new T.Vector3())
+       sums.get(v).add(new T.Vector3().fromBufferAttribute(n,i))
+     })
+     keys.forEach((v,i)=>n.setXYZ(i,...(seam.get(v)??sums.get(v).normalize().toArray())))
+   }
+   const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+   m.name=k
+   m.userData.thatch118={removed}
+   m.castShadow=m.receiveShadow=true
+   world.add(m)
+   added.push(m)
+ }
+ return added
+}
+
+addThatch(T,world,D,ground)
 }
 // A compact colour pass for the walk. ENU coordinates remain fixed as the camera moves.
  for(const key of ['paving','drift']){
@@ -1929,6 +2193,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
  const waterViews={
+    thatch:[[123.39446,-229.84798,-4.39675],[126.48492,-228.67649,-3.80675],31.5],
     canopy:[[121.4,-232.44,-6.262],[125.55,-232.12,-5.72],21.5],
     water:[[112.6,-217.2,-6.54],[124,-224,-7.45],25],
     pond:[[112.6,-217.2,-6.54],[133,-230,-1.15],22],
