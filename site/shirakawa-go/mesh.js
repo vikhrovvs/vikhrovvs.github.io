@@ -729,7 +729,10 @@ export function landscape(T,world,D){
  canopies(api)
  const joins=corners(api,api.swell)
  flush()
- return {...env,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ const street=street122(api)
+ const gables=gassho122(api)
+ flush()
+ return {...env,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -2436,4 +2439,643 @@ export function approaches(api){
  }
  flush()
  return paths
+}
+
+// R1.22 · ordinary houses. All joinery, finishes and assignments are inferred.
+// The old windows, their emissive backing, the entrances and the RNG stay intact.
+export function street122(api){
+ const {D,quad,tri,rod,shells,doors,flush}=api
+ const {floor,ceil,min,max,hypot,sin,abs}=Math
+ const wood='timber122',lime='plaster122',reed='reed122',paper='paper122',
+       glass='glass122',snow='snow122',iron='metal122',stone='stone122'
+ // Contrasts picked for neighbouring addresses along the same sight lines.
+ const selection={
+   236248623:'screen',236248629:'lime',973431586:'slat',586014684:'cedar',
+   236248632:'gallery',236248705:'lime',973431590:'screen',
+   979532058:'gallery',236248667:'cedar',236248647:'screen',236248698:'lime',
+   979532056:'slat',236248703:'cedar',979532060:'screen',979532061:'lime',
+   236248650:'cedar',236248670:'gallery',236408737:'gallery',236408744:'lime',
+   1466664122:'screen',1466664123:'cedar',1466664124:'lime',1466664125:'slat',
+   1466664126:'cedar',986683700:'slat'
+ }
+ // frame, siding, highlights, inset panels, short entrance drape
+ const finishes={
+   gallery:[0x3c2b24,0x76513a,0x996c49,0xae9b81,0x594138],
+   lime:[0x362b26,0x554539,0x8e7259,0xddd4bd,0x3e4950],
+   screen:[0x514031,0x806044,0xb99768,0xb9a382,0x635243],
+   cedar:[0x502e20,0x934e32,0xad6d46,0xd3c2a3,0x39464d],
+   slat:[0x302924,0x514338,0x786255,0xa99f8b,0x6a4432]
+ }
+ const tint=(c,q)=>[16,8,0].reduce((r,s)=>r|(min(255,Math.round(((c>>s)&255)*q))<<s),0)
+ // Integer hashing per address / wall / bay. No dependence on traversal order.
+ function hash(v){
+   v=Math.imul(v^(v>>>16),0x7feb352d)
+   v=Math.imul(v^(v>>>15),0x846ca68b)
+   return ((v^(v>>>16))>>>0)/4294967296
+ }
+ const report={houses:[],walls:0,gables:0,panels:0,galleries:0,screens:0,drapes:0}
+ // Firewood on the ground floor in facades.mjs occupies a full bay. Only put
+ // leaning screens on walls without a front door or its associated wood piles.
+ const route=[...D.route,...(D.spur?.path||[])]
+ for(const {h,winding,windows,top,side,stories,high,floor:z} of shells){
+   if(h.steep||h.custom||h.distance>26||[1466646310,236408794].includes(+h.id))continue
+   const seed=hash(h.id^0x484f5553)
+   const choices=stories>1?['gallery','lime','cedar','slat','lime']:
+                 h.area>80?['slat','cedar','lime','screen']:['screen','cedar','slat','lime']
+   const style=selection[h.id]||choices[floor(seed*choices.length)]
+   const [frame,siding,hi,infill,cloth]=finishes[style].map(c=>tint(c,.87+.22*hash(h.id^c)))
+   const pale=style==='lime',gallery=style==='gallery',red=style==='cedar',screen=style==='screen'
+   const frontages=[]
+   for(let k=0;k<h.p.length;k++){
+     const a=h.p[k],b=h.p[(k+1)%h.p.length],L=hypot(b[0]-a[0],b[1]-a[1])
+     if(L<2.1)continue
+     const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L
+     const P=(u,d,t)=>[a[0]+u*dx+winding*d*dy,a[1]+u*dy-winding*d*dx,z+t]
+     const [cx,cy]=P(L/2,0,0)
+     let distance=Infinity,facing=0,clear=Infinity
+     for(const [x,y] of route){
+       const u=(x-cx)*dx+(y-cy)*dy,d=winding*((x-cx)*dy-(y-cy)*dx)
+       const r=u*u+d*d
+       if(r<distance){distance=r;facing=d}
+       if(abs(u)<L*.5+.95)clear=min(clear,abs(d))
+     }
+     distance=Math.sqrt(distance)
+     if(distance>30||facing<-.17*distance||clear<1.17)continue
+     const detailed=distance<18,close=distance<13
+     const seedK=h.id^Math.imul(k+1,38873)
+     const entryU=[]
+     for(const [x,y] of doors){
+       const u=(x-a[0])*dx+(y-a[1])*dy,d=(x-a[0])*dy-(y-a[1])*dx
+       if(abs(d)<.055&&u>0&&u<L)entryU.push(u)
+     }
+     const Q=(m,c,p,q,r,s)=>winding>0?quad(m,c,p,s,r,q):quad(m,c,p,q,r,s)
+     const A=(m,c,p,q,r)=>winding>0?tri(m,c,p,r,q):tri(m,c,p,q,r)
+     const face=(c,l,r,d,i,j,m=wood)=>Q(m,c,P(l,d,i),P(l,d,j),P(r,d,j),P(r,d,i))
+     function box(c,l,r,d,e,i,j,m=wood){
+       const p=[P(l,d,i),P(r,d,i),P(r,e,i),P(l,e,i)],q=[P(l,d,j),P(r,d,j),P(r,e,j),P(l,e,j)]
+       Q(m,c,...q);Q(m,c,p[3],p[2],p[1],p[0])
+       for(let n=0;n<4;n++){const v=(n+1)&3;Q(m,c,p[n],p[v],q[v],q[n])}
+     }
+     const beam=(c,p,q,r,m=wood,n=4)=>rod(m,c,P(...p),P(...q),r,n)
+     const grain=i=>tint(siding,.83+.32*hash(seedK^Math.imul(137,i)))
+     const base=high-.465,H=u=>top(P(u,0,0))-z-.245
+     const ridge=side(a)*side(b)<0?L*side(a)/(side(a)-side(b)):0
+     const sill=max(base,2.904)
+     const bays=max(1,floor(L/2.1)),width=L/bays
+     const front={k,distance,centre:P(L/2,.12,stories>1?2.89:1.75),bays,entryU}
+     frontages.push(front)
+     report.walls++
+     // Raised plaster or staggered siding below the original roof edge. Split
+     // every run at the true ridge instead of assuming a symmetric triangle.
+     if(ridge>.8&&ridge<L-.8&&H(ridge)>sill+.48){
+       report.gables++
+       const peak=H(ridge),foot=u=>{
+         if(H(u)>=sill+.035)return u
+         return u+(ridge-u)*(sill+.035-H(u))/(peak-H(u))
+       }
+       const l=foot(.048),r=foot(L-.048)
+       for(const [x,y] of [[l,ridge],[ridge,r]]){
+         if(pale||gallery){
+           Q(lime,infill,P(x,.066,sill),P(x,.066,H(x)),P(y,.066,H(y)),P(y,.066,sill))
+         }else{
+           const n=ceil((y-x)/(red?.168:.21))
+           for(let j=0;j<n;j++){
+             const u=x+j*(y-x)/n,v=u+(y-x)/n-.006,d=.062+hash(seedK^j)*.009
+             Q(wood,grain(j+(x===l?731:21)),P(u,d,sill),P(u,d,H(u)),P(v,d,H(v)),P(v,d,sill))
+             if(!red&&detailed&&j%3===1)beam(frame,[u,.091,sill],[u,.091,H(u)],.026)
+           }
+         }
+         beam(frame,[x,.098,H(x)],[y,.098,H(y)],.084)
+       }
+       box(frame,l,r,.043,.156,sill-.067,sill+.04)
+       for(const u of [l+(ridge-l)*.44,r-(r-ridge)*.44]){
+         if(H(u)>sill+.16)box(frame,u-.055,u+.055,.057,.127,sill+.032,H(u))
+       }
+       // Louvered attic opening, with recessed backing, projecting lintel and
+       // individually pitched slats. A central post replaces it on short ends.
+       const w=min(.72,.19*(r-l),min(ridge-l,r-ridge)*.37),low=sill+.125
+       const t=min(low+.73,H(ridge-w)-.14,H(ridge+w)-.14)
+       if(t-low>.24&&w>.27&&!screen){
+         box(0x231e1a,ridge-w,ridge+w,.059,.095,low,t)
+         for(const u of [ridge-w,ridge+w])box(frame,u-.042,u+.042,.064,.175,low-.04,t+.036)
+         for(const q of [low,t])box(frame,ridge-w-.102,ridge+w+.102,.067,.21,q-.035,q+.035)
+         const n=ceil((t-low)/.096)
+         for(let j=1;j<n;j++){
+           const q=low+j*(t-low)/n
+           Q(wood,grain(362+j),P(ridge-w,.167,q-.053),P(ridge-w,.102,q+.011),
+             P(ridge+w,.102,q+.011),P(ridge+w,.167,q-.053))
+         }
+         box(frame,ridge-.031,ridge+.031,.098,.182,low+.031,t-.031)
+         box(frame,ridge-.055,ridge+.055,.059,.153,t+.027,peak)
+       }else box(frame,ridge-.058,ridge+.058,.059,.153,sill,peak)
+     }
+     // A timber snow guard runs continuously across the upper bays, in front
+     // of the separate pre-existing window rails. Its brackets carry the cap.
+     if(gallery&&stories>1&&detailed&&clear>1.92&&L>4.7){
+       report.galleries++
+       const l=.18,r=L-.18,e=.628
+       for(let j=0;j<=bays;j++){
+         const u=l+j*(r-l)/bays
+         box(frame,u-.056,u+.056,.014,e+.047,3.126,3.23)
+         beam(frame,[u,.047,2.918],[u,e-.127,3.147],.056)
+         box(siding,u-.047,u+.047,e-.037,e+.051,3.15,3.981)
+         for(const v of [3.342,3.897])beam(0x65594d,[u,e+.046,v],[u,e+.068,v],.015,iron,7)
+       }
+       box(frame,l-.089,r+.089,e-.069,e+.071,3.224,3.379)
+       box(frame,l-.1,r+.1,e-.064,e+.073,3.963,4.047)
+       const n=ceil((r-l)/.106)
+       for(let i=1;i<n;i++){
+         const q=i*bays/n
+         if(abs(q-Math.round(q))*(r-l)/bays<.086)continue
+         const u=l+i*(r-l)/n
+         box(grain(i),u-.019,u+.019,e-.022,e+.024,3.36,3.977)
+       }
+       // A little wind-blown snow rests on the narrow rail, varied both in
+       // height and in overhang. End faces close the snow into the handrail.
+       let prev
+       for(let i=0;i<=n;i++){
+         const u=l-.057+(r-l+.114)*i/n
+         const h=.053+.018*sin(u*3.1)+.007*sin(u*8.01)+.012*hash(seedK^i)
+         const row=[[-.064,0],[-.046,h*.79],[.018,h],[.068,h*.71],[.084,h*.25],[.072,0]]
+           .map(([d,t])=>P(u,e+d,4.042+t))
+         if(prev)for(let q=1;q<row.length;q++)Q(snow,0xe5edf6,prev[q-1],row[q-1],row[q],prev[q])
+         if(!i||i===n)for(let q=1;q<row.length-1;q++)
+           A(snow,0xe1eaf5,row[0],row[i?q:q+1],row[i?q+1:q])
+         prev=row
+       }
+     }
+     for(let j=0;j<bays;j++){
+       const l=j*width,r=l+width,c=(l+r)/2,u=c-width*.386,v=c+width*.386
+       const door=entryU.some(x=>abs(x-c)<.08),mix=seedK^Math.imul(j+1,97403)
+       for(let fl=0;fl<stories;fl++){
+         const baseZ=fl*2.7,p=baseZ+.72,t=p+1.29
+         const open=windows[k+'/'+fl+'/'+j],chance=hash(mix^fl)
+         if(!fl&&door)continue
+         const x=l+.111,y=r-.018
+         // Light infill within the original structural grid, narrow timber
+         // returns down the sides, and individual overlapping skirt boards.
+         if(pale||gallery||red&&fl){
+           face(infill,x,y,.017,t+.067,baseZ+2.344,lime)
+           face(infill,x,u-.019,.015,p-.088,t+.071,lime)
+           face(infill,v+.019,y,.015,p-.088,t+.071,lime)
+           if(!open)face(infill,u-.019,v+.019,.015,p-.088,t+.065,lime)
+         }else{
+           for(let q=0;q<2;q++)face(grain(j*9+q),x,y,.019,t+.079+q*.128,t+.2+q*.128)
+         }
+         box(frame,l+.006,l+.103,.011,.078,baseZ+(fl?.105:-.42),baseZ+2.398)
+         if(fl&&pale)face(infill,x,y,.058,baseZ+.05,baseZ+.614,lime)
+         else if(!fl&&detailed){
+           box(0x625e55,x,y,.009,.061,-.51,-.081,stone)
+           for(let i=0;i<5;i++){
+             const q=-.092+.147*i,d=.047+.006*hash(mix^i)
+             Q(wood,grain(j*11+i),P(x,d,q),P(x,.023,q+.149),P(y,.023,q+.149),P(y,d,q))
+             Q(wood,frame,P(x,.021,q),P(x,d,q),P(y,d,q),P(y,.021,q))
+           }
+         }
+         if(!open)continue
+         report.panels++
+         // Split sliding sashes. One partial opaque screen leaves the rest
+         // of the original panes lit. A different rhythm per household.
+         const left=(hash(mix^595)>.5),span=(v-u)*(pale?.494:red?.395:.596)
+         const a=left?u+.015:v-span,b=left?u+span:v-.015
+         if((pale||red||gallery)&&chance<.84){
+           const color=pale?0xbdbaaa:gallery?0x9b9281:0x9a8f79
+           const lo=p+.023,top=t-(red?.352:.032)
+           const pane=chance<.23
+           face(pane?0x3f5154:tint(color,.87+.18*chance),a,b,.071,lo,top,pane?glass:paper)
+           for(const w of [a,b])box(frame,w-.019,w+.019,.065,.103,lo-.012,top+.018)
+           const n=ceil((b-a)/(pane?.46:.283))
+           for(let i=1;i<n;i++){
+             const w=a+(b-a)*i/n
+             face(siding,w-.01,w+.01,.079,lo,top)
+           }
+           const count=pane?2:pale?5:3
+           for(let m=0;m<=count;m++){
+             const q=lo+m*(top-lo)/count
+             face(m===0||m===count?frame:siding,a,b,.084,q-.013,q+.013)
+           }
+           if(close){
+             const w=left?b:a
+             box(0x302b26,w-.014,w+.014,.091,.114,p+.418,p+.565,iron)
+           }
+         }else if(!screen||fl||!detailed){
+           const n=ceil((v-u)/(red?.171:gallery?.155:.105))
+           const end=t-(chance<.3?.32:.044)
+           for(let i=1;i<n;i++){
+             const w=u+(v-u)*i/n
+             if(close)box(grain(i+229),w-.014,w+.014,.068,.103,p+.043,end)
+             else face(grain(i+229),w-.017,w+.017,.086,p+.043,end)
+           }
+           for(const q of [p+.057,end])box(frame,u,v,.052,.11,q-.032,q+.032)
+         }
+         if(screen&&!fl&&detailed&&clear>1.92&&(entryU.length||j%3!==2)){
+           report.screens++
+           // On an inhabited entrance wall use a short hanging blind. The
+           // ground below must remain available for the pre-existing log rack.
+           const short=entryU.length>0,lo=short?1.588:-.045
+           const a=max(u+.065,.393),b=v-.05,top=short?2.206:1.42+.325*chance
+           const depth=q=>short?.386-.061*q:.564-.201*q
+           const mat=(w,q,d=0)=>P(w,depth(q)+d,q)
+           Q(reed,0x967451,mat(a,lo),mat(a,top),mat(b,top),mat(b,lo))
+           const n=ceil((b-a)/.028)
+           for(let i=0;i<n;i++){
+             const w=a+i*(b-a)/n,q=top+.046*hash(mix^i),d=.006+.009*hash(seedK^i)
+             Q(reed,tint(hi,.81+.36*hash(mix^i^663)),mat(w,lo,d),mat(w+.011,q,d),
+              mat(w+.034,q+.008,d),mat(w+.023,lo,d))
+           }
+           for(const w of [a,b]){
+             rod(wood,0x735b40,mat(w,short?lo-.02:-.46,.025),mat(w,top+.093,.025),short?.025:.043,7)
+             beam(frame,[w,.04,top-.073],[w,depth(top)+.04,top-.073],.035)
+           }
+           for(const q of short?[lo+.053,top-.069]:[.38,top-.247]){
+             rod(wood,hi,mat(a-.072,q,.082),mat(b+.072,q,.082),.034,7)
+             for(const w of [a,b])for(const s of [-1,1])
+               rod(reed,0x404536,mat(w-.04,q+s*.048,.084),mat(w+.04,q-s*.048,.126),.008)
+           }
+         }
+       }
+       // A short split fabric valance, well above the entry step and below
+       // the existing hood. No invented words or shop identities.
+       if(door&&detailed&&(red||pale||gallery)&&clear>1.54){
+         report.drapes++
+         const n=red?5:3,width=.96*min(1.46,(r-l)*.688)
+         const rail=2.406,d=.303
+         beam(frame,[c-width/2-.078,d,rail],[c+width/2+.078,d,rail],.021,wood,8)
+         for(const w of [c-width/2,c+width/2])beam(0x393533,[w,.055,rail],[w,d,rail],.018,iron)
+         for(let i=0;i<n;i++){
+           const a=c-width/2+i*width/n+.009,b=a+width/n-.018
+           const low=2.187+.021*hash(mix^i)
+           const fold=(u,s)=>P(u,d+.016+.019*sin(61*u)+s*.015,rail+.019+s*(low-rail-.019+.007*sin(u*45)))
+           for(let m=0;m<14;m++){
+             const x=a+(b-a)*m/14,y=a+(b-a)*(m+1)/14
+             for(const [p,q,color] of [[0,.86,cloth],[.86,.905,0xb7ab93],[.905,1,cloth]])
+               Q(paper,color,fold(x,q),fold(x,p),fold(y,p),fold(y,q))
+           }
+         }
+       }
+     }
+   }
+   if(frontages.length)report.houses.push({id:h.id,style,stories,frontages})
+ }
+ flush()
+ return report
+}
+
+// R1.22 · Architectural studies, not measured elevations. The layout table
+// is explicit so a newly identified house can be corrected independently.
+// Primary gable: paper gallery F08, service loft F09, paired lights F02,
+// tall mullions F01, winter shutters F12, or the substantial temple frame.
+export function gassho122(api){
+ const {D,ground,roofs,tri,quad,rod,flush}=api
+ const {sin,cos,PI,abs,hypot,min,max,floor,round,ceil}=Math
+ const designs={
+   // profile, board palette, principal end, ladder slope, winter screen
+   236248630:['kuri',0,1,0,0],    236248638:['gallery',1,-1,0,1],
+   236248642:['pair',3,-1,0,0],   236248643:['blinds',4,-1,0,-1],
+   236248645:['loft',2,-1,0,0],   236248648:['tall',2,1,-1,1],
+   236248652:['gallery',4,1,0,0], 236248666:['tall',1,1,0,-1],
+   236248671:['blinds',0,1,0,0],  236248693:['blinds',3,-1,0,1],
+   236248701:['pair',1,1,0,1],    236248707:['loft',2,1,0,0],
+   236248713:['gallery',3,-1,1,-1],236408777:['pair',0,1,0,1],
+   236408781:['tall',4,1,0,0],    586010780:['loft',3,-1,0,0],
+   586010792:['gallery',2,1,0,-1],586010794:['blinds',1,-1,0,1],
+   976320757:['pair',4,1,0,0],    979532057:['blinds',2,1,0,0],
+   1466646322:['loft',0,1,0,0]
+ }
+ const timber='timber122',reed='reed122',snow='snow122',metal='metal122'
+ const palettes=[
+   [0x31231e,0x49332a,0x5c4230,0x50372b,0x705038],
+   [0x3d302a,0x705b49,0x685343,0x826957,0x8c745e],
+   [0x4c3021,0x845331,0x774827,0x996640,0xa5744b],
+   [0x322722,0x523c33,0x49362c,0x604739,0x785841],
+   [0x40261c,0x643727,0x784633,0x85543a,0x915c40]
+ ]
+ const ice=0xe6eef5,wire=0x454746,rope=[0xbba179,0x927149,0x836245,0xb49265]
+ const glazing=[0x243137,0x303d43,0x3b4b50,0x465b63,0x263336]
+ const paper=[0xd6c6a9,0xd7d3c7,0xccc6b6,0xe3d8bf,0xc0b29e]
+ const report={primary:[],secondary:[]}
+ let seed
+ function reset(id,salt){
+   // Nearby OSM ids differ only in their lowest bits. Diffuse these before
+   // choosing a palette or a second elevation from the independent stream.
+   let x=id^D.detail.seed^salt
+   x=Math.imul(x^(x>>>16),0x7feb352d)
+   x=Math.imul(x^(x>>>15),0x846ca68b)
+   seed=(x^(x>>>16))>>>0
+ }
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[floor(rand()*a.length)]
+ const jig=w=>w*(2*rand()-1)
+ const line=(F,col,a,b,r,k=timber,n=4,r2=r)=>rod(k,col,F(...a),F(...b),r,n,r2)
+ const face=(F,col,l,r,d,b,t,k=timber)=>quad(k,col,F(l,d,b),F(r,d,b),F(r,d,t),F(l,d,t))
+ function slab(F,col,l,r,d,e,b,t,k=timber){
+   const a=F(l,d,b),v=F(r,d,b),w=F(r,e,b),q=F(l,e,b)
+   const A=F(l,d,t),B=F(r,d,t),C=F(r,e,t),E=F(l,e,t)
+   quad(k,col,A,B,C,E);quad(k,col,q,w,v,a)
+   quad(k,col,a,v,B,A);quad(k,col,v,w,C,B)
+   quad(k,col,w,q,E,C);quad(k,col,q,a,A,E)
+ }
+ // The snow lip is continuous along each cap. The steel roof and the snow
+ // follow the same fall. Return the skin underneath its overhanging edge.
+ function brow(F,l,r,z,projection,deep,col){
+   const P=(u,d,t)=>F(u,d,z-.235*(d-.25)+t)
+   const p=.245,q=projection,w=r-l
+   slab(P,0x444543,l,r,p,q,-.017,.006,metal)
+   slab(P,col,l+.024,r-.024,q-.068,q+.008,-.094,-.014)
+   const n=max(4,ceil(w/.23)),base=deep?.112:.063
+   let last
+   for(let j=0;j<=n;j++){
+     const u=l+w*j/n,t=base*(1+.19*sin(3*u)+.11*cos(8*u)+jig(.08))
+     const d=q+.029+jig(.012)
+     const row=[P(u,p,t*.81),P(u,q-.061,t),P(u,d,t*.8),P(u,d+.009,t*.35),P(u,q,.004)]
+     if(last)for(let k=1;k<row.length;k++)
+       quad(snow,k<3?ice:0xc9d8e1,last[k-1],row[k-1],row[k],last[k])
+     if(j===0||j===n){
+       const end=P(u,p,.005)
+       for(let k=1;k<row.length;k++)tri(snow,0xd2dfe8,end,row[k],row[k-1])
+     }
+     last=row
+   }
+   const bays=max(2,round(w/1.36))
+   for(let i=0;i<=bays;i++){
+     const u=l+.11+(w-.22)*i/bays
+     line(P,col,[u,p,-.082],[u,q-.022,-.082],.053)
+     if(deep)line(P,col,[u,.31,-.42],[u,q-.14,-.138],.04)
+   }
+ }
+ // Solid reveal, deep sill, panel stiles, bars set back behind the outer
+ // frame. The louvred and boarded closures are opaque all the way through.
+ function opening(F,col,x,w,b,h,kind,count,small=false){
+   const l=x-w*.5,r=x+w*.5,t=b+h,d=.293,th=small?.037:.056
+   const frame=col[0],rail=col[1],light=pick(paper)
+   const closed=kind==='shut'||kind==='louvre'
+   face(F,0x201e1a,l,r,d,b,t)
+   for(const a of [l,r])slab(F,frame,a-th,a+th,d-.012,.393,b-.066,t+.069)
+   slab(F,rail,l-.1,r+.1,d,.416,b-.092,b-.004)
+   slab(F,frame,l-.076,r+.076,d,.387,t-.005,t+.092)
+   const gap=w/count
+   for(let j=0;j<count;j++){
+     const a=l+j*gap,y=a+gap
+     if(closed){
+       if(kind==='shut'){
+         const n=max(2,round(gap/.148))
+         for(let m=0;m<n;m++)face(F,pick(col.slice(1)),a+gap*m/n+.005,a+gap*(m+1)/n-.005,.308+jig(.004),b,t)
+       }else{
+         const n=ceil(h/.115)
+         for(let m=0;m<n;m++){
+           const z=b+h*m/n
+           quad(timber,pick(col.slice(1)),F(a,.329,z),F(y,.329,z),F(y,.307,z+h/n-.012),F(a,.307,z+h/n-.012))
+         }
+       }
+     }else{
+       const opaque=kind==='paper'||kind==='mix'&&j%3!==0
+       face(F,opaque?light:pick(glazing),a+.009,y-.009,.303,b+.008,t-.008,opaque?'paper122':'glass122')
+       const strips=opaque?(small?2:4):kind==='fine'?6:2
+       for(let m=1;m<strips;m++){
+         const v=a+gap*m/strips
+         line(F,opaque?col[2]:frame,[v,.323,b],[v,.323,t],opaque?.009:.015)
+       }
+       if(!opaque||kind==='mix'){
+         const rows=kind==='fine'?3:1
+         for(let k=1;k<=rows;k++){
+           const v=b+h*k/(rows+1)
+           // Seat both ends 6 mm into the 48 mm stile. Neighbouring
+           // glazing bars no longer have coincident end caps inside it.
+           line(F,rail,[a+.018,.337,v],[y-.018,.337,v],.019)
+         }
+       }
+     }
+     if(j)slab(F,rail,a-.024,a+.024,.314,.371,b,t)
+   }
+   if(closed)for(const y of [b+.154,t-.15]){
+     slab(F,frame,l+.025,r-.025,.343,.383,y-.028,y+.028)
+     for(const u of [l+.105,r-.105])line(F,wire,[u,.379,y],[u,.391,y],.015,metal,6)
+   }
+   if(!small){
+     for(let j=0;j<2;j++){
+       const a=l+.052+j*w*.51
+       const end=min(r-.04,a+w*(.19+.23*rand()))
+       line(F,0xd8e5ee,[a,.397,b+.011],[end,.397,b+.011],.021,snow,6,.012)
+     }
+   }
+ }
+ // A rectangular post seen end-on and a separate continuous spiral of
+ // lashings. F07 shows both the exposed end and the changes in fibre angle.
+ function lashing(F,x,z,d,col){
+   line(F,col,[x,.28,z],[x,d,z],.086,timber,10)
+   line(F,0x8b6947,[x,d-.005,z],[x,d+.005,z],.067,timber,10)
+   const turn=(i,offset)=>F(x+.09*cos(i*PI/4),d-.033-.018*i/8+offset,z+.09*sin(i*PI/4))
+   for(let i=0;i<32;i++)
+     quad(reed,pick(rope),turn(i,0),turn(i+1,0),turn(i+1,-.014),turn(i,-.014))
+ }
+ function front(roof,sign,profile,col,principal){
+   const {P,A,L,H,peak,pitch}=roof
+   const F=(x,d,t)=>P(x,sign*(L+d),t)
+   const dark=col[0],light=col.slice(1),height=peak-H
+   const top=x=>peak-abs(x)*pitch
+   const width=t=>min(A-.22,(peak-t-.29)/pitch)
+   // The old outermost tie extends to d=.2261. The new planks sit in
+   // front of it and return against the end wall on both sides.
+   const foot=H-.18
+   for(const side of [-1,1]){
+     const x=side*A
+     quad(timber,dark,F(0,.239,foot),F(x,.239,foot),F(x,.239,top(x)),F(0,.239,peak))
+     quad(timber,dark,F(x,.009,foot),F(x,.24,foot),F(x,.24,top(x)),F(x,.009,top(x)))
+   }
+   const cross=profile==='gallery'||profile==='kuri'
+   if(cross){
+     const n=ceil((height+.18)/(.14+rand()*.05))
+     for(let i=0;i<n;i++){
+       const b=foot+(peak-foot)*i/n,t=foot+(peak-foot)*(i+1)/n-.012
+       const w=min(A,(peak-b)/pitch),a=min(A,(peak-t)/pitch)
+       const c=pick(light)
+       quad(timber,c,F(-w,.275,b),F(w,.275,b),F(a,.254,t),F(-a,.254,t))
+       quad(timber,dark,F(-w,.245,b),F(w,.245,b),F(w,.275,b),F(-w,.275,b))
+     }
+   }else{
+     const n=ceil(A/(profile==='loft'?.194:.163))
+     for(let i=-n;i<n;i++){
+       const a=i*A/n+.006,b=(i+1)*A/n-.005,d=.259+jig(.008)
+       quad(timber,pick(light),F(a,d,foot),F(b,d,foot),F(b,d,top(b)),F(a,d,top(a)))
+       quad(timber,col[1],F(b,d,foot),F(b,.242,foot),F(b,.242,top(b)),F(b,d,top(b)))
+     }
+   }
+   slab(F,dark,-A-.086,A+.086,.228,.39,foot-.035,H+.071)
+   const xBeam=H+2.27
+   if(height>3.9){
+     const a=width(xBeam)
+     slab(F,col[1],-a-.05,a+.05,.255,.372,xBeam-.079,xBeam+.059)
+   }
+   const columns=max(2,round(A/(cross?1.01:1.55)))
+   for(let j=-columns;j<=columns;j++){
+     const x=j*(A-.09)/columns,t=top(x)-.129
+     slab(F,dark,x-.052,x+.052,.266,.291,H+.078,t)
+   }
+   for(const side of [-1,1]){
+     const w=A+.54
+     // Rake timber follows the original underside, terminating well inside
+     // the gable thatch, leaving its cut section exposed.
+     line(F,col[1],[0,.567,peak-.173],[side*w,.567,top(w)-.173],.116)
+     line(F,dark,[0,.586,peak-.315],[side*(w-.094),.586,top(w-.094)-.315],.039)
+     const n=ceil(w*1.14)
+     for(let i=1;i<=n;i++){
+       const u=(i-.44)*w/n
+       line(F,pick(light),[side*u,.06,top(u)-.092],[side*u,.648,top(u)-.092],.066,timber,7)
+       if(principal&&i%2===1)lashing(F,side*u,top(u)-.164,.716,dark)
+     }
+   }
+   const lower=H+.39,upper=xBeam+.31
+   const a=width(H+1.94)-.085
+   if(profile==='gallery'){
+     opening(F,col,0,1.63*a,lower,1.37,'paper',max(3,round(1.63*a/.79)))
+     brow(F,-a,a,H+2.077,.755,false,col[1])
+     if(width(upper+1.17)>1.24){
+       const w=width(upper+1.17)
+       opening(F,col,0,min(w*.91,1.9),upper+.06,1.065,'paper',2)
+       for(const k of [-1,1])opening(F,col,k*.819*w,.258*w,upper,.76,'paper',1,true)
+     }
+   }else if(profile==='loft'){
+     const w=min(1.51,a*1.37)
+     opening(F,col,0,w,lower-.17,1.65,'shut',2)
+     if(height>4.5)opening(F,col,0,.8,upper,.46,'louvre',1,true)
+     for(const k of [-1,1])if(a>1.46)opening(F,col,k*.813*a,.5,lower+.18,.72,'louvre',1,true)
+   }else if(profile==='kuri'){
+     for(let j=-2;j<=2;j++)opening(F,col,j*a*.39,a*.326,lower,1.452,j===0?'fine':'mix',3)
+     const w=width(upper+1.55)
+     for(let j=-1;j<=1;j++)opening(F,col,j*w*.64,w*.532,upper,1.40,'fine',3)
+     brow(F,-a-.39,a+.39,H+2.146,1.116,true,dark)
+     opening(F,col,0,2.1,upper+2.04,1.02,'louvre',3)
+   }else if(profile==='pair'){
+     for(const k of [-1,1])opening(F,col,k*a*.509,a*.81,lower,1.288,k===1?'mix':'fine',max(2,round(a/.83)))
+     const w=width(upper+1.26)
+     if(w>.81)opening(F,col,0,min(w*1.65,2.33),upper,1.13,'paper',2)
+   }else if(profile==='tall'){
+     opening(F,col,0,1.80*a,H+.224,1.73,'fine',max(3,round(a*1.7)))
+     const w=width(upper+1.216)
+     if(w>.92)opening(F,col,0,min(2.93,1.76*w),upper,1.143,'mix',3)
+     brow(F,-A-.14,A+.14,2.938,1.127,true,col[2])
+   }else{
+     const w=a*.434
+     for(const j of [-1,0,1])opening(F,col,j*a*.626,w+(j?.018:.317),lower,1.36,
+       j===0?'fine':j<0?'shut':'louvre',j===0?2:1)
+     const b=width(upper+1.012)
+     if(b>.74)opening(F,col,0,min(1.77,1.7*b),upper,.94,'shut',2)
+     brow(F,-a*.96,a*.96,H+2.095,.84,false,dark)
+   }
+   // Air slot below the ridge, where the headroom allows it.
+   if(height>5.93&&profile!=='kuri'){
+     opening(F,col,0,.773,peak-1.812,.471,'louvre',1,true)
+   }
+   // Projecting cross ties and weathered clips. Retain the lower windows
+   // and the old reed screens, including the temple's own entrance.
+   if(principal){
+     for(const k of [-1,1]){
+       const x=k*(A-.268)
+       slab(F,wire,x-.046,x+.046,.386,.401,H-.203,H+.145,metal)
+       for(const t of [H-.145,H+.026])line(F,0x65584b,[x,.395,t],[x,.424,t],.018,metal,6)
+     }
+   }
+ }
+ // F12 · Inclined bundled reeds on the long wall. The two sides of the
+ // entry bay stay clear. The plinth and the lower bamboo are above grade.
+ function screen({P,A,L},side,col){
+   const n=max(3,round(2*L/1.86)),bay=2*L/n
+   const wall=(u,d,t)=>P(side*(A+d),u,t)
+   const count=1+(n>6?1:0)
+   for(let j=n-count;j<n;j++){
+     const a=-L+j*bay+.091,b=a+bay-.182
+     const top=1.63+rand()*.39
+     const F=(u,d,t)=>wall(u,.958-.283*t+d,t)
+     for(const u of [a,b]){
+       slab(wall,0x665d54,u-.1,u+.1,.712,.993,-.09,.29,'stone122')
+       line(F,col[1],[u,.012,.22],[u,.012,top+.18],.055,timber,7)
+     }
+     face(F,0x99774f,a,b,0,.23,top,reed)
+     const strips=ceil((b-a)/.021)
+     for(let i=0;i<strips;i++){
+       const x=a+(b-a)*i/strips,u=x+.014+jig(.006),t=top+jig(.061),d=.014+jig(.009)
+       quad(reed,pick(rope),F(x,d,.222),F(u,d,.222),F(u+.018,d,t),F(x+.018,d,t-.02))
+     }
+     for(const t of [.43,.91,top-.162]){
+       line(F,0x90734e,[a-.071,.062,t],[b+.071,.062,t],.037,timber,7)
+       for(const u of [a,b])for(const k of [-1,1])
+         line(F,0x3a4941,[u-.047,.097,t-.04*k],[u+.047,.097,t+.04*k],.009,metal)
+     }
+     line(F,0xcddbe3,[a,.086,top-.129],[b-.12,.086,top-.129],.016,snow,6,.007)
+   }
+ }
+ // A rare maintenance ladder, parallel to a snow-covered slope. The rails
+ // extend past the ridge. Its location on these particular houses is inferred.
+ function ladder({P,R,Y,pitch,H,depth},side,sign){
+   const B=(u,v,t)=>P(side*u,sign*(Y-.695+v),H+(R-u)*pitch+depth+.625+t)
+   for(const v of [-.235,.235]){
+     line(B,0x7d6852,[R+.161,v,0],[-.62,v,0],.052)
+     for(const u of [.14,R*.39,R*.72,R-.22])line(B,wire,[u,v,-.59],[u,v,-.021],.019,metal,6)
+   }
+   const n=ceil((R+.68)*hypot(1,pitch)/.358)
+   for(let j=0;j<n;j++){
+     const u=R+.064-(R+.669)*(j+.5)/n
+     line(B,0x967858,[u,-.256,.006],[u,.256,.006],.034,timber,6)
+   }
+ }
+ for(const roof of roofs){
+   const {h}=roof,recipe=designs[h.id]
+   if(!recipe||!h.steep)continue
+   const [profile,index,sign,rail,mat]=recipe,col=palettes[index]
+   reset(h.id,0x120e65)
+   const back=profile==='kuri'?profile:pick(['pair','loft','blinds','tall'].filter(x=>x!==profile))
+   front(roof,sign,profile,col,true)
+   front(roof,-sign,back,col,false)
+   if(rail)ladder(roof,rail,sign)
+   if(mat)screen(roof,mat,col)
+   report.primary.push({id:h.id,profile,back,sign,rail,mat,index})
+ }
+ flush()
+
+ // Background shells use their own polygon wall normals and roof heights,
+ // not the rectangular offsets of the custom houses. Match the upper
+ // apertures of baseValley() and keep all near-ground assignments intact.
+ for(const h of D.buildings){
+   if(!h.steep||h.custom)continue
+   const a=h.ridge_deg*PI/180,[x,y]=h.center,z=ground(x,y)+3.45,p=h.p
+   const offset=pt=>-(pt[0]-x)*sin(a)+(pt[1]-y)*cos(a)
+   const winding=Math.sign(p.reduce((r,[u,v],i)=>{const b=p[(i+1)%p.length];return r+u*b[1]-v*b[0]},0))
+   reset(h.id,0x6ab85)
+   const col=pick(palettes)
+   for(let j=0;j<p.length;j++){
+     const v=p[j],w=p[(j+1)%p.length],d=offset(v),e=offset(w)
+     if(d*e>=0)continue
+     const t=d/(d-e),l=hypot(w[0]-v[0],w[1]-v[1])
+     if(t<=.25||t>=.75||l<=5||abs(d-e)/l<.92)continue
+     const dx=(w[0]-v[0])/l,dy=(w[1]-v[1])/l
+     const F=(u,out,h)=>[v[0]+(l*t+u)*dx+out*winding*dy,v[1]+(l*t+u)*dy-out*winding*dx,z+h]
+     const peak=h.width*.61,slope=abs(d-e)/l*1.22
+     const side=min(l*t,l*(1-t),peak/slope)-.08
+     const mode=floor(rand()*4)
+     line(F,col[1],[-side,.135,.119],[side,.135,.119],.085)
+     for(const s of [-1,1]){
+       line(F,col[2],[s*side,.167,peak-side*slope-.126],[0,.167,peak-.126],.111)
+       const u=s*1.04
+       if(mode===0&&s<0||mode===1&&s>0){
+         face(F,col[1],u-.747,u+.747,.102,.32,1.498)
+         for(let i=0;i<7;i++){
+           const x=u-.734+.21*i
+           face(F,pick(col.slice(1)),x,x+.198,.116,.341,1.486)
+         }
+       }else if(mode===3)face(F,pick(paper),u-.744,u+.744,.088,.316,1.498,'paper122')
+       for(const q of [-1,0,1])face(F,col[0],u+.73*q-.041,u+.73*q+.041,.132,.286,1.534)
+       for(const y of [.311,1.523])line(F,col[0],[u-.824,.119,y],[u+.824,.119,y],.067)
+     }
+     const top=peak-1.29
+     if(top>2.42){
+       const w=.43+rand()*.24
+       face(F,col[0],-w,w,.043,top-.63,top)
+       for(let i=0;i<4;i++)face(F,col[1],-w,w,.053,top-.602+.15*i,top-.54+.15*i)
+     }
+     report.secondary.push({id:h.id,edge:j,mode,anchors:[
+       F(0,0,peak),F(-l*t,0,max(0,peak-1.22*abs(d))),F(l*(1-t),0,max(0,peak-1.22*abs(e)))]})
+   }
+ }
+ flush()
+ return report
 }
