@@ -1,3 +1,52 @@
+// Metric ENU. Heading is clockwise from north. Roll stays zero.
+function freeCamera(grid, ground) {
+  const {x0,y0,nx,ny,step}=grid
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
+  const pose={x:0,y:0,z:0,heading:0,tilt:0,height:0}
+  function place(x,y,z) {
+    // Keep interpolation inside the DEM, including along its last row.
+    pose.x=clamp(x,x0+step,x0+(nx-2)*step)
+    pose.y=clamp(y,y0+step,y0+(ny-2)*step)
+    const floor=ground(pose.x,pose.y)
+    pose.z=Math.max(floor+1.65,Math.min(1500,z))
+    pose.height=pose.z-floor
+  }
+  function reset([x,y,z],orbit,elevation,range) {
+    const d=range*Math.cos(elevation)
+    const east=x+Math.sin(orbit)*d,north=y+Math.cos(orbit)*d
+    place(east,north,Math.max(z+range*Math.sin(elevation),ground(east,north)+6))
+    pose.heading=Math.atan2(x-pose.x,y-pose.y)
+    pose.tilt=Math.atan2(z-pose.z,Math.hypot(x-pose.x,y-pose.y))
+  }
+  function look(dx,dy) {
+    pose.heading+=dx*.0035
+    pose.tilt=clamp(pose.tilt-dy*.0035,-1.55,1.55)
+  }
+  function move(forward,right,up) {
+    const {x,y,z,heading,tilt}=pose
+    const s=Math.sin(heading),c=Math.cos(heading),d=forward*Math.cos(tilt)
+    place(x+d*s+right*c,y+d*c-right*s,z+forward*Math.sin(tilt)+up)
+  }
+  function tick(keys,dt) {
+    const down=(a,b)=>Number(keys.has(a)||(b&&keys.has(b))||false)
+    const f=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')
+    const r=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')
+    const u=down('KeyE')-down('KeyQ')
+    const n=Math.hypot(f,r,u)
+    if(!n||dt<=0)return false
+    // Fine control between houses, faster travel above the valley.
+    const speed=clamp(5+pose.height*.36,6,63)*(down('ShiftLeft','ShiftRight')?3:1)
+    const d=speed*dt/n
+    move(f*d,r*d,u*d)
+    return true
+  }
+  function target(distance=1) {
+    const {x,y,z,heading,tilt}=pose,d=distance*Math.cos(tilt)
+    return [x+d*Math.sin(heading),y+d*Math.cos(heading),z+distance*Math.sin(tilt)]
+  }
+  return {pose,reset,look,move,tick,target}
+}
+
 const $=id=>document.getElementById(id)
 async function load(path) {
   const response=await fetch(path)
@@ -86,6 +135,9 @@ async function main(){
  function lighting(){climate.apply()}
  let mode='aerial',dirty=true,distance=0,playing=false,rate=1,keys=new Set(),drag=null
  let focus=[0,-301,0],orbit=-.31,elev=.56,zoom=808,yaw=0,pitch=.055,lastShadow=null
+ const flight=freeCamera(D.grid,ground)
+ function home(){flight.reset(focus,orbit,elev,zoom);dirty=true}
+ home()
  let shortWalk=false
  let route=D.route,lengths=[0],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
  for(let i=1;i<route.length;i++)lengths.push(lengths.at(-1)+dist(route[i],route[i-1]))
@@ -122,6 +174,7 @@ async function main(){
     focus=[...xy,ground(...xy)];zoom=range;elev=.52;orbit=-.55;pitch=.025;yaw=0
     if(i===4){orbit=-1.05;elev=.34}
     if(i===6){orbit=.16;elev=.32;focus=[0,-346,0];zoom=660}
+    home()
     if(i===1||i===4){
        const p=at(distance);yaw=Math.atan2(xy[0]-p[0],xy[1]-p[1])-bearing(distance);pitch=.16
     }
@@ -171,7 +224,7 @@ function toLane(id){
   selected=-1;distance=0;pitch=branch===walks.museum?.025:-.09;yaw=0
   const [x,y]=at(total*.55)
   focus=[x,y,ground(x,y)];orbit=-1.24;elev=.52;zoom=35
-  center=[x,y];scale=12
+  home();center=[x,y];scale=12
   switchMode('walk')
 }
 function toPorch(){toLane('porch')}
@@ -191,13 +244,22 @@ function porchHeight(d){
  }
  function stop(){audioScene.jump();playing=false;$('go').textContent='▶　Идти'}
  function switchMode(m){
+    if(m!==mode){
+       keys.clear();drag=null
+       if(document.pointerLockElement===canvas)document.exitPointerLock()
+    }
     stop();mode=m
+    $('flight').hidden=m!=='aerial'
+    $('position').hidden=m==='aerial'
+    $('progress').hidden=m==='aerial'
+    $('speed').hidden=m==='aerial'
+    backToStreet.hidden=m!=='walk'||!branch
     for(const id of ['aerial','walk','plan'])$(id).classList.toggle('on',m===id)
     const map=m==='plan'
     plane.hidden=!map;canvas.hidden=map;$('layers').hidden=!map||innerWidth<850||innerHeight<600
     $('conditions').hidden=map
-    $('guide').hidden=map||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
-    $('hint').textContent=m==='aerial'?'Тяните для вращения, Shift + мышь для сдвига. Колесо меняет расстояние. 1–7 выбирают вид. 8 ведёт к крыльцу Wada.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
+    $('guide').hidden=m!=='walk'||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
+    $('hint').textContent=m==='aerial'?'W/S — по взгляду, A/D — в стороны. Q/E — вниз и вверх. Shift ускоряет. Тяните мышью или кликните для захвата. Esc освобождает курсор. Колесо — вперёд и назад. R — вернуть вид, 1–7 — сменить, H — скрыть панели.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
     lastShadow=null;update()
  }
  function togglePlay(){
@@ -208,19 +270,21 @@ function porchHeight(d){
  }
  for(const id of ['aerial','walk','plan'])$(id).onclick=()=>switchMode(id)
  $('info').onclick=()=>{if(mode==='plan')$('layers').hidden=!$('layers').hidden;else $('guide').hidden=!$('guide').hidden}
+ $('home').onclick=home
  $('go').onclick=togglePlay;$('speed').onclick=()=>{rate=rate===1?3:rate===3?8:1;$('speed').textContent=rate+'×'}
  $('sun').oninput=lighting
  $('progress').max=total
  $('progress').oninput=()=>{distance=+$('progress').value;selected=-1;stop();yaw=0;pitch=.025
-   const xy=at(distance);focus=[...xy,ground(...xy)];if(mode==='plan')center=xy.slice();update()}
+   const xy=at(distance);focus=[...xy,ground(...xy)];home();if(mode==='plan')center=xy.slice();update()}
  function render(){
     audioScene.pose()
     if(mode==='plan'){draw();return}
     if(mode==='aerial'){
-       const d=zoom*Math.cos(elev)
-       camera.position.set(focus[0]+Math.sin(orbit)*d,focus[1]+Math.cos(orbit)*d,focus[2]+zoom*Math.sin(elev))
-       camera.position.z=Math.max(camera.position.z,ground(camera.position.x,camera.position.y)+6)
-       camera.lookAt(...focus)
+       const {x,y,z,height}=flight.pose
+       camera.position.set(x,y,z)
+       camera.lookAt(...flight.target())
+       const text=Math.round(height)+' м над землёй'
+       if($('height').textContent!==text)$('height').textContent=text
     }else{
        const [x,y]=at(distance),a=bearing(distance)+yaw
        const h=shortWalk?porchHeight(distance):(roadZ(distance-.6)+roadZ(distance)*2+roadZ(distance+.6))/4
@@ -230,10 +294,12 @@ function porchHeight(d){
        camera.lookAt(x+Math.sin(a),y+Math.cos(a),camera.position.z+Math.tan(theta))
     }
     pathDrape.visible=marker.visible=mode==='aerial'&&$('showLine').checked
-    marker.position.set(...at(distance).slice(0,2),roadZ(distance)+2);marker.scale.setScalar(Math.max(1,zoom*.009))
+    marker.position.set(...at(distance).slice(0,2),roadZ(distance)+2);marker.scale.setScalar(Math.max(.45,flight.pose.height*.016))
     world.fog.density=mode==='aerial'?.00081:distance>1500?.0015:.0026
-    const center=mode==='aerial'?focus:camera.position.toArray()
-    const size=mode==='aerial'?Math.max(108,Math.min(700,zoom*.84)):104
+    const range=Math.min(1050,flight.pose.height/Math.max(.4,-Math.sin(flight.pose.tilt)))
+    const center=mode==='aerial'?flight.target(range):camera.position.toArray()
+    if(mode==='aerial')center[2]=ground(center[0],center[1])
+    const size=mode==='aerial'?Math.max(108,Math.min(700,range*.84)):104
     if(!lastShadow||dist(center,lastShadow)>size*.22||Math.abs(size-lastShadow[3])>size*.21){
        lastShadow=[...center,size]
        sun.target.position.set(...center);sun.position.set(center[0]-540,center[1]-255,center[2]+690)
@@ -311,15 +377,29 @@ function porchHeight(d){
     if(mode==='plan'){
       const a=locate(x,y);scale=Math.min(14,Math.max(.32,scale*f));const b=locate(x,y)
       center=center.map((v,i)=>v+a[i]-b[i])
-    }else if(mode==='aerial')zoom=Math.max(35,Math.min(1430,zoom/f))
+    }else if(mode==='aerial')flight.move(Math.log(f)*Math.max(5,flight.pose.height*.85),0,0)
     else{camera.fov=Math.max(26,Math.min(85,camera.fov/f));camera.updateProjectionMatrix()}
     dirty=true
  }
  $('plus').onclick=()=>zoomBy(1.45);$('minus').onclick=()=>zoomBy(1/1.45)
  for(const c of [plane,canvas]){
     c.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-Math.sign(e.deltaY)*.14),e.clientX,e.clientY)}
-    c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}
-    c.onpointerup=e=>{if(mode==='plan'&&drag&&dist(drag,[e.clientX,e.clientY])<4)pick(e.clientX,e.clientY);drag=null}
+    c.onpointerdown=e=>{
+       if(document.pointerLockElement===canvas)return
+       drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)
+    }
+    c.onpointerup=e=>{
+       const click=drag&&dist(drag,[e.clientX,e.clientY])<4
+       drag=null
+       if(mode==='plan'&&click)pick(e.clientX,e.clientY)
+       c.dataset.mouseClick=click&&e.button===0&&e.pointerType==='mouse'?'1':'0'
+    }
+    c.onclick=()=>{
+       if(mode!=='aerial'||c.dataset.mouseClick!=='1'||document.pointerLockElement)return
+       const fallback=()=>{$('lookHint').textContent='тяните мышью для обзора'}
+       if(!c.requestPointerLock){fallback();return}
+       try{c.requestPointerLock()?.catch(fallback)}catch{fallback()}
+    }
     c.onlostpointercapture=()=>drag=null
     c.onpointermove=e=>{
        if(mode==='plan'){
@@ -332,13 +412,25 @@ function porchHeight(d){
        if(mode==='plan'){center[0]-=x/scale;center[1]+=y/scale}
        else if(mode==='aerial'){
          if(e.shiftKey){
-           focus[0]+=zoom*(x*Math.cos(orbit)-y*Math.sin(orbit))*.0014
-           focus[1]+=zoom*(-x*Math.sin(orbit)-y*Math.cos(orbit))*.0014
-         }else{orbit+=x*.006;elev=Math.max(.07,Math.min(1.56,elev+y*.005))}
+           const step=Math.max(5,flight.pose.height)*.0015
+           flight.move(0,-x*step,y*step)
+         }else flight.look(x,y)
        }else{yaw+=x*.004;pitch=Math.max(-1.32,Math.min(1.32,pitch-y*.004))}
        dirty=true
     }
  }
+ document.addEventListener('pointerlockchange',()=>{
+   drag=null
+   $('lookHint').textContent=document.pointerLockElement===canvas?'Esc — отпустить мышь':'мышь — обзор'
+   if(document.pointerLockElement!==canvas)keys.clear()
+   else if(mode!=='aerial')document.exitPointerLock()
+ })
+ document.addEventListener('mousemove',e=>{
+   if(mode==='aerial'&&document.pointerLockElement===canvas){
+      flight.look(e.movementX,e.movementY);dirty=true
+   }
+ })
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()})
  function advance(ds){
     const oldStation=distance
     selected=-1
@@ -348,21 +440,26 @@ function porchHeight(d){
  addEventListener('keydown',e=>{
     if(e.target.type==='range'&&e.code.startsWith('Arrow'))return
     if(e.ctrlKey||e.altKey||e.metaKey)return
-    keys.add(e.code);if(e.repeat)return
+    if(e.repeat)return
+    keys.add(e.code)
+    if(mode==='aerial'&&e.code.startsWith('Arrow'))e.preventDefault()
     if(e.code==='KeyN')$('flurries').click()
     if(e.code==='KeyG')togglePlay()
     if(e.code==='KeyV')$('sound').click()
     if(e.code==='Digit8')toPorch()
     if(e.code==='Digit9')toLane('museum')
     if(e.code==='Digit0')toLane('house')
-    if(e.code==='Escape'&&branch)backToStreet.click()
+    if(e.code==='Escape'&&mode==='walk'&&branch)backToStreet.click()
     if(e.code==='KeyM')switchMode(mode==='plan'?'aerial':'plan')
     if(e.code==='KeyH')for(const el of document.querySelectorAll('header,footer,#guide:not([hidden]),aside:not([hidden]),[data-hide]')){
        if(el.hidden){el.hidden=false;delete el.dataset.hide}else{el.hidden=true;el.dataset.hide='1'}
     }
-    if(e.code==='KeyR'){yaw=0;pitch=.025;dirty=true}
+    if(e.code==='KeyR'){if(mode==='aerial')home();else{yaw=0;pitch=.025;dirty=true}}
     if(/^Digit[1-7]$/.test(e.code))go(+e.code.at(-1)-1)
-    if(['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code)){stop();if(mode!=='walk')switchMode('walk')}
+    if(mode!=='aerial'&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code)){
+       if(mode!=='walk'){switchMode('walk');keys.add(e.code)}
+       else stop()
+    }
  })
  addEventListener('keyup',e=>keys.delete(e.code));onblur=()=>{keys.clear();stop()}
  function resize(){
@@ -766,9 +863,9 @@ const sound = (()=>{
   let context, output, on=false, timer, movement=0, seek=true, failed=false
   function pose(){
     if(!on||!output)return
-    const [x,y]=at(distance)
+    const [x,y]=mode==='aerial'?[flight.pose.x,flight.pose.y]:at(distance)
     const line=branch===walks.porch?'porch':branch===walks.museum?'museum':branch===walks.house?'house':'main'
-    const state=locate({line,x,y,d:distance,heading:bearing(distance)+yaw,
+    const state=locate({line,x,y,d:distance,heading:mode==='aerial'?flight.pose.heading:bearing(distance)+yaw,
       delta:mode==='walk'?movement:0,speed:rate*(keys.has('ShiftLeft')?2:1),seek,
       level:(mode==='walk'?1:.35)*Number(volume.value)/100})
     movement=0;seek=false
@@ -1128,7 +1225,9 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
     const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed);last=now
     const animate=climate.tick(elapsed)
     const input=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
-    if(playing||input)advance((playing?1:input)*dt*(shortWalk?(distance>14?.68:1.04):1.55)*rate*(keys.has('ShiftLeft')?2:1))
+    if(mode==='aerial'){
+       if(flight.tick(keys,dt))dirty=true
+    }else if(mode==='walk'&&(playing||input))advance((playing?1:input)*dt*(shortWalk?(distance>14?.68:1.04):1.55)*rate*(keys.has('ShiftLeft')?2:1))
     if(dirty){render();dirty=false}else if(animate)climate.draw(false)
     requestAnimationFrame(frame)
  }
