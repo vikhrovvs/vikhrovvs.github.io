@@ -10,7 +10,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&amp;family=Onest:wght@600&amp;display=swap">
 <link rel="stylesheet" href="../project-nav.css">
-<link rel="stylesheet" href="./viewer.css?v=110">
+<link rel="stylesheet" href="./viewer.css?v=111">
 </head>
 <body class="pending">
 <canvas id="view"></canvas><canvas id="map" hidden></canvas>
@@ -18,9 +18,11 @@
 <div class="project-heading">
 <a class="projects-back" href="../">← Проекты</a>
 <h1>Сиракава-го <span lang="ja">白川郷</span></h1>
-<small id="tag">Огимати · R1.10</small><a class="gallery" href="./gallery.html">Галерея</a>
+<small id="tag">Огимати · R1.11</small><a class="gallery" href="./gallery.html">Галерея</a>
 </div>
-<nav><button id="aerial">Долина</button><button id="walk">Прогулка</button><button id="plan">Карта</button><button id="info" aria-label="Подсказки и слои карты">?</button></nav>
+<nav><button id="aerial">Долина</button><button id="walk">Прогулка</button><button id="plan">Карта</button><button id="sound" type="button" aria-pressed="false" aria-keyshortcuts="V" title="Включить звук · V">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg>Звук</button>
+<span id="soundStatus" role="status"></span><button id="info" aria-label="Подсказки и слои карты">?</button></nav>
 </header>
 <aside id="layers" hidden>
 <h3>Слои карты</h3>
@@ -31,6 +33,9 @@
 <div class="row"><button id="plus">＋</button><button id="minus">−</button><button id="reset">Вся долина</button></div>
 <p id="meta">Выберите здание на карте</p><small id="coords"></small></aside>
 <div id="guide"><div id="hint">Тяните мышью для обзора. Колесо меняет расстояние. Выберите остановку внизу.</div>
+<label id="mix">Звук<input type="range" min="0" max="100" value="70" id="volume" aria-label="Громкость звука"></label>
+<small id="audioNote">Стерео · синтез</small>
+<small>V — звук. В прогулке вода слышна со стороны канала. На карте и сверху звук тише.</small>
 <label id="light">Свет<input id="sun" type="range" min="0" max="100" value="47"></label>
 <label id="legend"><input id="showLine" type="checkbox" checked>Маршрут по долине</label>
 <small>Deai-bashi · 107 м. Дом Wada · 22,3 × 12,8 м. Фасады, снег и русло у Wada условны.</small>
@@ -41,6 +46,6 @@
 <div id="credit">Обработка SHIRAKAWA · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="./osm.json?v=110" download>Данные ODbL</a> · 出典：<a href="https://github.com/gsi-cyberjapan/optimal_bvmap">国土地理院最適化ベクトルタイル</a> · <a href="https://maps.gsi.go.jp/help/use.html">地理院タイル</a></div>
 <div id="loading" role="status"><span>Загружаем долину…</span></div>
 <noscript>Для прогулки включите JavaScript.</noscript>
-<script type="module" src="./viewer.js?v=110"></script>
+<script type="module" src="./viewer.js?v=111"></script>
 </body>
 </html>

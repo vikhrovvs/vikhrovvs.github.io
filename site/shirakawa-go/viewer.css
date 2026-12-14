@@ -74,3 +74,13 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
   #guide,aside{top:65px;max-height:calc(100dvh - 170px)}
   footer{bottom:38px;padding:5px 8px}
 }
+
+#sound{display:inline-flex;align-items:center;gap:6px}
+#sound:not(.on) .waves,#sound.on .mute{display:none}
+#soundStatus{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#mix{margin-bottom:3px}
+#volume{width:0;min-width:40px;flex:1}
+#audioNote{margin:0 0 5px}
+@media(max-width:640px){nav button{padding:7px 8px}nav{max-width:100%;gap:0}}
+@media(max-width:395px){nav button{font-size:13px;padding:7px 6px}#sound{gap:3px}}
+@media(max-width:345px){#sound svg{display:none}}
