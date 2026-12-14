@@ -1,3 +1,186 @@
+async function pathGeometry121(T){
+ if(typeof DecompressionStream==='undefined')return []
+ try{
+   const r=await fetch('./cut-121.bin')
+   if(!r.ok||!r.body)throw Error('Missing cut')
+   const raw=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+   return unpackCut(T,raw)
+ }catch(e){console.warn('Wada path fallback',e);return []}
+}
+function unpackCut(T,raw){
+ const view=new DataView(raw),layers=[]
+ let i=0
+ function take(count){const j=i;i+=count;return raw.slice(j,i)}
+ for(const name of ['cut','plinth','clumps','grit']){
+   const n=view.getUint32(i,true),m=view.getUint32(i+4,true)
+   if(n<3||m%3||n>250000||m>1000000)throw Error('Invalid edge layer')
+   const origin=[8,12,16].map(k=>view.getFloat32(i+k,true))
+   i+=20
+   const xyz=Float32Array.from(new Int16Array(take(n*6)),(v,j)=>origin[j%3]+v/4000)
+   const colors=new Uint8Array(take(n*3))
+   const ix=new Uint32Array(take(m*4))
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.BufferAttribute(xyz,3))
+   geo.setAttribute('color',new T.BufferAttribute(colors,3,true))
+   geo.setIndex(new T.BufferAttribute(ix,1));geo.computeVertexNormals()
+   const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:name==='grit'?.77:.95})
+   const mesh=new T.Mesh(geo,mat)
+   mesh.name='Wada path · '+name
+   mesh.receiveShadow=true;mesh.castShadow=true;layers.push(mesh)
+ }
+ if(i!==raw.byteLength)throw Error('Unexpected cut length')
+ return layers
+}
+// Night fill attenuated by distance to snow and two paper apertures.
+// Coordinates follow the same ENU light cards as in the Blender master.
+function glow121(T,world){
+ const dusk={value:1},done=new Set()
+ for(const o of world.children){
+   if(!o.isMesh||done.has(o.material))continue
+   const timber=['wood','reed','endgrain','crossgrain'].includes(o.name)
+   const road=['paving','packed'].includes(o.name)
+   const edge=o.name.startsWith('Wada path')
+   if(!timber&&!edge&&!road)continue
+   const m=o.material,prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+   done.add(m)
+   m.customProgramCacheKey=()=>key+'-bounced-'+o.name
+   m.onBeforeCompile=function(s,renderer){
+     prior.call(this,s,renderer)
+     s.uniforms.night121=dusk
+     s.vertexShader='varying vec3 q121;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nq121=position;')
+     s.fragmentShader=`varying vec3 q121;
+ uniform float night121;
+ float bounce121(vec3 l,vec2 size){
+   vec3 r=vec3(l.x,max(abs(l.y)-size.x,0.),max(abs(l.z)-size.y,0.));
+   return smoothstep(-.3,.14,l.x)/(1.+dot(r,r)*1.6);
+ }
+ float hash121(vec2 p){
+   vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
+   v+=dot(v,v.yzx+33.33);
+   return fract((v.x+v.y)*v.z);
+ }
+ float noise121(vec2 p){
+   vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+   return mix(mix(hash121(i),hash121(i+vec2(1,0)),f.x),
+              mix(hash121(i+vec2(0,1)),hash121(i+1.),f.x),f.y);
+ }
+ `+s.fragmentShader.replace('#include <opaque_fragment>',`
+   float near121=1.-smoothstep(15.,43.,distance(cameraPosition,q121));
+   if(near121>.001){
+     vec3 w=q121;
+     float light121=bounce121(vec3(127.41,-232.29,-6.02)-w,vec2(.81,.8))+
+       bounce121(vec3(128.17,-219.31,-5.95)-w,vec2(.81,.76));
+     ${timber?`
+     vec2 st121=vec2(dot(w.xy,vec2(.91,1.)),w.z);
+     float ripple=noise121(st121*vec2(5.,2.7));
+     float fibre=noise121(st121*vec2(202.,4.7)+ripple*3.);
+     float shelter121=.54+.46*smoothstep(-7.8,-5.9,w.z);
+     outgoingLight+=night121*(vec3(.0068,.0106,.0177)*shelter121+
+       vec3(.109,.041,.013)*light121)*near121;
+     outgoingLight*=1.+near121*(.27*(ripple-.5)+.21*(fibre-.5)*(1.-smoothstep(.002,.021,fwidth(st121.x))));
+     `:`
+     float mottled=noise121(w.xy*4.2)*.7+noise121(w.xy*23.)*.3;
+     float grain=noise121(w.xy*172.);
+     float fade=1.-smoothstep(.002,.015,length(fwidth(w.xy)));
+     ${road?`
+       float here=1.-smoothstep(5.2,6.6,length(w.xy-vec2(122.55,-236.3)));
+       here*=.14+.62*smoothstep(-236.3,-232.35,w.y);
+       float crystal=.46*noise121(w.xy*3.1)+.26*noise121(w.xy*22.)+.28*noise121(w.xy*78.);
+       float stroke=mix(noise121(w.xy*vec2(4.,88.)),noise121(w.xy*vec2(71.,3.1)),mottled);
+       float ice121=smoothstep(.35,.68,crystal);
+       outgoingLight*=mix(1.,(.74+.63*ice121)*(.88+.24*stroke),here);
+     `:''}
+
+     outgoingLight*=1.+near121*((mottled-.5)*.24+fade*(grain-.5)*.23);
+     outgoingLight+=near121*light121*night121*vec3(.16,.055,.012);
+     `}
+   }
+   #include <opaque_fragment>`)
+   }
+ }
+ return day=>{dusk.value=1.-day}
+}
+// Frozen 60 Hz simulation. No integration with saves, no cross-tab state.
+function roofEvent(T,world,data){
+ const {origin:o,right:r,out:w,rate,body,frame}=data
+ const decode=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)
+ data.first=Math.min(...body.map(b=>b[3]))
+ const path=decode(data.flight),bed=decode(data.base),field=decode(data.height)
+ const place=(v,d,h)=>[o[0]+v*r[0]+d*w[0],o[1]+v*r[1]+d*w[1],o[2]+h]
+ const material=new T.MeshStandardMaterial({color:0xe1ecf5,roughness:.92})
+ const clods=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),material,body.length)
+ const tmp=new T.Object3D(),indices=[],pos=[],colors=[]
+ clods.frustumCulled=false
+ clods.name='Museum · sliding snow'
+ const g=new T.BufferGeometry()
+ for(let i=0;i<49;i++)for(let j=0;j<61;j++){
+   const k=i*61+j
+   pos.push(...place(1.3+i*.05,j*.05,bed[k]*.0001))
+   colors.push(1,1,1)
+   // Exclude surfaces outside the footprint, in particular the pail at the door.
+   if(i&&j&&[k-62,k-61,k-1,k].some(q=>field[(frame.length-1)*bed.length+q]>0))
+     indices.push(k-62,k-61,k-1,k-61,k,k-1)
+ }
+ g.setIndex(indices)
+ const p=new T.Float32BufferAttribute(pos,3),c=new T.Float32BufferAttribute(colors,3)
+ g.setAttribute('position',p);g.setAttribute('color',c)
+ const pile=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}))
+ pile.name='Museum · fresh deposit'
+ pile.frustumCulled=false
+ world.add(clods,pile)
+ const heading=Math.atan2(r[1],r[0])
+ let previous=-2,elapsed=0,running=false,seen=false
+ function pose(t){
+   const f=Math.max(0,Math.min(179.99,t*rate)),lo=Math.floor(f),frac=f-lo
+   let count=0
+   for(let i=0;i<body.length;i++){
+     const [v,h,leave,land,spin]=body[i]
+     if(t>=land)continue
+     const k=2*(lo*body.length+i),l=k+body.length*2
+     const d=(path[k]*(1-frac)+path[l]*frac)*.001,z=(path[k+1]*(1-frac)+path[l+1]*frac)*.001
+     tmp.position.set(...place(v,d,z))
+     const air=Math.max(0,t-leave)
+     tmp.rotation.set(.904+air*spin,air*spin*.41,heading+air*spin*.17,'ZYX')
+     tmp.scale.set(.043,.064,h*.61)
+     tmp.updateMatrix();clods.setMatrixAt(count++,tmp.matrix)
+   }
+   clods.count=count;clods.instanceMatrix.needsUpdate=true
+   clods.visible=count>0
+   let sample=-1
+   while(sample+1<frame.length&&frame[sample+1]<=f)sample++
+   pile.visible=sample>=0
+   if(sample!==previous&&sample>=0){
+     for(let k=0;k<bed.length;k++){
+       const rise=field[sample*bed.length+k]*.0001
+       const edge=Math.min(1,rise*24)
+       p.setZ(k,pos[k*3+2]+rise-.009*(1-edge))
+       const rough=.96+.032*Math.sin(17*k+Math.cos(k*11))
+       const shade=rough*(.68+.32*edge)
+       c.setXYZ(k,.81*shade,.88*shade,.97*shade)
+     }
+     p.needsUpdate=true;c.needsUpdate=true
+     g.computeVertexNormals()
+   }
+   previous=sample
+ }
+ function play(replay=false){
+   if(seen&&!replay)return
+   seen=true;running=true;elapsed=replay?-.85:0
+   pose(0)
+ }
+ function tick(dt,audio,camera){
+   if(!running)return false
+   const old=elapsed
+   elapsed+=Math.min(.1,dt)
+   if(old<.24&&elapsed>=.24)audio.rush(camera,place(2.55,0,4.1),false)
+   if(old<data.first&&elapsed>=data.first)audio.rush(camera,place(2.55,1.42,.25),true)
+   pose(Math.max(0,elapsed))
+   if(elapsed>=2.12)running=false
+   return true
+ }
+ pose(0)
+ return {play,tick,pose,clods,pile}
+}
 // West apron at Wada. Precomputed sky visibility in the original roof frame.
 // Apply it to the receiving snow only. Emissive windows retain their radiance.
 function skyUnderEave(T,world){
@@ -407,12 +590,23 @@ void main(){
     vec2 uv=reflected.xy/max(.001,reflected.w)*.5+.5;
     vec2 n=mat2(viewMatrix[0].xy,viewMatrix[1].xy)*grad;
     // At low grazing angles the surface normal mainly shifts the vertical image.
-    uv+=vec2(n.x*.39,-dot(grad,normalize(eye.xy+vec2(.0001)))*.68);
+    uv+=vec2(n.x*.39,-dot(grad,normalize(eye.xy+vec2(.0001)))*.68)*(pond?.65:1.);
     vec2 inset=min(uv,1.-uv);
     float valid=smoothstep(0.,.042,min(inset.x,inset.y))*step(.001,reflected.w);
     float err=abs(planeHeight-P.z);
     valid*=1.-smoothstep(.18+.006*dist,1.55+.04*dist,err);
     vec3 scenery=textureLod(mirrorMap,clamp(uv,.001,.999),lod).rgb;
+    if(pond){
+      // Integrate an elliptical cone over the reflected aperture.
+      vec2 pen=vec2(.0028,.0068)*(1.+.65*longWave.x);
+      float mip=min(5.,lod+.96);
+      vec3 blur=.32*textureLod(mirrorMap,uv,mip).rgb;
+      for(int j=0;j<6;j++){
+        float a=float(j)*1.04719755;
+        blur+=.113333*textureLod(mirrorMap,uv+pen*vec2(cos(a),sin(a)),mip).rgb;
+      }
+      scenery=mix(scenery,blur,.92);
+    }
     env=mix(env,scenery,valid*quality);
   }
   float contact=smoothstep(pond?.48:.01,pond?1.7:river?3.:.17,edge);
@@ -426,7 +620,9 @@ void main(){
     vec3 L=normalize(lampPos-P);
     vec3 halfV=normalize(L+view);
     vec2 sep=halfV.xy-N.xy;
-    float glint=exp(-dot(sep,sep)*680.);
+    vec2 ax=normalize(view.xy+vec2(.0001));
+    float vx=dot(ax,sep),vy=dot(vec2(-ax.y,ax.x),sep);
+    float glint=.56*exp(-vx*vx*395.-vy*vy*495.)+.18*exp(-dot(sep,sep)*138.);
     color+=vec3(1.,.38,.074)*glint*(.82-.51*day)*contact;
   }
   float sparkle=pow(max(0.,dot(R,normalize(vec3(-.54,-.255,.69)))),190.);
@@ -504,12 +700,14 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=118'),
+   import('./three.module.min.js'),import('./mesh.js?v=121'),
    load('./osm.json?v=118'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
  D.compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
- const fullEave=await fetchEave(T,D.compact)
+ const [fullEave,edges121,releaseData]=await Promise.all([
+   fetchEave(T,D.compact),pathGeometry121(T),load('./release-28.json')])
+ D.cut121=edges121.length>0
  D.fullEave=Boolean(fullEave)
  const canvas=$('view'),plane=$('map'),ctx=plane.getContext('2d')
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
@@ -1302,7 +1500,7 @@ function porchHeight(d){
     plane.hidden=!map;canvas.hidden=map;$('layers').hidden=!map||innerWidth<850||innerHeight<600
     $('conditions').hidden=map
     $('guide').hidden=m!=='walk'||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
-    $('hint').textContent=m==='aerial'?'W/S — по взгляду, A/D — в стороны. Q/E — вниз и вверх. Shift ускоряет. Тяните мышью или кликните для захвата. Esc освобождает курсор. Колесо — вперёд и назад. R — вернуть вид, 1–7 — сменить, H — скрыть панели.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
+    $('hint').textContent=m==='aerial'?'W/S — по взгляду, A/D — в стороны. Q/E — вниз и вверх. Shift ускоряет. Тяните мышью или кликните для захвата. Esc освобождает курсор. Колесо — вперёд и назад. R — вернуть вид, 1–7 — сменить, H — скрыть панели.':'Идите по маршруту клавишами W и S. Мышь — обзор, F — следы под ногами, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
     lastShadow=null;update()
  }
  function togglePlay(){
@@ -1332,9 +1530,13 @@ function porchHeight(d){
        const [x,y]=at(distance),a=bearing(distance)+yaw
        const h=shortWalk?porchHeight(distance):(roadZ(distance-.6)+roadZ(distance)*2+roadZ(distance+.6))/4
        camera.position.set(x,y,h+(shortWalk?1.60:1.62))
+       if(footView27){
+         const behind=Math.max(0,distance-.77),p=at(behind)
+         camera.position.set(p[0],p[1],roadZ(behind)+.94)
+       }
        const tilt=shortWalk?0:Math.max(-.37,Math.min(.37,Math.atan2(roadZ(distance+7)-h,7)))
-       const theta=Math.min(1.48,Math.max(-1.48,pitch+tilt))
-       camera.lookAt(x+Math.sin(a),y+Math.cos(a),camera.position.z+Math.tan(theta))
+       const theta=Math.min(1.48,Math.max(-1.48,pitch+tilt-(footView27?1.09:0)))
+       camera.lookAt(camera.position.x+Math.sin(a),camera.position.y+Math.cos(a),camera.position.z+Math.tan(theta))
     }
     pathDrape.visible=marker.visible=mode==='aerial'&&$('showLine').checked
     marker.position.set(...at(distance).slice(0,2),roadZ(distance)+2);marker.scale.setScalar(Math.max(.45,flight.pose.height*.016))
@@ -1477,7 +1679,9 @@ function porchHeight(d){
  function advance(ds){
     const oldStation=distance
     selected=-1
-    distance=Math.max(0,Math.min(total,distance+ds));audioScene.move(distance-oldStation);if(distance>=total&&shortWalk){stop();yaw=0;pitch=-.08}else if(distance>=total){stop();yaw=Math.atan2(-142,-470)-bearing(distance);pitch=-.19}
+    distance=Math.max(0,Math.min(total,distance+ds));if(distance>=total&&shortWalk){stop();yaw=0;pitch=-.08}else if(distance>=total){stop();yaw=Math.atan2(-142,-470)-bearing(distance);pitch=-.19}
+    if(branch===walks.museum&&oldStation<.55&&distance>=.55)avalanche.play()
+    audioScene.move(contacts27(oldStation,distance))
     update()
  }
  addEventListener('keydown',e=>{
@@ -1490,6 +1694,9 @@ function porchHeight(d){
     if(e.code==='KeyN')$('flurries').click()
     if(e.code==='KeyG')togglePlay()
     if(e.code==='KeyV')$('sound').click()
+    if(e.code==='KeyF'&&mode==='walk'){
+      footView27=!footView27;pitch=0;yaw=0;dirty=true
+    }
     if(e.code==='Digit8')toPorch()
     if(e.code==='Digit9')toLane('museum')
     if(e.code==='Digit0')toLane('house')
@@ -1498,6 +1705,7 @@ function porchHeight(d){
     if(e.code==='KeyH')for(const el of document.querySelectorAll('header,footer,#guide:not([hidden]),aside:not([hidden]),[data-hide]')){
        if(el.hidden){el.hidden=false;delete el.dataset.hide}else{el.hidden=true;el.dataset.hide='1'}
     }
+    if(e.code==='KeyR'&&mode==='aerial'&&shotHome?.[0]===waterViews['roof-slide'][0])avalanche.play(true)
     if(e.code==='KeyR'){if(mode==='aerial')home();else{yaw=0;pitch=.025;dirty=true}}
     if(/^Digit[1-7]$/.test(e.code))go(+e.code.at(-1)-1)
     if(mode!=='aerial'&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code)){
@@ -1513,7 +1721,351 @@ function porchHeight(d){
     plane.style.width=innerWidth+'px';plane.style.height=innerHeight+'px'
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();dirty=true
  }
-const audioScene=(()=>{
+// R2.7. A session owns only changed ENU cells. The six kernels per foot
+// come from the R2.6 solver. Interpolation after overlapping steps is a
+// display approximation, independent of the scene's saved snow state.
+function makeTracks27(T,world,D,ground,stamps){
+ const {floor,ceil,abs,min,max,hypot}=Math
+ const pitch=stamps.pitch_mm/1000,N=24,tile=N*pitch,span=256
+ const clamp=x=>max(0,min(1,x)),mix=(a,b,t)=>a+(b-a)*t
+ const id=(x,y)=>x*131072+y,tiles=new Map(),active=new Map()
+ const cover=new Uint8Array(span*span)
+ const mask=new T.DataTexture(cover,span,span,T.RedFormat)
+ mask.minFilter=mask.magFilter=T.NearestFilter
+ mask.generateMipmaps=false
+ mask.needsUpdate=true
+ const origin=new T.Vector2()
+ const bins=new Map(),patchMaterials=new Map()
+ let installed=false,clock=0,sequence=0,version=0,displayed=-1,epoch=-1
+ let last=null
+ const kinds={paving:'snow',packed:'snow',slab:'bridge',wood:'wood',crossgrain:'wood',
+   bankRock:'sett',stone:'sett',river:'water',stream:'water',pond:'water',channel:'water'}
+ // Match the exact packed surface with an indexed relief patch. All other
+ // shading code (including the road noise) runs unchanged on the replacement.
+ function materialPair(material){
+   if(patchMaterials.has(material))return
+   const base=material.onBeforeCompile,prior=material.customProgramCacheKey()
+   const copy=material.clone()
+   copy.onBeforeCompile=base
+   copy.customProgramCacheKey=()=>prior
+   copy.polygonOffset=true
+   copy.polygonOffsetFactor=-.2
+   copy.polygonOffsetUnits=-1
+   patchMaterials.set(material,copy)
+   material.customProgramCacheKey=()=>prior+'-step27'
+   material.onBeforeCompile=function(shader,renderer){
+     base.call(this,shader,renderer)
+     shader.uniforms.contactMask={value:mask}
+     shader.uniforms.contactOrigin={value:origin}
+     const vary='varying vec2 contactPoint;\n'
+     shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',
+       '#include <begin_vertex>\ncontactPoint=position.xy;')
+     shader.fragmentShader=vary+'uniform sampler2D contactMask; uniform vec2 contactOrigin;\n'+
+       shader.fragmentShader.replace('#include <color_fragment>',
+         '#include <color_fragment>\nvec2 tileUV=(contactPoint-contactOrigin)/'+(span*tile).toFixed(6)+';\n'+
+         // Leave a subpixel overlap at the outer edge only. With MSAA the
+         // discard decision applies to a whole pixel while the tile edge
+         // covers individual samples, which would expose the underlying DEM.
+         'vec2 pad27=min(vec2(.00012),.86*fwidth(tileUV)+.000003);\n'+
+         'if(all(greaterThanEqual(tileUV,vec2(0.)))&&all(lessThan(tileUV,vec2(1.)))&&texture2D(contactMask,tileUV).r>.5){\n'+
+         ' vec2 cross27=vec2(pad27.x,-pad27.y);\n'+
+         ' if(texture2D(contactMask,tileUV+pad27).r>.5&&texture2D(contactMask,tileUV-pad27).r>.5&&\n'+
+         '    texture2D(contactMask,tileUV+cross27).r>.5&&texture2D(contactMask,tileUV-cross27).r>.5)discard;\n}')
+   }
+   material.needsUpdate=true
+ }
+ function install(){
+   if(installed)return
+   installed=true
+   // Only the two designated road meshes are deformable. Other horizontal
+   // faces participate solely as vetoes. All batches use world coordinates.
+   for(const mesh of world.children){
+     const kind=kinds[mesh.name]
+     if(!kind||!mesh.isMesh)continue
+     if(kind==='snow')materialPair(mesh.material)
+     const {position,color}=mesh.geometry.attributes,idx=mesh.geometry.index?.array
+     const v=position.array
+     for(let j=0;j<(idx?idx.length:position.count);j+=3){
+       const i=idx?3*idx[j]:j*3,k=idx?3*idx[j+1]:i+3,l=idx?3*idx[j+2]:i+6
+       const x=v[i],y=v[i+1],z=v[i+2],a=v[k]-x,b=v[k+1]-y,c=v[l]-x,d=v[l+1]-y
+       const det=a*d-b*c
+       if(abs(det)<(kind==='wood'?.00042:1e-7))continue
+       if(kind!=='snow'&&(z>ground(x,y)+.83||z<ground(x,y)-.62))continue
+       const lowX=floor(x+min(0,a,c)),highX=floor(x+max(0,a,c))
+       const lowY=floor(y+min(0,b,d)),highY=floor(y+max(0,b,d))
+       if((highX-lowX+1)*(highY-lowY+1)>4096)continue
+       const type=mesh.name==='paving'&&color.array[i+1]<.25?'asphalt':kind
+       const f={x,y,z,ax:d/det,ay:-c/det,bx:-b/det,by:a/det,dz:v[k+2]-z,ez:v[l+2]-z,
+         type,material:mesh.material,rgb:color?.array,index:i}
+       for(let p=lowX;p<=highX;p++)for(let q=lowY;q<=highY;q++){
+         const key=id(p,q)
+         let bin=bins.get(key)
+         if(!bin){bin=[];bins.set(key,bin)}
+         bin.push(f)
+       }
+     }
+   }
+ }
+ function support(x,y,check=true){
+   const bin=bins.get(id(floor(x),floor(y)))
+   if(!bin)return null
+   let top=-Infinity,best,obstacle=-Infinity,block
+   for(const f of bin){
+     const dx=x-f.x,dy=y-f.y,u=f.ax*dx+f.ay*dy,v=f.bx*dx+f.by*dy
+     if(u< -1e-6||v< -1e-6||u+v>1.000001)continue
+     const z=f.z+u*f.dz+v*f.ez
+     if(f.type==='snow'||f.type==='asphalt'){
+       if(z>top){top=z;best=f}
+     }else if(z>obstacle){obstacle=z;block=f}
+   }
+   if(check&&block&&obstacle>top-.09)return {type:block.type,z:obstacle}
+   if(!best)return null
+   return {type:best.type,z:top,face:best}
+ }
+ function exposed(x,y){
+   const u=world.getObjectByName('flurry')?.material.uniforms
+   if(!u||!u.heightMap.value.version)return 1
+   const {data,width}=u.heightMap.value.image
+   const i=floor((x-u.origin.value.x)*width/u.span.value),j=floor((y-u.origin.value.y)*width/u.span.value)
+   if(i<0||j<0||i>=width||j>=width)return 1
+   return data[j*width+i]>ground(x,y)+1?0:1
+ }
+ // Cell components are first/15/60 minute surface offsets in mm plus
+ // the deposition clock when the contact was committed.
+ function value(t,k){
+   if(!t)return 0
+   const a=t.a,minutes=(clock-a[k+3])*t.open/60
+   if(minutes<15)return mix(a[k],a[k+1],minutes/15)
+   if(minutes<60)return mix(a[k+1],a[k+2],(minutes-15)/45)
+   return a[k+2]
+ }
+ function node(i,j){
+   const x=floor(i/N),y=floor(j/N)
+   return value(tiles.get(id(x,y)),4*((j-y*N)*N+i-x*N))
+ }
+ function stamp(x,y,e,n,side){
+   const f=stamps.feet[side<0?0:1],mm=stamps.unit_mm
+   const x0=floor(x/pitch),y0=floor(y/pitch)
+   const r=ceil(.335/pitch)
+   let fresh=0,already=0,low=0,high=0,count=0
+   const touched=new Set()
+   for(let j=y0-r;j<=y0+r;j++)for(let i=x0-r;i<=x0+r;i++){
+     const dx=i*pitch-x,dy=j*pitch-y
+     const u=((dx*n-dy*e)*1000-f.x0_mm)/stamps.pitch_mm
+     const v=((dx*e+dy*n)*1000-f.y0_mm)/stamps.pitch_mm
+     const p=floor(u),q=floor(v)
+     if(p<0||p>=f.nx-1||q<0||q>=f.ny-1)continue
+     const off=q*f.nx+p
+     const sample=a=>mm*mix(mix(a[off],a[off+1],u-p),
+       mix(a[off+f.nx],a[off+f.nx+1],u-p),v-q)
+     const single=sample(f.first),repeat=sample(f.repeat)
+     const first15=sample(f.first15),first60=sample(f.first60)
+     const repeat15=sample(f.repeat15),repeat60=sample(f.repeat60)
+     if(max(abs(single),abs(repeat),abs(first15),abs(first60),abs(repeat15),abs(repeat60))<.055)continue
+     if(support(i*pitch,j*pitch)?.type!=='snow')continue
+     const tx=floor(i/N),ty=floor(j/N),key=id(tx,ty)
+     let t=tiles.get(key)
+     if(!t){
+       t={x:tx,y:ty,a:new Float32Array(4*N*N),open:exposed((tx+.5)*tile,(ty+.5)*tile)}
+       tiles.set(key,t)
+     }
+     const k=4*((j-ty*N)*N+i-tx*N),prior=value(t,k)
+     const overlap=single*prior>0?clamp(prior/single):0
+     if(single< -4){fresh-=single;already+=min(-single,max(0,-prior))}
+     const now=mix(single,repeat,overlap)
+     // Keep a deeper crossing instead of replacing it by a shallow edge.
+     if(now*prior>0&&abs(now)<abs(prior))continue
+     if(prior< -2&&now>=0)continue
+     t.a[k]=now
+     t.a[k+1]=mix(first15,repeat15,overlap)
+     t.a[k+2]=mix(first60,repeat60,overlap)
+     t.a[k+3]=clock
+     touched.add(key)
+     count++;low=min(low,now);high=max(high,now)
+   }
+   for(const key of touched){
+     const t=tiles.get(key)
+     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+       const p=active.get(id(t.x+i,t.y+j))
+       if(p)p.dirty=true
+     }
+   }
+   version++
+   return {low,high,count,compression:already/max(1,fresh)}
+ }
+ function contact(line,d,at,side,sign,material){
+   const [x,y]=at(d),a=at(d-.18),b=at(d+.18)
+   const len=hypot(b[0]-a[0],b[1]-a[1])
+   if(!len)return
+   const e=sign*(b[0]-a[0])/len,n=sign*(b[1]-a[1])/len
+   const E=x+.0485*side*n,Y=y-.0485*side*e
+   let imprint=null
+   if(material==='snow'){
+     install()
+     for(const [w,h] of [[0,0],[0,.15],[0,-.14],[-.056,.04],[.056,.04],[-.048,-.1],[.048,-.1]]){
+       const hit=support(E+n*w+e*h,Y-e*w+n*h)
+       if(hit?.type!=='snow'){
+         material=hit?.type==='water'?'slush':hit?.type||'sett'
+         break
+       }
+     }
+     if(material==='snow')imprint=stamp(E,Y,e,n,side)
+   }
+   const compression=imprint?.compression||0
+   const variant=(++sequence*5+floor(d*17))%8
+   const weight=(.94+.08*Math.sin(7.21*sequence))*({bridge:.82,snow:.80,wood:.86}[material]||1)*(1-.19*compression)
+   const step={material,side,variant,weight,compression}
+   return {line,d,E,Y,e,n,step,imprint}
+ }
+ let reference=0
+ for(let i=1;i<=165;i++){
+   const a=D.spur.path[i-1],b=D.spur.path[i]
+   reference+=hypot(b[0]-a[0],b[1]-a[1])
+ }
+ // Cross station boundaries, never render-frame boundaries. The same side
+ // returns to the same ENU location on another forward walk.
+ function travel(line,a,b,at,material){
+   if(a===b)return []
+   const sign=b>a?1:-1,events=[]
+   function interval(start,end,origin,stride,serial){
+     const lo=max(start,min(a,b)),hi=min(end,max(a,b))
+     if(lo>hi)return
+     const first=ceil((lo-origin)/stride),final=floor((hi-origin)/stride)
+     for(let k=first;k<=final;k++){
+       const d=origin+k*stride
+       if(d<=0||d<start||d>=end||sign*(d-a)<=1e-9||sign*(b-d)<-1e-9)continue
+       events.push({d,side:((k+serial)&1?1:-1)*sign})
+     }
+   }
+   if(line==='porch'){
+     interval(.2,14.7,reference,.621,0)
+     interval(14.7,Infinity,14.88,.34,11)
+   }else interval(0,Infinity,.345,line==='main'?.745:.621,0)
+   events.sort((p,q)=>sign*(p.d-q.d))
+   const contacts=[]
+   for(const v of events){
+     if(last&&last.line===line&&abs(last.d-v.d)<.10)continue
+     const event=contact(line,v.d,at,v.side,sign,material(line,v.d))
+     if(event){last=event;contacts.push(event)}
+   }
+   return contacts
+ }
+ function makePatch(t){
+   const L=N+1,n=L*L
+   const pos=new Float32Array(3*n),rgb=new Float32Array(3*n),height=new Float32Array(n)
+   const indices=new Uint16Array(6*N*N),valid=new Uint8Array(n)
+   let ptr=0,material=null
+   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+     const x=(t.x*N+i)*pitch,y=(t.y*N+j)*pitch,k=j*L+i
+     pos[3*k]=x;pos[3*k+1]=y
+     const hit=support(x,y,false)
+     if(!hit)continue
+     valid[k]=1
+     const f=hit.face
+     if(!material||i===12&&j===12)material=patchMaterials.get(f.material)
+     height[k]=hit.z
+     rgb[3*k]=f.rgb[f.index];rgb[3*k+1]=f.rgb[f.index+1];rgb[3*k+2]=f.rgb[f.index+2]
+   }
+   if(!material)return null
+   // A tile can straddle the end of the apron. Retain the supported part
+   // and extend only its last cell to close the cut against the riser.
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+     const k=j*L+i
+     if(!(valid[k]||valid[k+1]||valid[k+L]||valid[k+L+1]))continue
+     const source=valid[k]?k:valid[k+1]?k+1:valid[k+L]?k+L:k+L+1
+     for(const q of [k,k+1,k+L,k+L+1])if(!valid[q]){
+       height[q]=height[source]
+       for(let ch=0;ch<3;ch++)rgb[3*q+ch]=rgb[3*source+ch]
+     }
+     indices[ptr++]=k;indices[ptr++]=k+1;indices[ptr++]=k+L
+     indices[ptr++]=k+1;indices[ptr++]=k+L+1;indices[ptr++]=k+L
+   }
+   // A one-cell halo supplies identical finite differences on both sides
+   // of a tile edge, even when the previous boot was on the other tile.
+   const H=N+3,base=new Float32Array(H*H)
+   for(let j=-1;j<=N+1;j++)for(let i=-1;i<=N+1;i++){
+     let h=height[max(0,min(N,j))*L+max(0,min(N,i))]
+     if(i<0||j<0||i>N||j>N)h=support((t.x*N+i)*pitch,(t.y*N+j)*pitch,false)?.z??h
+     base[(j+1)*H+i+1]=h
+   }
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(pos,3))
+   g.setAttribute('color',new T.BufferAttribute(rgb.slice(),3))
+   g.setAttribute('normal',new T.BufferAttribute(new Float32Array(3*n),3))
+   g.setIndex(new T.BufferAttribute(indices.subarray(0,ptr),1))
+   const m=new T.Mesh(g,material)
+   m.name='footprint27';m.receiveShadow=true
+   world.add(m)
+   return {m,height,rgb,base,dirty:true}
+ }
+ const levels=new Float32Array((N+3)**2)
+ function reshape(t,patch){
+   const g=patch.m.geometry,{position,color,normal}=g.attributes,H=N+3
+   for(let j=-1;j<=N+1;j++)for(let i=-1;i<=N+1;i++){
+     const k=(j+1)*H+i+1
+     levels[k]=patch.base[k]+node(t.x*N+i,t.y*N+j)*.001
+   }
+   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+     const k=j*(N+1)+i,h=(j+1)*H+i+1,mm=(levels[h]-patch.height[k])*1000
+     // Keep the snow above the road shader's asphalt threshold. The fresh
+     // cover progressively restores diffuse reflectance inside the hollow.
+     const owner=i===N||j===N?tiles.get(id(t.x+(i===N),t.y+(j===N))):t
+     const since=owner?clock-owner.a[4*((j%N)*N+i%N)+3]:0
+     const refill=clamp(since*(owner?.open||0)/3600)
+     const shade=1-mix(.28,.085,Math.sqrt(refill))*clamp(-mm/30)+.22*clamp(mm/6)
+     position.setZ(k,levels[h])
+     const dx=levels[h-1]-levels[h+1],dy=levels[h-H]-levels[h+H]
+     const scale=1/Math.sqrt(dx*dx+dy*dy+4*pitch*pitch)
+     normal.setXYZ(k,dx*scale,dy*scale,2*pitch*scale)
+     color.setXYZ(k,patch.rgb[3*k]*shade,patch.rgb[3*k+1]*shade,
+       patch.rgb[3*k+2]*(shade+.036*clamp(-mm/23)))
+   }
+   position.needsUpdate=color.needsUpdate=normal.needsUpdate=true
+   g.computeBoundingSphere()
+   patch.dirty=false
+ }
+ let cx=NaN,cy=NaN
+ function draw(camera){
+   if(!tiles.size)return
+   const x=floor(camera.position.x/tile),y=floor(camera.position.y/tile)
+   const moved=!Number.isFinite(cx)||abs(x-cx)>16||abs(y-cy)>16
+   const fresh=floor(clock/15)
+   if(!moved&&version===displayed&&fresh===epoch)return
+   if(moved){cx=x;cy=y}
+   const ox=cx-span/2,oy=cy-span/2
+   origin.set(ox*tile,oy*tile)
+   cover.fill(0)
+   for(const [key,t] of tiles){
+     let p=active.get(key)
+     if(abs(t.x-cx)>112||abs(t.y-cy)>112){
+       if(p){world.remove(p.m);p.m.geometry.dispose();active.delete(key)}
+       continue
+     }
+     if(!p){
+       p=makePatch(t)
+       if(!p)continue
+       active.set(key,p)
+     }
+     if(p.dirty||fresh!==epoch)reshape(t,p)
+     cover[(t.y-oy)*span+t.x-ox]=255
+   }
+   mask.needsUpdate=true
+   epoch=fresh;displayed=version
+ }
+ function tick(dt,amount){clock+=max(0,dt)*clamp(amount/.56)}
+ return {prepare:install,travel,tick,draw,reference,node,tiles,active,mask,resetStride:()=>{last=null}}
+}
+
+ for(const o of edges121)world.add(o)
+ const glow=glow121(T,world)
+ const avalanche=roofEvent(T,world,releaseData)
+ const tracks27=makeTracks27(T,world,D,ground,{"pitch_mm":8,"unit_mm":0.1,"feet":[{"x0_mm":-174.0,"y0_mm":-282.0,"nx":44,"ny":72,"shear":-0.068,"first":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,6,7,8,8,7,6,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,8,12,15,18,20,20,19,16,13,10,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,11,15,21,26,31,34,34,32,28,23,18,13,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,11,15,19,24,28,33,36,36,34,31,26,22,18,14,9,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,14,15,16,18,20,22,24,25,24,22,20,18,18,17,14,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,10,14,15,12,-55,-186,-226,-225,-206,-202,-222,-227,-196,-85,13,17,18,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,14,18,15,-56,-324,-346,-348,-348,-347,-347,-348,-348,-347,-338,-145,15,21,20,12,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,19,22,17,-152,-267,-271,-297,-320,-337,-343,-329,-307,-279,-267,-256,2,23,25,18,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,24,27,19,-228,-334,-316,-291,-268,-267,-267,-267,-274,-302,-325,-341,-68,26,30,23,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,16,28,32,23,-216,-348,-348,-348,-344,-329,-318,-334,-346,-348,-348,-347,-106,28,35,28,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,17,31,36,26,-151,-285,-311,-331,-345,-348,-348,-348,-343,-328,-307,-278,-103,30,38,31,16,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,17,31,37,28,-160,-302,-274,-267,-269,-294,-312,-291,-268,-267,-274,-302,-150,29,37,31,16,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,35,30,-141,-348,-347,-336,-318,-294,-270,-290,-316,-335,-347,-348,-180,30,36,29,16,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,13,25,35,35,-71,-323,-339,-348,-348,-348,-347,-348,-348,-348,-343,-328,-155,35,36,27,14,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,9,22,36,44,25,-254,-267,-281,-309,-329,-343,-335,-317,-291,-268,-267,-83,48,41,27,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,19,38,57,67,-86,-290,-273,-240,-229,-229,-229,-229,-255,-286,-246,46,67,51,28,11,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,17,39,66,82,75,7,-277,-298,-286,-265,-273,-293,-299,-197,55,82,81,59,31,11,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,16,39,67,83,79,-90,-265,-286,-298,-299,-299,-297,-282,-258,-20,84,82,62,34,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,17,38,60,70,47,-214,-203,-203,-214,-247,-244,-211,-203,-204,-198,55,69,57,37,18,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,19,37,50,51,-95,-299,-293,-274,-250,-218,-214,-247,-273,-293,-299,-116,48,49,39,23,9,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,23,37,43,35,-177,-278,-295,-299,-299,-299,-298,-299,-299,-297,-282,-230,27,41,41,30,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,12,27,40,38,22,-200,-203,-205,-234,-262,-284,-290,-270,-243,-210,-203,-204,-54,35,43,35,19,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,14,30,42,37,-29,-297,-283,-261,-232,-205,-203,-203,-203,-215,-248,-274,-293,-181,31,44,40,24,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,16,34,44,37,-66,-289,-299,-299,-299,-294,-277,-265,-285,-298,-299,-299,-297,-252,27,43,44,29,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,18,36,45,36,-68,-203,-219,-251,-275,-294,-299,-299,-299,-290,-270,-243,-210,-203,-5,41,46,33,16,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,19,37,46,37,-118,-271,-245,-213,-203,-204,-230,-250,-224,-203,-203,-215,-248,-274,-78,39,47,37,18,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,20,38,47,37,-123,-299,-299,-298,-285,-264,-236,-209,-235,-264,-286,-298,-299,-299,-127,37,48,39,21,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20,38,48,38,-76,-239,-266,-286,-298,-299,-299,-298,-299,-299,-299,-290,-269,-242,-112,35,47,41,22,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,19,37,48,39,-77,-227,-203,-203,-215,-248,-272,-290,-279,-255,-223,-203,-203,-216,-152,34,47,41,23,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,17,35,47,41,-57,-299,-292,-273,-249,-217,-203,-203,-203,-206,-235,-264,-286,-298,-193,33,46,41,24,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,15,33,46,42,-4,-278,-295,-299,-299,-298,-287,-268,-277,-295,-299,-299,-299,-290,-171,32,45,40,23,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,13,29,44,43,28,-184,-206,-235,-263,-284,-298,-299,-299,-296,-279,-255,-223,-203,-117,33,45,39,22,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,10,25,42,44,31,-189,-260,-231,-204,-203,-212,-244,-238,-207,-203,-206,-236,-264,-138,33,43,36,20,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,21,37,44,34,-112,-299,-299,-294,-276,-252,-221,-220,-253,-277,-295,-299,-299,-100,34,42,33,17,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,16,32,42,37,-1,-249,-276,-294,-299,-299,-299,-299,-299,-299,-296,-278,-254,-24,34,39,30,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,11,26,39,39,27,-145,-203,-204,-231,-260,-282,-287,-266,-237,-206,-203,-190,19,35,36,25,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,19,33,39,31,-62,-284,-263,-235,-206,-203,-203,-203,-221,-253,-278,-179,24,34,32,20,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,13,26,35,33,22,-211,-299,-299,-295,-278,-269,-289,-299,-299,-299,-54,26,32,27,15,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,18,29,33,27,-14,-234,-273,-292,-299,-299,-298,-287,-265,-167,18,27,29,21,10,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,21,29,29,21,-54,-198,-203,-227,-246,-217,-203,-187,-16,21,26,23,14,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,22,27,25,18,-67,-237,-239,-213,-241,-235,-47,17,23,23,17,9,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,14,21,23,21,16,-1,-98,-142,-101,-1,15,19,20,17,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,13,18,20,19,16,14,13,13,15,17,17,15,10,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,14,16,16,16,15,15,15,14,12,9,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,9,11,12,12,11,10,8,6,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,5,6,6,5,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"first15":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,4,4,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,6,8,9,10,10,9,8,7,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,9,12,15,17,19,19,18,16,13,10,7,5,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,13,17,21,24,26,27,25,23,19,15,12,9,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,11,12,13,16,19,22,22,21,18,15,13,14,12,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,7,10,10,3,-13,-25,-23,-21,-19,-19,-20,-22,-23,-16,3,12,12,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,6,9,11,2,-30,-94,-162,-200,-210,-207,-206,-210,-203,-172,-111,-37,2,13,13,9,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,8,12,10,-13,-91,-212,-265,-287,-294,-296,-296,-295,-289,-272,-231,-150,-27,10,16,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,11,15,11,-25,-144,-248,-289,-302,-309,-314,-315,-311,-305,-295,-275,-218,-44,5,18,16,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,7,13,19,15,-24,-187,-275,-304,-308,-305,-304,-304,-304,-306,-308,-300,-247,-94,-6,20,20,12,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,16,23,19,-21,-191,-282,-315,-322,-322,-319,-318,-320,-323,-323,-312,-260,-119,-12,22,23,15,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,17,25,21,-18,-168,-267,-305,-317,-322,-324,-324,-324,-322,-316,-302,-254,-129,-13,23,25,16,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,17,25,23,-16,-155,-260,-297,-304,-306,-309,-310,-308,-305,-304,-297,-258,-149,-13,24,25,17,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,7,16,24,23,-13,-137,-264,-310,-317,-314,-310,-308,-309,-314,-317,-312,-272,-164,-12,24,25,16,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,23,25,0,-94,-244,-303,-318,-322,-323,-323,-323,-323,-320,-308,-261,-145,-7,27,25,15,7,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,12,22,31,24,-23,-205,-269,-292,-302,-308,-310,-309,-304,-296,-278,-227,-92,9,33,27,15,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,22,36,43,19,-120,-222,-266,-274,-272,-271,-271,-272,-270,-252,-207,-3,41,44,30,15,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,22,39,54,54,22,-48,-249,-270,-272,-270,-271,-273,-263,-227,-1,43,60,52,33,17,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,21,39,56,59,28,-120,-224,-260,-269,-271,-271,-268,-255,-210,-64,36,60,53,36,19,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,21,37,50,43,-4,-174,-228,-244,-249,-252,-251,-247,-242,-222,-161,5,44,48,36,21,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,22,34,39,10,-98,-213,-255,-260,-256,-252,-251,-255,-259,-255,-217,-120,6,37,35,24,13,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,12,23,33,30,-9,-148,-230,-261,-269,-270,-271,-271,-271,-270,-264,-240,-178,-21,25,34,27,16,7,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,25,32,23,-24,-179,-230,-245,-253,-258,-263,-264,-260,-254,-247,-233,-189,-81,4,31,30,20,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,16,27,31,10,-62,-203,-251,-256,-253,-248,-246,-246,-246,-249,-254,-254,-229,-148,-11,29,33,24,13,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,8,18,29,30,2,-83,-209,-258,-268,-270,-268,-265,-264,-267,-270,-270,-266,-248,-191,-19,26,35,27,15,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,19,31,31,-1,-92,-198,-241,-255,-262,-268,-270,-270,-270,-267,-260,-252,-236,-189,-48,17,35,30,18,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,20,32,31,-5,-108,-209,-245,-248,-247,-248,-250,-251,-249,-247,-246,-248,-243,-204,-88,3,33,32,20,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,21,32,32,-5,-113,-219,-260,-268,-265,-259,-254,-250,-253,-259,-265,-268,-260,-220,-114,-5,32,33,22,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,21,32,33,-1,-98,-206,-251,-264,-269,-270,-271,-272,-271,-271,-270,-266,-253,-215,-122,-7,32,34,23,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,20,32,33,2,-87,-197,-237,-246,-250,-255,-261,-264,-262,-256,-251,-246,-239,-213,-135,-9,32,34,23,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,8,19,31,34,7,-76,-209,-255,-260,-255,-250,-247,-246,-246,-248,-252,-258,-258,-233,-155,-11,31,34,24,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,17,29,35,18,-45,-207,-256,-268,-270,-269,-267,-264,-266,-269,-270,-270,-263,-232,-149,-11,30,33,23,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,27,35,27,-19,-177,-230,-250,-258,-265,-269,-270,-270,-269,-263,-255,-243,-210,-126,-10,30,32,22,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,25,34,29,-13,-148,-223,-246,-247,-247,-249,-251,-250,-247,-246,-246,-243,-212,-119,-9,29,31,20,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,21,31,30,-5,-109,-219,-259,-266,-263,-257,-253,-252,-256,-263,-267,-260,-217,-101,-5,28,28,18,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,18,28,32,14,-48,-197,-247,-265,-269,-270,-271,-271,-271,-270,-267,-252,-200,-64,8,28,26,16,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,24,31,23,-19,-137,-212,-241,-251,-257,-263,-263,-259,-252,-244,-227,-173,-28,18,28,23,13,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,19,28,26,-2,-85,-198,-242,-250,-248,-246,-246,-246,-249,-247,-222,-139,-19,21,26,19,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,7,15,23,27,16,-27,-176,-237,-261,-267,-265,-264,-267,-267,-255,-207,-87,-5,21,23,15,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,18,24,23,1,-63,-181,-234,-258,-266,-268,-266,-255,-223,-159,-29,12,22,19,11,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,6,13,20,23,15,-17,-89,-163,-214,-233,-237,-231,-210,-154,-63,-2,17,19,14,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,14,19,19,8,-27,-90,-160,-186,-193,-185,-157,-81,-18,11,18,15,10,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,9,14,17,16,6,-18,-48,-91,-108,-92,-48,-16,6,15,15,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,12,15,14,8,-1,-18,-24,-19,-2,8,13,13,10,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,12,12,11,7,6,7,10,11,11,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,6,8,9,10,10,9,9,9,8,7,5,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,4,5,6,6,6,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,3,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"first60":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,3,3,3,3,3,3,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,3,4,5,5,6,6,6,5,4,3,3,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,4,5,6,7,8,8,7,7,6,5,4,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,3,3,4,4,5,6,6,5,5,4,4,4,4,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,1,-1,-4,-6,-7,-8,-7,-7,-7,-7,-6,-4,-1,2,3,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,2,1,-4,-12,-21,-30,-35,-38,-39,-39,-38,-36,-31,-23,-14,-5,1,3,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,1,-4,-16,-33,-53,-71,-83,-90,-93,-93,-91,-85,-74,-58,-38,-20,-6,1,4,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,-1,-12,-33,-63,-95,-124,-144,-155,-160,-161,-157,-148,-131,-105,-74,-42,-17,-3,3,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,3,-4,-21,-52,-94,-139,-176,-202,-216,-223,-223,-219,-208,-187,-155,-112,-68,-31,-8,2,5,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,3,-6,-29,-68,-120,-174,-217,-245,-261,-267,-268,-264,-253,-232,-196,-147,-92,-45,-14,1,6,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,5,4,-7,-33,-78,-137,-196,-242,-271,-287,-293,-294,-291,-281,-261,-225,-172,-112,-57,-20,0,6,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,6,5,-7,-34,-82,-145,-206,-254,-284,-299,-305,-306,-304,-295,-276,-241,-188,-125,-66,-24,-1,6,7,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,7,6,-5,-33,-81,-144,-207,-257,-287,-303,-309,-311,-308,-301,-283,-249,-197,-133,-71,-26,-2,7,7,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,7,7,-3,-29,-75,-138,-202,-253,-285,-302,-309,-311,-309,-302,-285,-251,-199,-135,-72,-26,-1,7,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,8,8,0,-23,-66,-126,-190,-243,-278,-297,-306,-308,-306,-299,-282,-248,-196,-131,-69,-24,0,8,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,8,9,4,-14,-51,-107,-170,-226,-265,-288,-299,-302,-300,-293,-274,-239,-184,-120,-60,-18,4,10,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,11,9,-3,-33,-82,-143,-201,-246,-274,-287,-292,-291,-282,-261,-222,-165,-101,-45,-8,9,12,10,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,12,14,7,-14,-55,-112,-172,-223,-256,-274,-280,-279,-269,-245,-203,-142,-79,-28,3,15,15,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,17,15,0,-34,-87,-147,-202,-241,-261,-269,-267,-257,-232,-187,-124,-63,-16,11,19,18,12,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,14,19,18,6,-26,-76,-137,-192,-231,-252,-261,-260,-249,-225,-181,-122,-62,-16,11,20,18,13,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,14,18,17,2,-31,-82,-141,-194,-230,-249,-256,-256,-247,-226,-188,-134,-77,-28,2,16,18,14,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,13,16,12,-7,-44,-97,-154,-202,-233,-249,-256,-255,-249,-232,-201,-155,-100,-49,-12,9,15,14,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,13,13,5,-18,-60,-115,-170,-212,-238,-251,-256,-256,-252,-239,-215,-177,-126,-72,-28,0,12,13,10,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,12,11,-1,-29,-75,-131,-183,-221,-243,-253,-257,-257,-254,-245,-227,-195,-149,-95,-45,-10,8,13,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,9,12,9,-6,-38,-87,-143,-193,-227,-246,-255,-258,-258,-256,-250,-236,-209,-167,-114,-61,-20,4,12,12,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,10,12,8,-10,-45,-96,-152,-200,-231,-248,-256,-258,-259,-257,-253,-242,-220,-182,-130,-75,-29,0,11,13,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,7,10,12,7,-12,-49,-102,-157,-203,-233,-249,-256,-259,-259,-258,-255,-246,-227,-193,-143,-87,-38,-5,10,13,10,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,12,7,-13,-52,-105,-160,-205,-235,-250,-256,-258,-259,-258,-255,-248,-231,-200,-154,-97,-46,-9,9,13,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,13,7,-14,-52,-105,-161,-206,-235,-250,-256,-259,-259,-258,-256,-250,-235,-206,-161,-106,-52,-13,7,13,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,13,7,-12,-50,-103,-159,-205,-234,-250,-256,-259,-259,-259,-257,-251,-237,-210,-167,-112,-58,-16,6,13,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,3,7,11,13,8,-10,-47,-99,-156,-202,-233,-249,-256,-259,-259,-259,-257,-251,-239,-213,-171,-116,-61,-19,5,13,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,10,13,9,-7,-42,-93,-150,-199,-231,-248,-256,-258,-259,-259,-257,-252,-239,-214,-173,-118,-63,-20,4,13,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,13,11,-4,-36,-86,-143,-193,-227,-246,-255,-258,-259,-259,-257,-252,-239,-214,-172,-118,-63,-20,4,12,11,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,13,12,0,-29,-76,-132,-184,-221,-243,-253,-258,-259,-259,-257,-251,-238,-212,-169,-115,-60,-19,4,12,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,12,12,3,-22,-65,-119,-173,-213,-238,-251,-257,-258,-258,-256,-250,-236,-208,-164,-110,-56,-17,5,11,10,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,12,6,-15,-53,-104,-158,-203,-232,-248,-255,-258,-258,-255,-248,-232,-202,-157,-102,-51,-14,5,11,10,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,6,10,12,8,-8,-40,-87,-141,-188,-222,-243,-253,-257,-257,-254,-246,-227,-194,-147,-92,-43,-10,6,10,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,11,10,-2,-28,-69,-120,-170,-209,-234,-248,-254,-255,-251,-240,-218,-182,-133,-79,-35,-6,7,10,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,10,3,-16,-51,-98,-148,-190,-221,-239,-248,-249,-245,-231,-206,-166,-116,-65,-26,-2,8,9,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,9,10,6,-7,-34,-74,-121,-166,-201,-224,-236,-239,-233,-216,-187,-145,-96,-50,-17,1,8,8,5,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,9,8,0,-19,-51,-91,-134,-171,-198,-214,-218,-211,-192,-160,-118,-73,-35,-9,4,8,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,8,8,5,-7,-29,-61,-98,-134,-162,-180,-185,-177,-157,-125,-87,-50,-20,-2,5,7,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,7,7,1,-13,-35,-63,-92,-118,-135,-140,-133,-114,-87,-56,-29,-9,2,6,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,4,6,7,5,-2,-15,-33,-54,-74,-87,-92,-87,-72,-51,-30,-12,-1,4,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,6,6,3,-3,-13,-25,-38,-47,-50,-47,-37,-24,-12,-2,3,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,3,-2,-7,-14,-19,-21,-19,-14,-8,-2,2,4,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,4,4,3,1,-2,-4,-5,-4,-2,0,2,3,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,3,3,2,1,1,1,2,3,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,3,2,2,2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"repeat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,7,9,10,10,9,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,6,10,15,19,23,26,26,24,21,17,12,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,8,14,20,27,33,39,43,44,41,36,30,23,17,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,9,14,19,25,31,36,42,46,47,44,39,34,28,23,18,12,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,14,18,20,21,23,26,29,31,31,30,28,25,24,23,22,18,12,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,12,18,19,16,-64,-217,-266,-268,-249,-246,-265,-268,-229,-99,17,22,23,18,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,9,18,23,20,-65,-381,-403,-405,-405,-405,-404,-405,-405,-405,-396,-171,20,27,25,16,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,13,24,28,21,-184,-326,-329,-356,-379,-396,-401,-387,-367,-338,-326,-311,4,30,32,23,10,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,17,30,34,25,-265,-392,-375,-350,-327,-326,-326,-326,-332,-362,-383,-399,-78,34,39,30,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,36,41,30,-252,-405,-405,-405,-401,-388,-377,-393,-404,-405,-405,-405,-123,36,45,35,18,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,22,40,46,34,-183,-344,-371,-389,-402,-405,-405,-405,-401,-387,-366,-337,-125,38,48,39,20,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,22,40,47,36,-188,-362,-333,-326,-327,-353,-371,-351,-327,-326,-333,-362,-176,37,48,40,21,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,20,37,45,39,-163,-405,-404,-394,-377,-354,-328,-349,-375,-393,-404,-405,-209,38,46,37,20,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,16,32,45,45,-84,-382,-398,-405,-405,-405,-404,-405,-405,-405,-401,-387,-184,45,47,35,17,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,12,28,45,57,33,-310,-326,-340,-368,-387,-400,-394,-376,-350,-326,-326,-99,61,53,34,15,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,24,48,72,85,-96,-337,-321,-286,-274,-274,-274,-275,-302,-334,-285,60,85,64,36,14,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,21,50,84,104,95,12,-324,-349,-335,-314,-322,-343,-349,-229,70,104,102,75,39,14,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20,49,85,105,100,-106,-314,-336,-349,-349,-349,-348,-332,-306,-21,107,104,78,44,17,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,22,48,75,89,61,-257,-247,-247,-259,-294,-291,-256,-247,-248,-237,71,87,72,47,22,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,24,46,63,64,-109,-349,-343,-323,-298,-263,-259,-295,-322,-343,-349,-133,61,62,49,29,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,12,29,47,54,44,-209,-327,-345,-349,-349,-349,-349,-349,-349,-348,-332,-273,34,52,52,37,18,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,15,34,50,48,28,-242,-247,-249,-280,-311,-333,-340,-319,-291,-255,-247,-248,-64,44,54,45,24,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,18,38,53,47,-33,-348,-332,-309,-279,-249,-247,-247,-247,-260,-296,-323,-343,-211,39,55,51,31,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,21,42,55,46,-77,-339,-349,-349,-349,-345,-326,-314,-335,-349,-349,-349,-348,-296,34,54,55,37,16,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,23,45,57,46,-82,-247,-265,-299,-324,-344,-349,-349,-349,-340,-319,-290,-255,-247,-6,52,58,42,20,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,24,47,58,46,-137,-320,-293,-258,-247,-248,-276,-298,-270,-247,-247,-260,-296,-323,-90,49,59,46,23,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,25,48,59,47,-143,-349,-349,-348,-335,-313,-283,-253,-281,-312,-335,-349,-349,-349,-147,47,60,49,26,9,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,25,48,60,48,-92,-286,-314,-336,-349,-349,-349,-349,-349,-349,-349,-340,-318,-290,-135,44,60,51,28,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,23,47,60,49,-91,-273,-247,-247,-261,-295,-322,-340,-328,-303,-269,-247,-247,-261,-181,43,59,52,29,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,21,45,59,51,-65,-349,-343,-323,-297,-262,-247,-247,-247,-250,-282,-313,-336,-349,-226,41,58,52,30,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,19,41,58,53,-3,-328,-346,-349,-349,-349,-337,-317,-326,-345,-349,-349,-349,-340,-202,41,57,51,29,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,16,37,56,55,35,-224,-250,-282,-311,-334,-348,-349,-349,-346,-328,-303,-269,-247,-142,41,56,49,27,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,12,32,52,56,39,-222,-309,-278,-248,-247,-257,-291,-285,-251,-247,-250,-283,-313,-162,41,55,46,25,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,9,26,47,56,43,-130,-349,-349,-344,-325,-300,-266,-266,-301,-327,-345,-349,-349,-116,42,53,42,22,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20,40,53,47,-1,-296,-325,-344,-349,-349,-349,-349,-349,-349,-346,-328,-302,-29,43,50,37,18,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,14,32,49,49,34,-176,-247,-248,-277,-308,-332,-337,-314,-284,-251,-247,-231,24,44,46,31,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,24,41,49,39,-71,-334,-312,-282,-250,-247,-247,-247,-266,-301,-327,-209,30,43,40,25,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,16,32,44,42,28,-246,-349,-349,-346,-328,-318,-339,-349,-349,-349,-62,33,41,33,18,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,10,23,37,42,34,-17,-279,-322,-343,-349,-349,-349,-337,-314,-200,23,35,36,26,12,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,14,27,37,36,27,-65,-241,-247,-273,-294,-263,-247,-227,-18,27,33,29,18,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,17,28,34,31,22,-78,-281,-286,-258,-288,-277,-55,21,29,29,21,11,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,9,18,26,29,27,20,0,-114,-166,-117,0,19,24,26,21,13,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,16,22,25,24,20,17,16,17,19,22,22,19,13,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,13,17,20,20,20,19,19,19,18,15,11,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,12,14,15,15,14,13,11,8,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,6,7,7,7,6,4,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"repeat15":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,4,5,5,4,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,8,10,12,13,13,12,10,8,6,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,8,11,15,19,22,24,25,23,21,17,13,9,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,9,13,17,22,27,31,34,35,33,29,25,20,16,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,13,15,16,19,23,27,30,30,29,25,21,18,18,16,12,8,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,12,13,6,-11,-20,-18,-15,-12,-12,-13,-16,-18,-14,8,16,16,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,12,14,5,-31,-104,-196,-243,-256,-254,-253,-256,-247,-208,-130,-33,6,17,16,11,6,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,10,16,14,-12,-104,-264,-317,-340,-348,-350,-351,-349,-343,-324,-280,-189,-23,15,21,16,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,7,14,20,17,-22,-177,-300,-345,-360,-367,-371,-372,-369,-362,-353,-331,-270,-43,10,24,21,12,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,17,25,21,-19,-228,-328,-362,-366,-364,-362,-362,-362,-364,-366,-358,-297,-106,-3,27,25,16,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,20,29,26,-14,-232,-335,-373,-380,-380,-377,-376,-378,-381,-381,-370,-311,-140,-6,30,30,19,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,22,32,30,-10,-206,-319,-363,-375,-380,-382,-382,-382,-380,-374,-360,-307,-156,-5,32,32,21,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,22,33,31,-8,-190,-312,-355,-363,-365,-367,-368,-367,-364,-362,-354,-310,-182,-5,33,33,21,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,20,32,32,-5,-166,-314,-367,-376,-373,-369,-366,-368,-372,-375,-369,-323,-199,-4,33,32,21,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,8,18,30,34,5,-108,-295,-360,-376,-379,-381,-381,-381,-381,-378,-364,-311,-177,3,36,32,20,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,29,40,34,-16,-257,-324,-348,-358,-364,-367,-365,-360,-351,-332,-274,-116,19,44,34,19,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,28,46,56,36,-140,-271,-316,-323,-321,-319,-319,-321,-320,-300,-253,11,56,56,38,20,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,27,49,70,73,42,-43,-297,-319,-321,-319,-320,-322,-311,-268,14,61,78,66,42,21,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,11,27,50,72,77,48,-146,-270,-308,-318,-320,-320,-317,-303,-256,-67,57,79,68,45,24,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,27,47,64,59,11,-213,-273,-290,-296,-299,-298,-294,-288,-267,-203,21,60,62,46,27,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,27,44,51,21,-122,-255,-303,-308,-304,-299,-298,-302,-308,-303,-261,-149,18,49,45,30,16,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,29,42,40,0,-183,-275,-310,-318,-319,-320,-321,-320,-319,-312,-286,-217,-15,34,43,35,21,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,18,32,41,31,-19,-221,-275,-292,-300,-306,-312,-313,-308,-301,-293,-279,-228,-94,9,40,38,25,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,20,34,39,17,-67,-245,-299,-304,-300,-295,-293,-292,-293,-296,-301,-301,-273,-181,-3,38,42,30,16,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,23,37,39,7,-96,-249,-306,-317,-319,-318,-314,-312,-315,-319,-319,-315,-295,-234,-12,35,44,34,19,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,11,24,39,40,4,-108,-238,-288,-303,-311,-317,-319,-319,-319,-316,-309,-299,-283,-233,-48,24,44,38,22,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,26,40,41,2,-131,-250,-291,-295,-294,-294,-298,-299,-297,-293,-293,-295,-290,-244,-102,9,43,40,25,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,26,41,42,3,-137,-261,-307,-316,-314,-307,-301,-298,-301,-307,-314,-317,-308,-262,-139,3,43,42,27,13,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,26,41,43,4,-117,-247,-298,-313,-318,-319,-320,-321,-320,-320,-319,-315,-300,-257,-150,1,42,43,29,14,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,11,25,40,43,7,-103,-236,-283,-292,-297,-303,-309,-313,-310,-304,-298,-292,-285,-255,-168,-1,42,44,30,15,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,24,39,43,13,-87,-249,-303,-309,-303,-298,-293,-292,-292,-294,-300,-306,-306,-277,-190,-2,41,43,30,15,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,22,37,45,26,-44,-252,-305,-317,-318,-318,-316,-313,-314,-318,-319,-318,-311,-276,-183,-2,40,42,29,14,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,19,35,45,36,-12,-218,-276,-297,-306,-314,-318,-319,-319,-318,-312,-303,-290,-252,-156,-2,39,41,28,14,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,16,31,43,39,-5,-183,-267,-292,-294,-293,-296,-299,-298,-294,-293,-293,-289,-253,-145,-2,38,39,26,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,27,40,39,1,-131,-262,-307,-315,-311,-305,-300,-300,-304,-311,-316,-307,-258,-119,0,37,36,23,11,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,22,36,40,21,-48,-240,-294,-314,-318,-319,-320,-320,-320,-319,-316,-299,-244,-68,13,37,33,20,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,17,30,39,31,-13,-170,-255,-287,-299,-305,-311,-312,-307,-300,-291,-272,-215,-23,25,36,29,17,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,24,35,34,2,-99,-238,-288,-297,-294,-293,-292,-293,-296,-294,-266,-171,-13,28,33,24,13,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,18,29,34,23,-23,-217,-282,-309,-315,-314,-313,-316,-315,-302,-250,-98,-1,28,29,19,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,13,23,31,29,6,-64,-222,-279,-307,-315,-317,-314,-302,-267,-199,-26,17,28,24,14,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,16,25,29,20,-16,-103,-197,-257,-279,-283,-276,-253,-189,-65,1,23,25,18,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,18,24,25,12,-28,-107,-199,-224,-232,-224,-196,-94,-18,15,22,19,13,6,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,6,11,17,22,21,9,-19,-48,-109,-130,-110,-49,-16,10,19,18,14,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,16,19,18,12,1,-19,-25,-19,0,11,16,16,13,8,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,9,13,15,16,14,10,9,10,13,14,14,11,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,11,12,12,12,12,11,10,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,7,8,8,7,7,5,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,3,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"repeat60":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,3,3,4,4,4,4,4,3,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,3,4,5,6,7,8,8,7,7,6,5,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,5,6,7,9,10,11,11,10,9,8,7,5,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,4,5,5,6,7,8,9,9,9,8,7,6,6,5,5,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,3,4,3,0,-2,-5,-6,-6,-5,-5,-5,-5,-4,-2,1,4,5,5,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,2,-4,-13,-23,-32,-39,-41,-42,-42,-41,-39,-33,-25,-14,-4,2,5,5,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,2,-4,-18,-38,-61,-82,-96,-104,-107,-107,-105,-98,-86,-67,-44,-22,-5,3,5,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,4,0,-13,-38,-73,-112,-146,-170,-184,-190,-190,-186,-175,-155,-124,-86,-48,-18,-1,5,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,5,4,-3,-23,-60,-111,-165,-210,-241,-258,-265,-266,-261,-248,-223,-184,-133,-79,-35,-8,4,7,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,5,-5,-32,-79,-142,-207,-259,-293,-311,-318,-319,-315,-302,-277,-234,-174,-108,-52,-15,3,8,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,8,6,-6,-37,-91,-162,-234,-289,-323,-341,-348,-349,-346,-335,-311,-268,-205,-131,-66,-21,2,9,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,6,9,7,-5,-38,-95,-171,-246,-303,-337,-355,-362,-363,-360,-351,-329,-287,-224,-147,-76,-25,1,9,9,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,9,-3,-35,-94,-171,-247,-305,-341,-359,-367,-368,-366,-357,-337,-297,-234,-156,-82,-28,1,10,10,7,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,10,0,-31,-87,-163,-240,-301,-339,-358,-366,-368,-366,-358,-338,-299,-237,-159,-83,-28,1,11,10,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,11,3,-23,-75,-148,-225,-289,-331,-353,-362,-365,-363,-355,-335,-295,-233,-154,-79,-25,3,12,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,10,13,8,-13,-57,-125,-202,-269,-316,-342,-354,-358,-356,-347,-326,-284,-219,-141,-68,-17,7,14,12,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,15,14,0,-35,-95,-169,-240,-293,-326,-341,-346,-344,-334,-311,-266,-196,-117,-49,-5,14,17,13,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,16,19,13,-12,-61,-129,-203,-266,-305,-325,-332,-330,-319,-293,-243,-166,-88,-27,8,21,20,14,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,6,11,18,24,23,6,-33,-96,-171,-241,-287,-310,-318,-317,-306,-278,-223,-140,-65,-11,18,27,23,16,9,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,11,18,25,26,13,-23,-83,-159,-228,-276,-300,-309,-308,-296,-268,-216,-139,-65,-11,18,27,24,17,10,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,11,18,24,24,8,-30,-92,-165,-230,-273,-296,-304,-303,-293,-269,-223,-156,-86,-28,8,23,23,18,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,17,21,17,-4,-48,-112,-183,-240,-277,-296,-303,-303,-295,-276,-240,-183,-117,-54,-9,14,21,18,12,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,16,18,9,-18,-69,-135,-201,-252,-283,-298,-304,-304,-299,-285,-256,-210,-148,-83,-30,3,17,18,13,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,11,16,15,2,-31,-87,-155,-217,-262,-288,-301,-305,-305,-302,-292,-270,-232,-176,-111,-51,-9,12,17,14,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,12,16,13,-4,-42,-101,-170,-229,-270,-292,-302,-306,-306,-304,-296,-280,-249,-199,-134,-70,-20,7,17,16,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,16,11,-9,-51,-112,-180,-237,-275,-295,-303,-306,-307,-305,-300,-287,-261,-216,-154,-87,-31,2,16,17,12,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,16,10,-12,-56,-119,-186,-241,-277,-296,-304,-307,-307,-306,-302,-292,-269,-229,-170,-101,-42,-3,14,17,13,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,9,14,16,10,-13,-59,-123,-190,-244,-278,-296,-304,-306,-307,-306,-303,-294,-275,-238,-182,-114,-52,-8,13,17,14,9,4,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,14,17,10,-13,-60,-124,-191,-245,-279,-297,-304,-306,-307,-306,-304,-296,-279,-245,-191,-124,-60,-13,11,17,15,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,14,17,11,-12,-58,-121,-189,-243,-278,-296,-304,-307,-307,-307,-304,-298,-282,-250,-198,-132,-66,-17,10,17,15,10,5,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,9,14,17,12,-9,-53,-116,-184,-240,-277,-295,-304,-306,-307,-307,-305,-298,-283,-253,-203,-137,-70,-19,9,17,15,10,5,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,17,14,-6,-47,-109,-178,-236,-274,-294,-303,-306,-307,-307,-305,-299,-284,-254,-205,-139,-72,-20,8,17,15,10,5,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,17,15,-2,-40,-99,-169,-229,-270,-292,-302,-306,-307,-307,-305,-299,-284,-254,-204,-139,-72,-21,8,17,15,10,5,2,1,0,0,0,0,0,0,0,0,0,0,0,1,1,3,7,12,17,16,3,-31,-88,-156,-219,-263,-289,-301,-306,-307,-307,-305,-298,-282,-251,-201,-135,-69,-20,8,16,14,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,16,17,6,-23,-75,-141,-205,-254,-283,-298,-304,-306,-306,-304,-297,-280,-247,-195,-129,-65,-17,8,15,13,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,14,16,9,-15,-60,-123,-188,-241,-276,-294,-303,-306,-306,-303,-295,-276,-241,-186,-120,-58,-14,9,15,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,16,12,-7,-45,-102,-167,-224,-264,-288,-300,-304,-305,-301,-292,-270,-231,-174,-107,-49,-9,10,14,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,7,11,15,13,1,-30,-80,-142,-202,-248,-278,-294,-301,-302,-298,-285,-260,-217,-157,-93,-38,-4,11,13,10,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,13,14,6,-17,-59,-115,-175,-227,-263,-284,-294,-296,-291,-275,-245,-197,-137,-76,-28,0,11,12,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,13,9,-6,-38,-86,-143,-197,-239,-266,-280,-284,-277,-257,-222,-172,-113,-58,-18,4,11,10,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,12,11,2,-20,-58,-107,-159,-204,-236,-255,-260,-251,-229,-190,-140,-86,-39,-9,6,10,9,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,11,7,-6,-33,-71,-116,-159,-193,-214,-220,-211,-187,-149,-103,-58,-22,-1,8,9,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,7,10,9,2,-14,-40,-74,-109,-140,-161,-167,-159,-136,-103,-66,-32,-9,4,8,7,5,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,8,9,7,-1,-16,-38,-63,-87,-104,-109,-103,-85,-60,-35,-13,0,6,7,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,7,7,5,-2,-14,-29,-44,-55,-59,-54,-43,-28,-13,-2,4,6,6,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,6,4,-1,-8,-15,-22,-24,-22,-16,-8,-1,3,5,5,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,5,4,2,-2,-4,-5,-4,-2,1,3,5,4,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,4,4,4,3,2,2,2,3,3,4,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,3,3,3,3,3,3,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"x0_mm":-175.0,"y0_mm":-279.0,"nx":44,"ny":71,"shear":0.08,"first":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,3,3,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,8,10,11,12,12,10,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,9,13,18,22,25,26,26,23,19,14,10,6,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,7,12,17,21,27,31,35,37,36,32,27,22,16,12,7,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,12,17,20,22,26,29,32,33,32,29,25,22,18,15,12,7,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,12,17,18,17,16,11,-9,-16,-18,-17,-15,-2,14,14,14,14,11,7,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,11,18,19,16,-44,-248,-339,-343,-327,-308,-318,-336,-347,-308,-137,12,15,15,10,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,16,23,21,5,-254,-317,-335,-347,-348,-348,-348,-347,-339,-323,-300,-47,17,19,14,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,11,22,28,23,-87,-290,-268,-267,-275,-304,-322,-308,-280,-267,-267,-287,-130,19,24,19,10,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,28,33,25,-163,-348,-343,-327,-305,-276,-267,-279,-307,-327,-342,-348,-153,23,29,23,12,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,18,32,36,26,-183,-336,-347,-348,-348,-347,-341,-347,-348,-348,-345,-332,-118,27,33,27,13,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,34,37,26,-177,-267,-275,-304,-326,-342,-347,-337,-319,-296,-270,-267,-78,30,36,28,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,20,33,36,26,-255,-326,-305,-276,-267,-267,-273,-267,-268,-292,-317,-335,-70,31,36,27,13,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,18,31,36,29,-277,-348,-348,-347,-336,-318,-311,-330,-344,-348,-348,-348,-27,33,34,25,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,16,31,40,39,-209,-305,-327,-342,-348,-348,-348,-348,-344,-329,-310,-264,30,37,33,20,9,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,15,32,49,58,-144,-275,-267,-268,-289,-316,-316,-291,-268,-267,-277,-148,52,45,32,17,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,15,36,61,76,49,-183,-284,-270,-239,-211,-214,-246,-275,-274,-151,59,71,54,32,14,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,17,40,68,85,80,-2,-280,-299,-299,-293,-296,-299,-299,-228,59,83,81,59,32,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,21,43,66,80,69,-159,-228,-259,-282,-297,-291,-271,-246,-214,-39,81,78,58,31,12,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,11,26,44,56,61,-102,-260,-229,-204,-203,-207,-203,-203,-218,-250,-222,63,64,51,30,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,16,31,43,45,22,-276,-299,-299,-293,-273,-252,-268,-288,-298,-299,-299,-25,47,45,31,15,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,22,37,42,35,-72,-229,-259,-282,-297,-299,-299,-299,-297,-283,-261,-232,-84,35,41,34,18,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,12,28,42,42,28,-202,-229,-203,-203,-211,-244,-263,-242,-210,-203,-205,-234,-174,28,40,37,22,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,16,33,44,40,-13,-298,-299,-292,-273,-247,-213,-203,-224,-255,-278,-295,-299,-249,27,41,40,25,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,38,46,37,-75,-260,-283,-297,-299,-299,-298,-293,-299,-299,-299,-292,-273,-235,26,41,42,27,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,24,41,46,34,-131,-203,-203,-212,-245,-271,-291,-296,-279,-257,-227,-203,-203,-216,21,42,43,29,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,11,27,43,46,31,-232,-292,-272,-246,-213,-203,-203,-205,-203,-208,-239,-266,-287,-298,14,42,44,30,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,12,29,45,44,28,-262,-298,-299,-299,-298,-284,-261,-259,-281,-297,-299,-299,-298,-284,21,43,45,30,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,13,31,46,43,18,-203,-212,-245,-271,-292,-299,-299,-299,-299,-289,-270,-244,-212,-195,27,44,45,29,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,14,32,46,42,-6,-272,-245,-212,-203,-203,-227,-258,-252,-221,-203,-203,-221,-253,-238,29,45,45,28,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,14,32,45,41,-16,-299,-299,-298,-283,-261,-231,-204,-212,-244,-270,-290,-299,-299,-216,32,46,43,26,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,14,31,44,40,-3,-246,-272,-292,-299,-299,-299,-294,-298,-299,-299,-297,-281,-259,-122,34,47,41,23,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,13,29,43,40,8,-212,-203,-203,-228,-259,-282,-297,-286,-266,-239,-208,-203,-207,-70,37,46,37,20,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,11,27,41,39,24,-285,-283,-260,-230,-204,-203,-204,-203,-203,-227,-257,-280,-294,-7,40,45,33,16,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,24,38,39,26,-236,-299,-299,-299,-293,-273,-255,-274,-293,-299,-299,-299,-226,28,42,42,27,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,34,38,27,-121,-229,-259,-282,-297,-299,-299,-299,-295,-278,-254,-224,-77,32,42,37,21,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,16,30,36,29,-83,-229,-204,-203,-211,-243,-259,-233,-205,-203,-210,-229,4,35,40,31,16,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,12,25,33,30,-1,-288,-293,-273,-247,-214,-205,-233,-261,-283,-297,-148,26,37,35,23,10,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,19,29,30,21,-166,-297,-299,-299,-298,-295,-299,-299,-298,-254,5,30,35,29,16,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,23,28,24,-10,-199,-244,-271,-291,-293,-274,-250,-213,-39,24,32,30,21,10,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,8,17,24,24,18,-73,-210,-203,-203,-203,-203,-210,-77,19,27,29,23,13,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,18,22,20,14,-75,-238,-262,-264,-215,-54,17,23,26,22,15,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,11,17,19,17,14,10,-20,-10,12,16,20,22,20,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,6,11,15,16,16,15,14,15,16,18,19,17,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,11,13,14,14,15,15,14,12,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,7,9,9,9,9,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,3,4,4,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"first15":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,5,6,5,5,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,7,9,11,13,13,13,12,10,7,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,13,16,19,22,23,22,20,17,14,10,7,4,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,11,14,17,21,23,25,26,25,23,20,17,14,11,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,11,13,12,12,12,10,9,9,8,8,9,10,9,11,10,7,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,8,11,13,7,-10,-27,-33,-49,-55,-57,-56,-54,-43,-31,-26,0,10,10,7,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,14,10,-14,-88,-203,-263,-274,-272,-268,-270,-273,-270,-236,-144,-35,3,11,10,6,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,9,15,17,4,-43,-204,-268,-302,-314,-317,-317,-316,-315,-308,-283,-215,-83,-10,12,12,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,12,19,17,-12,-106,-236,-286,-300,-305,-309,-311,-310,-307,-303,-290,-243,-124,-20,13,16,10,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,15,23,20,-17,-154,-268,-309,-315,-311,-307,-306,-308,-312,-315,-309,-264,-143,-21,16,19,12,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,18,26,22,-16,-177,-276,-314,-323,-324,-324,-324,-324,-324,-322,-311,-261,-131,-16,20,22,14,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,19,27,23,-16,-188,-269,-300,-310,-316,-321,-322,-319,-315,-309,-296,-245,-109,-10,23,23,15,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,19,27,24,-16,-215,-285,-305,-306,-305,-304,-305,-305,-306,-308,-301,-250,-95,-4,24,23,14,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,18,27,25,-13,-223,-293,-318,-322,-319,-316,-315,-318,-321,-320,-308,-253,-64,8,25,22,13,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,18,29,30,-3,-191,-271,-305,-317,-321,-322,-322,-320,-317,-308,-283,-225,-17,23,28,20,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,18,32,39,15,-134,-228,-274,-289,-294,-299,-299,-295,-288,-272,-229,-150,7,35,30,19,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,20,36,51,46,-1,-182,-251,-271,-270,-264,-265,-271,-267,-240,-169,8,45,46,33,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,22,40,57,60,30,-56,-245,-269,-275,-275,-274,-272,-261,-227,2,46,61,52,34,17,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,25,41,55,52,17,-162,-229,-253,-264,-268,-267,-260,-246,-203,-82,33,59,51,33,17,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,27,40,43,16,-122,-205,-239,-245,-245,-246,-246,-246,-246,-230,-175,11,45,45,31,17,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,18,29,36,25,-24,-193,-247,-265,-267,-263,-260,-262,-266,-267,-255,-201,-56,18,36,30,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,22,31,30,0,-93,-202,-246,-263,-269,-270,-270,-270,-268,-263,-249,-206,-99,-2,30,30,20,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,26,33,25,-18,-163,-224,-242,-245,-248,-252,-254,-253,-249,-246,-242,-219,-144,-14,27,31,22,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,18,29,33,14,-53,-205,-255,-265,-261,-254,-249,-248,-251,-257,-262,-264,-247,-187,-16,27,32,24,13,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,21,32,32,1,-92,-208,-255,-268,-270,-271,-271,-271,-270,-270,-269,-265,-248,-196,-18,27,34,26,14,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,24,34,31,-9,-128,-210,-239,-248,-254,-261,-266,-267,-263,-257,-252,-246,-236,-194,-21,26,35,27,15,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,14,26,36,31,-13,-178,-241,-256,-253,-249,-246,-245,-246,-246,-249,-254,-258,-255,-213,-27,26,35,28,15,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,28,36,29,-16,-200,-253,-267,-270,-269,-265,-261,-261,-265,-269,-269,-268,-259,-214,-22,27,36,28,16,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,16,28,36,26,-25,-192,-238,-252,-261,-267,-270,-270,-270,-269,-266,-260,-253,-237,-188,-16,29,36,28,15,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,16,29,35,20,-44,-198,-243,-247,-246,-247,-250,-253,-253,-250,-247,-247,-247,-235,-182,-14,30,36,27,14,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,16,29,34,17,-52,-208,-259,-268,-265,-258,-252,-248,-250,-255,-261,-266,-263,-240,-169,-12,31,35,25,13,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,16,28,34,19,-43,-200,-252,-266,-270,-271,-271,-271,-271,-270,-270,-267,-256,-219,-126,-8,32,34,23,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,27,33,22,-33,-189,-235,-245,-251,-257,-263,-267,-265,-259,-254,-247,-236,-195,-85,3,32,32,21,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,25,32,25,-20,-205,-249,-255,-251,-247,-245,-245,-246,-247,-252,-255,-248,-201,-49,16,33,29,18,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,12,23,31,25,-18,-184,-247,-266,-270,-268,-263,-261,-263,-268,-269,-264,-242,-177,-18,25,33,26,14,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,20,28,24,-15,-130,-216,-250,-263,-269,-270,-270,-270,-268,-261,-246,-203,-102,-5,28,31,22,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,17,25,24,-5,-90,-196,-235,-244,-248,-251,-253,-251,-247,-243,-227,-175,-43,13,30,27,17,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,13,22,24,9,-46,-201,-248,-258,-254,-249,-248,-252,-256,-253,-223,-133,-18,22,28,22,13,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,18,23,16,-23,-153,-230,-260,-269,-271,-271,-268,-262,-242,-193,-45,9,26,25,17,9,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,14,20,19,1,-58,-171,-225,-251,-262,-262,-252,-227,-174,-84,-9,19,24,20,12,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,10,16,19,12,-20,-93,-164,-210,-225,-225,-207,-162,-96,-25,11,22,20,14,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,16,16,4,-31,-93,-159,-179,-178,-149,-84,-29,6,18,19,15,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,11,14,13,3,-18,-35,-53,-49,-32,-13,6,15,17,14,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,12,12,7,4,-2,0,5,10,14,14,12,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,8,10,10,10,10,10,11,12,11,9,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,6,7,8,8,9,8,8,7,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,4,5,5,4,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"first60":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,3,3,4,4,4,4,4,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,4,5,6,7,7,7,6,5,4,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,5,6,7,8,8,8,7,6,5,4,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,4,4,3,3,3,3,3,3,3,2,2,2,2,3,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,3,0,-4,-8,-12,-14,-15,-16,-16,-15,-14,-11,-7,-3,1,2,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,2,-2,-11,-23,-35,-44,-51,-54,-56,-55,-53,-48,-40,-28,-16,-6,0,2,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,3,-1,-12,-31,-54,-78,-96,-108,-115,-117,-116,-112,-102,-86,-63,-39,-18,-5,1,3,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,4,5,2,-7,-27,-58,-96,-131,-158,-175,-184,-187,-185,-179,-165,-140,-106,-68,-35,-12,-1,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,5,0,-15,-44,-87,-137,-181,-214,-233,-242,-245,-244,-236,-219,-189,-146,-96,-51,-20,-3,3,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,5,-2,-22,-60,-113,-170,-219,-252,-271,-280,-283,-281,-273,-255,-222,-174,-116,-63,-25,-4,3,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,7,6,-3,-28,-72,-132,-193,-243,-275,-292,-300,-302,-300,-292,-274,-240,-189,-128,-70,-28,-5,4,5,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,8,7,-4,-32,-80,-144,-207,-256,-286,-301,-308,-309,-307,-300,-282,-247,-194,-130,-70,-27,-3,5,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,6,8,7,-4,-33,-85,-151,-214,-262,-290,-305,-310,-311,-309,-301,-282,-246,-192,-126,-66,-24,-1,6,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,6,9,8,-3,-33,-85,-151,-215,-262,-291,-304,-309,-310,-307,-298,-277,-239,-183,-117,-59,-19,1,8,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,10,9,-1,-29,-79,-145,-209,-257,-286,-300,-306,-306,-302,-291,-268,-226,-168,-103,-48,-12,5,9,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,12,4,-21,-68,-131,-195,-245,-277,-293,-299,-299,-293,-279,-251,-205,-145,-82,-33,-4,8,10,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,12,15,10,-10,-51,-110,-175,-228,-263,-281,-288,-288,-280,-262,-228,-176,-115,-57,-16,6,12,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,18,16,1,-35,-90,-154,-210,-248,-268,-276,-275,-266,-244,-204,-146,-84,-33,0,14,15,12,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,14,19,19,5,-28,-80,-143,-199,-238,-258,-266,-265,-254,-229,-185,-124,-63,-16,10,19,17,12,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,10,15,19,17,1,-34,-86,-146,-198,-234,-253,-259,-258,-247,-222,-178,-118,-58,-13,12,20,18,12,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,10,15,17,10,-12,-52,-105,-161,-207,-236,-251,-257,-255,-245,-223,-183,-127,-68,-21,7,17,17,12,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,14,12,-1,-30,-75,-129,-180,-218,-241,-253,-256,-255,-247,-228,-193,-142,-84,-34,-2,13,15,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,12,13,7,-13,-50,-100,-153,-198,-229,-247,-255,-257,-256,-249,-234,-204,-158,-101,-49,-11,8,13,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,13,12,1,-26,-69,-122,-173,-213,-238,-251,-256,-258,-256,-251,-238,-213,-171,-116,-61,-19,5,12,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,10,13,10,-6,-38,-86,-141,-190,-224,-244,-253,-257,-258,-257,-253,-242,-220,-181,-127,-70,-24,2,12,12,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,13,8,-12,-49,-101,-156,-202,-232,-248,-256,-258,-259,-258,-254,-245,-225,-188,-135,-76,-28,1,12,12,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,12,13,6,-18,-60,-114,-169,-211,-237,-251,-257,-259,-259,-258,-255,-247,-227,-191,-139,-79,-30,0,12,13,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,13,13,3,-23,-68,-125,-179,-218,-241,-253,-257,-259,-259,-258,-255,-247,-228,-193,-140,-81,-30,0,12,13,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,13,13,2,-27,-75,-134,-186,-224,-244,-254,-258,-259,-259,-258,-255,-247,-228,-192,-139,-80,-30,1,13,13,10,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,13,12,0,-31,-81,-139,-191,-227,-246,-255,-258,-259,-259,-258,-255,-246,-226,-189,-136,-77,-28,2,13,13,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,13,12,-2,-34,-84,-143,-194,-229,-247,-255,-258,-259,-259,-257,-254,-244,-222,-184,-130,-72,-25,3,13,13,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,13,11,-3,-35,-86,-145,-196,-230,-248,-255,-258,-259,-259,-257,-252,-241,-217,-177,-122,-66,-21,4,13,13,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,9,13,11,-3,-35,-85,-144,-195,-229,-247,-255,-258,-259,-259,-257,-251,-237,-210,-167,-112,-58,-16,6,13,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,12,11,-2,-33,-83,-141,-192,-227,-246,-255,-258,-259,-258,-255,-248,-232,-201,-155,-100,-48,-11,8,13,11,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,12,10,-1,-31,-78,-136,-188,-224,-245,-254,-257,-258,-257,-254,-244,-224,-190,-141,-86,-38,-6,10,13,10,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,11,10,0,-27,-72,-128,-180,-219,-242,-253,-257,-258,-256,-251,-239,-215,-176,-125,-72,-28,-1,11,12,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,10,1,-22,-63,-116,-169,-211,-236,-250,-255,-256,-254,-246,-230,-201,-158,-106,-56,-18,4,11,11,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,9,9,3,-16,-52,-102,-155,-199,-228,-245,-252,-253,-249,-238,-217,-182,-136,-85,-40,-9,7,11,10,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,8,9,5,-10,-41,-86,-137,-183,-216,-236,-245,-246,-239,-224,-198,-159,-111,-64,-26,-2,9,10,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,8,6,-5,-29,-67,-114,-160,-197,-220,-231,-232,-223,-203,-172,-130,-85,-43,-13,3,9,9,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,7,6,0,-17,-48,-88,-131,-168,-193,-206,-207,-195,-172,-138,-98,-58,-25,-4,7,9,7,5,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,6,3,-8,-29,-60,-96,-130,-155,-169,-169,-156,-131,-99,-65,-34,-11,3,8,8,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,6,5,-1,-14,-35,-62,-89,-110,-121,-121,-109,-88,-62,-36,-15,-1,6,7,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,5,3,-4,-16,-33,-51,-66,-74,-73,-64,-49,-32,-15,-3,4,6,6,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,4,2,-4,-13,-22,-31,-36,-35,-30,-21,-11,-3,3,5,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,3,2,-2,-6,-10,-12,-12,-9,-5,-1,3,4,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,3,2,1,0,-1,-1,0,2,3,4,4,3,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,3,3,3,2,2,2,3,3,3,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"repeat":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,4,4,4,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,12,14,15,15,13,10,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,7,12,17,23,28,32,34,33,29,24,18,13,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,9,15,21,27,34,40,45,47,46,41,35,28,21,15,10,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,9,16,21,25,29,33,37,41,43,41,38,33,28,23,19,15,10,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,16,21,23,21,20,15,-10,-19,-20,-20,-18,-1,18,18,19,18,14,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,23,25,20,-50,-289,-395,-401,-386,-367,-378,-394,-404,-359,-160,15,20,19,13,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,10,21,29,27,7,-306,-376,-394,-404,-405,-405,-405,-405,-397,-382,-359,-56,21,24,18,9,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,14,28,36,29,-102,-349,-326,-326,-334,-363,-381,-367,-339,-326,-326,-347,-154,25,30,24,12,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,19,35,42,32,-190,-405,-401,-386,-365,-335,-326,-338,-366,-386,-400,-405,-177,29,37,30,15,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,23,41,46,34,-217,-394,-404,-405,-405,-405,-399,-405,-405,-405,-403,-391,-139,34,43,34,17,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,25,43,48,33,-215,-326,-334,-364,-385,-400,-405,-395,-378,-355,-328,-326,-94,39,47,36,18,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,10,25,42,46,33,-297,-385,-364,-335,-326,-326,-331,-326,-327,-352,-376,-393,-81,40,47,35,17,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,23,40,46,37,-322,-405,-405,-404,-394,-377,-370,-389,-402,-405,-405,-405,-29,43,44,32,15,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,39,51,50,-253,-364,-385,-400,-405,-405,-405,-405,-402,-388,-369,-319,39,48,42,26,11,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,19,41,62,73,-170,-334,-326,-326,-349,-375,-375,-350,-327,-326,-336,-176,66,57,40,21,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,19,46,77,95,64,-203,-324,-311,-278,-248,-252,-285,-315,-311,-166,76,90,69,40,18,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,22,51,86,107,101,2,-327,-349,-349,-343,-346,-349,-349,-265,74,105,103,75,40,15,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,26,54,84,100,88,-193,-275,-307,-332,-348,-341,-321,-294,-259,-46,102,99,73,39,15,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,13,32,55,71,77,-118,-308,-276,-248,-247,-252,-247,-247,-264,-298,-261,80,81,65,38,16,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,39,55,56,29,-323,-349,-349,-343,-322,-300,-317,-338,-349,-349,-349,-26,59,57,39,19,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,10,27,47,53,44,-87,-275,-308,-332,-348,-349,-349,-349,-348,-332,-309,-279,-101,44,52,42,23,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,15,35,53,52,35,-240,-275,-247,-247,-256,-291,-312,-289,-255,-247,-250,-281,-206,36,51,47,28,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20,41,56,50,-13,-348,-349,-343,-322,-294,-258,-247,-270,-303,-327,-345,-349,-291,34,51,50,31,12,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,25,47,58,46,-89,-308,-333,-348,-349,-349,-348,-343,-349,-349,-349,-342,-323,-281,32,52,53,34,14,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,11,30,52,58,42,-158,-247,-247,-256,-292,-320,-342,-346,-329,-305,-273,-247,-247,-261,27,52,55,36,15,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,13,34,55,57,39,-271,-342,-321,-294,-258,-247,-247,-250,-247,-253,-287,-315,-337,-349,18,53,56,38,16,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,15,37,57,56,35,-308,-348,-349,-349,-348,-334,-310,-308,-331,-347,-349,-349,-348,-334,26,54,57,38,16,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,17,39,58,54,23,-247,-257,-293,-321,-342,-349,-349,-349,-349,-340,-319,-291,-257,-237,35,55,57,37,15,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,17,40,58,53,-6,-321,-293,-257,-247,-247,-273,-306,-300,-266,-247,-247,-267,-301,-281,37,57,56,35,14,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,18,40,57,52,-17,-349,-349,-348,-333,-309,-277,-248,-257,-292,-319,-340,-349,-349,-252,40,58,54,33,12,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,17,39,55,51,-3,-293,-321,-342,-349,-349,-349,-345,-348,-349,-349,-347,-331,-307,-146,43,59,51,29,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,16,37,54,50,11,-257,-247,-247,-274,-307,-331,-347,-336,-315,-286,-252,-247,-251,-83,47,58,47,25,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,14,34,51,50,30,-333,-333,-309,-276,-248,-247,-249,-247,-247,-274,-305,-329,-345,-6,50,56,41,20,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,12,30,48,49,32,-277,-349,-349,-349,-343,-323,-304,-323,-343,-349,-349,-349,-264,35,53,52,34,15,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,25,43,48,34,-146,-275,-308,-332,-348,-349,-349,-349,-345,-327,-303,-270,-93,40,53,47,27,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,7,20,37,45,36,-98,-276,-248,-247,-255,-291,-308,-280,-249,-247,-255,-274,6,45,50,39,20,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,15,31,42,38,0,-337,-343,-322,-295,-259,-249,-280,-310,-333,-348,-172,33,46,45,29,13,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,10,24,36,38,26,-195,-348,-349,-349,-348,-346,-349,-349,-349,-297,7,38,44,36,20,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,17,29,35,30,-11,-242,-292,-320,-341,-343,-323,-298,-258,-47,30,40,38,26,12,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,10,21,30,30,22,-86,-255,-247,-247,-247,-247,-254,-92,24,34,36,29,16,7,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,14,23,28,25,18,-87,-279,-310,-313,-253,-62,21,29,33,28,18,9,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,14,21,24,22,17,13,-22,-11,15,20,25,28,25,18,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,13,18,21,20,19,18,18,20,23,23,21,16,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,14,16,17,18,18,18,18,16,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,9,11,12,12,11,10,7,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"repeat15":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,4,5,6,7,7,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,9,12,14,16,17,17,15,12,10,7,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,9,13,17,21,25,28,29,28,26,22,17,13,9,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,14,18,22,27,30,33,34,33,30,26,22,18,14,10,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,14,17,17,17,17,15,14,15,14,13,14,15,13,15,13,10,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,10,15,17,11,-8,-23,-29,-48,-56,-58,-58,-55,-42,-27,-23,4,13,13,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,14,19,15,-12,-94,-250,-317,-329,-327,-324,-325,-328,-325,-286,-179,-33,6,15,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,12,19,22,8,-43,-256,-322,-359,-371,-375,-375,-374,-373,-365,-339,-264,-94,-9,16,16,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,7,16,24,24,-9,-125,-286,-343,-358,-364,-368,-370,-369,-366,-361,-347,-293,-149,-18,18,20,13,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,20,29,27,-10,-187,-319,-367,-373,-370,-366,-364,-367,-371,-374,-366,-315,-174,-15,23,25,16,7,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,23,33,31,-9,-216,-328,-371,-381,-383,-382,-382,-382,-382,-380,-369,-313,-158,-10,28,28,18,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,24,35,32,-9,-231,-323,-358,-369,-375,-379,-380,-378,-373,-368,-354,-297,-127,-5,31,30,19,8,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,12,24,35,33,-8,-261,-339,-363,-364,-363,-363,-363,-363,-365,-367,-359,-300,-107,1,32,30,18,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,24,35,35,-4,-270,-348,-375,-379,-377,-374,-374,-376,-379,-378,-366,-307,-65,14,33,28,16,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,23,37,41,8,-235,-323,-361,-374,-378,-380,-380,-378,-374,-365,-339,-277,-9,32,36,26,14,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,23,41,52,29,-172,-274,-326,-342,-349,-357,-357,-350,-342,-324,-276,-190,21,46,39,24,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,11,25,46,65,63,14,-217,-295,-318,-316,-304,-307,-317,-314,-281,-199,25,61,59,41,23,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,12,28,51,73,79,50,-52,-291,-316,-323,-323,-322,-320,-307,-269,18,64,79,66,43,22,8,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,14,31,52,70,70,36,-203,-274,-301,-312,-317,-316,-308,-292,-248,-91,54,76,65,42,21,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,18,34,50,56,31,-149,-247,-285,-291,-292,-292,-292,-293,-292,-276,-217,28,60,57,40,21,9,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,11,23,37,46,35,-18,-235,-294,-314,-316,-311,-308,-310,-315,-315,-303,-245,-61,27,47,38,22,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,14,28,40,40,5,-110,-243,-293,-311,-318,-319,-319,-319,-318,-312,-296,-248,-118,3,39,38,25,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,18,33,42,34,-11,-201,-269,-288,-292,-295,-299,-302,-300,-296,-293,-288,-262,-178,-7,36,39,27,14,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,10,23,37,42,21,-53,-250,-303,-314,-309,-302,-296,-294,-299,-305,-311,-312,-293,-228,-9,36,41,30,16,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,13,26,40,41,6,-108,-249,-302,-317,-319,-320,-320,-320,-319,-319,-318,-314,-295,-240,-11,36,43,32,18,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,6,15,30,43,41,-1,-158,-252,-285,-295,-302,-309,-315,-316,-312,-305,-299,-293,-282,-239,-15,35,44,34,19,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,17,33,45,41,-4,-218,-286,-303,-301,-296,-292,-292,-292,-293,-296,-301,-306,-304,-259,-21,34,45,35,19,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,19,35,46,39,-8,-244,-300,-316,-319,-318,-314,-309,-309,-313,-318,-318,-317,-307,-261,-15,36,46,35,20,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,20,36,46,35,-20,-236,-284,-300,-309,-316,-319,-319,-319,-318,-315,-309,-300,-283,-232,-9,39,46,35,19,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,21,36,44,28,-43,-242,-290,-294,-293,-293,-297,-301,-301,-298,-294,-293,-294,-281,-224,-6,40,46,34,18,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,21,36,43,24,-52,-253,-308,-317,-313,-306,-299,-295,-297,-303,-309,-315,-312,-285,-206,-3,41,45,32,16,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,20,35,43,26,-42,-245,-300,-315,-319,-320,-320,-321,-320,-319,-319,-316,-304,-261,-154,0,42,43,29,15,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,19,34,42,30,-29,-234,-281,-292,-298,-305,-312,-316,-314,-308,-301,-294,-282,-234,-100,8,42,40,26,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,7,17,31,41,33,-14,-250,-297,-303,-299,-293,-292,-292,-292,-294,-299,-302,-295,-246,-48,23,43,37,22,10,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,15,29,39,33,-11,-225,-293,-315,-319,-317,-312,-309,-312,-317,-318,-312,-288,-217,-12,34,42,32,18,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,25,36,32,-9,-160,-258,-297,-312,-318,-319,-319,-319,-317,-310,-293,-244,-120,-1,37,39,27,14,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,10,21,32,31,-2,-106,-236,-281,-291,-295,-299,-301,-299,-294,-289,-272,-217,-42,20,38,34,22,10,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,8,17,28,31,14,-46,-245,-296,-306,-302,-297,-295,-300,-304,-300,-267,-167,-11,30,36,28,16,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,13,23,29,22,-18,-190,-274,-308,-317,-320,-320,-317,-310,-288,-235,-43,15,33,31,21,11,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,9,17,25,25,5,-59,-209,-269,-299,-311,-311,-299,-272,-212,-92,-6,25,31,25,15,7,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,12,20,24,16,-20,-112,-198,-253,-271,-270,-250,-197,-118,-25,16,28,25,18,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,8,14,20,20,8,-32,-111,-197,-218,-220,-186,-98,-29,10,24,24,18,11,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,9,14,18,17,6,-18,-33,-57,-51,-30,-12,10,20,21,17,12,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,13,16,15,10,7,0,2,8,13,17,18,15,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,11,13,13,13,13,13,14,15,14,12,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,8,9,10,11,11,11,10,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,5,5,6,6,6,5,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"repeat60":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,3,3,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,4,5,5,5,5,5,4,3,3,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,3,5,6,7,8,9,9,9,8,7,6,5,3,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,6,8,9,10,11,11,11,10,9,7,6,5,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,6,5,5,5,5,6,6,5,5,4,4,4,4,4,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,4,2,-3,-7,-11,-13,-15,-15,-16,-15,-13,-10,-6,-1,2,4,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,4,-1,-11,-24,-38,-49,-57,-61,-62,-62,-59,-54,-44,-31,-17,-6,1,4,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,5,5,0,-13,-35,-63,-90,-112,-126,-133,-136,-135,-130,-119,-99,-73,-44,-20,-5,2,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,4,-7,-30,-67,-113,-155,-188,-208,-217,-221,-219,-212,-195,-166,-125,-79,-40,-13,0,4,4,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,7,2,-15,-50,-102,-162,-216,-255,-277,-288,-292,-290,-281,-261,-225,-173,-113,-59,-22,-2,5,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,5,8,8,0,-23,-69,-133,-202,-261,-301,-323,-333,-336,-334,-325,-304,-265,-207,-137,-73,-28,-3,5,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,6,9,9,-1,-30,-83,-156,-230,-289,-327,-347,-356,-358,-356,-347,-326,-286,-225,-150,-81,-30,-3,6,7,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,10,10,-2,-34,-93,-170,-247,-305,-340,-358,-365,-367,-365,-356,-335,-294,-230,-153,-81,-29,-2,8,8,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,11,11,-1,-36,-98,-178,-255,-312,-345,-362,-368,-369,-367,-357,-335,-293,-227,-149,-76,-25,1,9,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,12,12,0,-35,-98,-179,-257,-313,-345,-361,-367,-368,-364,-354,-330,-285,-217,-137,-67,-19,4,11,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,13,14,3,-30,-91,-172,-250,-307,-340,-356,-362,-363,-359,-346,-319,-270,-199,-120,-53,-11,8,12,9,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,14,16,9,-20,-77,-154,-232,-292,-329,-347,-353,-354,-348,-332,-299,-245,-171,-95,-35,-1,12,13,9,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,15,20,16,-6,-55,-128,-207,-271,-312,-332,-340,-340,-332,-312,-272,-210,-134,-64,-14,10,17,14,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,10,17,24,23,7,-34,-101,-180,-250,-295,-317,-326,-325,-315,-291,-243,-170,-94,-32,5,20,21,15,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,19,26,27,13,-24,-88,-166,-236,-282,-306,-314,-313,-301,-274,-221,-139,-65,-11,18,26,23,16,9,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,12,20,26,24,7,-32,-96,-171,-236,-278,-300,-307,-305,-293,-265,-212,-134,-61,-8,20,27,23,16,9,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,20,22,15,-9,-56,-121,-191,-247,-281,-298,-304,-302,-291,-265,-217,-148,-75,-19,13,24,22,15,9,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,14,19,17,3,-32,-87,-153,-215,-261,-287,-300,-304,-302,-293,-271,-229,-168,-97,-37,2,18,20,15,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,15,18,11,-12,-56,-117,-182,-236,-273,-293,-302,-305,-303,-296,-278,-242,-187,-119,-55,-10,13,18,15,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,7,12,16,16,4,-27,-79,-144,-206,-254,-283,-297,-304,-305,-304,-298,-283,-253,-203,-137,-70,-19,8,17,15,10,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,8,13,17,14,-4,-42,-100,-167,-225,-267,-290,-301,-305,-306,-305,-300,-288,-262,-215,-150,-81,-26,6,16,15,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,15,17,12,-11,-56,-119,-185,-240,-276,-295,-303,-306,-307,-306,-302,-291,-267,-224,-159,-88,-30,4,16,16,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,16,18,9,-18,-68,-135,-201,-251,-282,-298,-304,-307,-307,-306,-303,-293,-271,-228,-164,-92,-32,4,17,17,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,17,18,7,-24,-79,-148,-213,-260,-287,-300,-305,-307,-307,-306,-303,-294,-272,-230,-166,-93,-32,4,17,17,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,12,17,17,5,-29,-87,-158,-222,-266,-290,-301,-306,-307,-307,-306,-303,-293,-271,-229,-165,-92,-31,4,18,17,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,1,1,3,7,12,17,17,3,-33,-93,-165,-228,-270,-292,-302,-306,-307,-307,-306,-302,-292,-269,-225,-161,-88,-29,5,18,17,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,1,1,4,7,12,17,16,1,-37,-98,-169,-231,-272,-293,-303,-306,-307,-307,-305,-301,-289,-264,-219,-154,-83,-26,7,18,17,12,7,3,1,0,0,0,0,0,0,0,0,0,0,0,1,1,4,7,12,17,15,0,-39,-100,-171,-233,-273,-294,-303,-306,-307,-307,-305,-300,-286,-258,-210,-144,-76,-22,8,18,16,11,6,3,1,0,0,0,0,0,0,0,0,0,0,0,1,1,3,7,12,16,15,-1,-38,-99,-170,-232,-273,-294,-303,-306,-307,-307,-304,-298,-282,-250,-198,-132,-66,-16,10,18,15,10,5,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,7,12,16,15,0,-36,-96,-167,-229,-271,-293,-302,-306,-307,-306,-303,-294,-275,-239,-184,-117,-55,-10,12,17,14,9,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,15,15,1,-33,-91,-161,-223,-267,-291,-301,-305,-306,-305,-301,-290,-267,-226,-167,-101,-42,-4,14,17,13,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,10,14,14,3,-29,-83,-151,-214,-260,-287,-300,-305,-306,-304,-298,-283,-255,-209,-148,-83,-30,2,15,16,11,7,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,13,13,4,-23,-72,-137,-201,-251,-281,-296,-303,-304,-301,-292,-273,-239,-187,-125,-64,-18,7,15,14,10,6,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,11,13,6,-17,-60,-120,-184,-237,-272,-291,-299,-300,-295,-282,-258,-217,-161,-99,-45,-8,10,15,12,8,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,6,10,12,7,-10,-46,-100,-162,-217,-257,-280,-291,-292,-285,-267,-235,-189,-132,-74,-28,0,12,14,10,6,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,8,11,9,-4,-32,-78,-135,-191,-234,-262,-275,-276,-265,-242,-204,-155,-99,-49,-13,6,13,12,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,7,9,9,2,-19,-55,-103,-155,-200,-231,-246,-246,-232,-204,-164,-115,-67,-27,-2,10,12,10,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,5,7,9,5,-7,-33,-70,-114,-155,-185,-201,-201,-185,-156,-118,-76,-38,-11,5,10,10,7,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,8,7,0,-15,-40,-73,-105,-131,-145,-144,-130,-104,-73,-42,-16,0,8,10,8,5,3,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,4,6,7,4,-3,-18,-38,-59,-77,-87,-86,-76,-57,-36,-17,-2,6,8,8,6,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,6,6,3,-4,-14,-25,-36,-41,-41,-34,-24,-12,-2,4,7,7,5,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,3,-1,-6,-11,-13,-13,-10,-5,0,4,6,6,5,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,4,4,3,2,0,0,0,1,3,4,5,5,4,3,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,3,4,4,3,3,3,4,4,4,4,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,3,3,3,3,3,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]})
+ let footView27=false
+ function contacts27(a,b){
+   const line=branch?Object.keys(walks).find(k=>walks[k]===branch):'main'
+   return tracks27.travel(line,a,b,at,audioScene.surface)
+ }
+ const audioScene=(()=>{
 // Planimetric exposure in local E/N metres. Returns linear amplitude factors.
 // No Web Audio objects, camera orientation or playback state live here.
 function makeAcoustics(D){
@@ -1873,47 +2425,59 @@ function spatial(field,x,y,heading){
   return {wind,river,wet,pan}
 }
 
-function listener(D) {
-  const field=windField
-  let phase=.45, serial=0, strideScale=1, last='', seed=161214, prev=-1
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-  return ({line,d,x,y,heading,level,delta=0,speed=1,seek=false})=>{
-    const state=spatial(field,x,y,heading)
-    state.level=level
-    if(seek||last!==line){phase=.45;strideScale=1}
-    last=line
-    if(!seek&&delta!==0){
-      const material=surface(D,line,d)
-      const stride=line==='porch'&&d>14?.34:line==='main'?.745:.598
-      // At time-lapse speeds retain walking cadence and drop skipped contacts.
-      phase+=Math.abs(delta)/(stride*strideScale*Math.max(1,speed))
-      if(phase>=1){
-        phase%=1
-        const variant=(prev+1+Math.floor(rand()*7))%8
-        prev=variant
-        strideScale=.93+.14*rand()
-        state.step={material,variant,side:serial++%2?-1:1,weight:(.81+.26*rand())*({bridge:.82,snow:.80,wood:.86}[material]||1)}
-      }
-    }
-    return state
-  }
-}
 // The audio thread owns synthesis, smoothing and voice lifetimes. Main thread
 // messages carry only the latest spatial sample and one optional real contact.
 const windField=makeAcoustics(D)
 const sound = (()=>{
   const button=$('sound'), volume=$('volume'), status=$('soundStatus')
-  const locate=listener(D)
-  let context, output, on=false, timer, movement=0, seek=true, failed=false
+  let context, output, on=false, timer, pending=null, beat=0, failed=false
   function pose(){
     if(!on||!output)return
     const [x,y]=mode==='aerial'?[flight.pose.x,flight.pose.y]:at(distance)
-    const line=branch===walks.porch?'porch':branch===walks.museum?'museum':branch===walks.house?'house':'main'
-    const state=locate({line,x,y,d:distance,heading:mode==='aerial'?flight.pose.heading:bearing(distance)+yaw,
-      delta:mode==='walk'?movement:0,speed:rate*(keys.has('ShiftLeft')?2:1),seek,
-      level:(mode==='walk'?1:.35)*Number(volume.value)/100})
-    movement=0;seek=false
+    const state=spatial(windField,x,y,mode==='aerial'?flight.pose.heading:bearing(distance)+yaw)
+    state.level=(mode==='walk'?1:.35)*Number(volume.value)/100
+    if(pending&&mode==='walk')state.step=pending
+    pending=null
     output.port.postMessage(state)
+  }
+  function move(events){
+    if(!on||!output)return
+    // At time-lapse rates keep the audio cadence, selecting actual impacts.
+    for(const e of events){
+      if(beat<=0){pending=e.step;beat=rate*(keys.has('ShiftLeft')?2:1)}
+      beat--
+    }
+  }
+  // Finite impulse from one location. User mute terminates all active tails.
+  const rushes=new Set()
+  function rush(camera,point,impact){
+    if(!on||!context||context.state!=='running')return
+    const to=new T.Vector3(...point).sub(camera.position),range=to.length()
+    if(range>28)return
+    const pan=new T.Vector3(1,0,0).applyQuaternion(camera.quaternion).dot(to.normalize())
+    const sr=context.sampleRate,duration=impact?.86:1.04
+    const buf=context.createBuffer(1,Math.floor(sr*duration),sr),a=buf.getChannelData(0)
+    let seed=impact?21214:281214,lo=0,mid=0
+    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648-1)
+    const pulses=impact?releaseData.body.map(b=>[b[3]-releaseData.first,b[1]]):[]
+    const envelope=new Float32Array(a.length)
+    for(const [t,h] of pulses)for(let k=0;k<sr*.15;k++){
+      const j=Math.round(t*sr)+k
+      if(j>=0&&j<a.length)envelope[j]+=h*.37*Math.exp(-k/(sr*.037))
+    }
+    for(let i=0;i<a.length;i++){
+      const t=i/sr,n=random()
+      lo+=(n-lo)*(1-Math.exp(-860/sr));mid+=(n-mid)*(1-Math.exp(-8200/sr))
+      const mix=impact?envelope[i]*(lo*1.35+mid*.28):Math.sin(Math.PI*t/duration)**1.4*(mid*.26+n*.023)
+      a[i]=mix*Math.min(1,t*120,(duration-t)*55)
+    }
+    const panner=context.createStereoPanner(),gain=context.createGain(),src=context.createBufferSource()
+    panner.pan.value=Math.max(-1,Math.min(1,pan))
+    gain.gain.value=(impact?.85:.64)*Math.min(1,5/(1+range))*Number(volume.value)/100
+    src.buffer=buf
+    src.connect(panner).connect(gain).connect(context.destination)
+    rushes.add(src);src.onended=()=>{rushes.delete(src);src.disconnect();gain.disconnect();panner.disconnect()}
+    src.start()
   }
   function failedAudio(e){
     console.error(e);failed=true;on=false
@@ -1932,6 +2496,7 @@ const sound = (()=>{
   }
   function suspend(){
     if(!output)return
+    for(const src of rushes)src.stop()
     on=false;sync()
     output.port.postMessage({wind:0,river:0,level:0,wet:[0,0],pan:[0,0]})
     timer=setTimeout(()=>{if(!on&&!failed)context.suspend().catch(failedAudio)},300)
@@ -1944,7 +2509,7 @@ const sound = (()=>{
     }
     await context.resume()
     if(!output){
-      const url=URL.createObjectURL(new Blob(["// R1.11 \u2022 stereo synthesis. No wall clock, I/O or Web Audio dependency.\n// The same sample kernel runs in the offline master and the derivative worklet.\nconst mix = Object.freeze({\n  seed:161214, wind:.039, river:.064, stream:.098, boots:.52, room:.12,\n  glideMs:85, master:.92, ceiling:.86\n})\n\n// Unity-RMS band from a difference of correlated low passes driven by U[-1,1].\nfunction band(rate, low, high) {\n  const a=1-Math.exp(-2*Math.PI*low/rate), b=1-Math.exp(-2*Math.PI*high/rate)\n  const scale=Math.sqrt(3/(a/(2-a)+b/(2-b)-2*a*b/(a+b-a*b)))\n  let slow=0, fast=0\n  return v=>{\n    slow+=a*(v-slow)\n    fast+=b*(v-fast)\n    return (fast-slow)*scale\n  }\n}\n\nfunction randomStream(seed) {\n  let n=seed|0\n  return ()=>{\n    n^=n<<13; n^=n>>>17; n^=n<<5\n    return (n>>>0)/2147483648-1\n  }\n}\n\n// C1 interpolation between successive gusts, never a repeated loop.\nfunction swell(rate, seconds, random) {\n  let a=random(), b=random(), f=0, df=1/(rate*seconds)\n  return ()=>{\n    if((f+=df)>=1){ f-=1; a=b; b=random(); df=1/(rate*seconds*(1+.44*random())) }\n    return a+(b-a)*f*f*(3-2*f)\n  }\n}\n\nfunction ripple(rate, random) {\n  let remaining=0,t=0,hz=0,duration=0,phase=0,amplitude=0\n  return agitation=>{\n    if(--remaining<=0){\n      const size=(random()+1)*.5\n      hz=(370+2450*size*size)/rate\n      duration=rate*(.054-.036*size)\n      amplitude=(.15+.85*random()**4)*(.82-.3*size)\n      remaining=rate*(.011+.14*random()**2)/(1+.39*agitation)\n      t=phase=0\n    }\n    if(t>=1)return 0\n    t+=1/duration\n    phase+=hz*(1+.19*t)\n    return amplitude*Math.sin(2*Math.PI*phase)*(1-t)**3*Math.min(1,t*20)\n  }\n}\n\n// Broad, partly coherent air and river. The stream is a narrower, separate source.\nfunction ambience(rate, seed) {\n  const random=randomStream(seed)\n  const trunk=band(rate,45,230), needles=band(rate,520,2400)\n  const roll=band(rate,76,390), rush=band(rate,510,3100)\n  const flicker=swell(rate,.57,random)\n  return (gale, wind, river, flow)=>{\n    const flutter=flicker()\n    const air=trunk(random())*(.62+.23*gale+.07*flutter)\n      +needles(random())*(.115+.084*gale+.032*flutter)*(.25+.75*wind)\n    const current=roll(random())*(.52+.08*flow)\n      +rush(random())*(.33+.046*flutter+.037*flow)\n    return mix.wind*wind*air+mix.river*river*current\n  }\n}\n\nfunction brook(rate,seed) {\n  const random=randomStream(seed), gurgle=band(rate,190,840), splash=band(rate,930,5000)\n  const surface=swell(rate,.16,random), glint=swell(rate,.049,random)\n  const bubbles=Array.from({length:5},()=>ripple(rate,random))\n  return flow=>{\n    const eddy=surface(), flash=glint()\n    let v=gurgle(random())*(.315+.095*eddy+.04*flow)+splash(random())*(.185+.073*flash+.062*flow)\n    for(let i=0;i<bubbles.length;i++)v+=2.08*bubbles[i](eddy)\n    return v\n  }\n}\n\n// A fractional interaural delay and a gentle far-ear high cut. Stereo approximation.\nfunction ear(rate, sign) {\n  const history=new Float32Array(Math.ceil(.001*rate)+3)\n  const cutoff=1-Math.exp(-2*Math.PI*1750/rate)\n  let cursor=0, lp=0\n  return (sample,pan)=>{\n    const side=sign*pan, far=Math.max(0,-side)\n    const lag=.00057*rate*far, delay=Math.floor(lag)\n    history[cursor]=sample\n    const j=(cursor+history.length-delay)%history.length\n    const delayed=history[j]+(lag-delay)*(history[(j+history.length-1)%history.length]-history[j])\n    cursor=(cursor+1)%history.length\n    lp+=cutoff*(delayed-lp)\n    return (delayed+.76*far*(lp-delayed))*Math.sqrt(1+.80*side)\n  }\n}\n\nfunction createMixer(rate, bank, seed=mix.seed) {\n  const left=ambience(rate,seed+164), right=ambience(rate,seed+321), common=ambience(rate,seed)\n  const rnd=randomStream(seed+599), slow=swell(rate,4.2,rnd), fast=swell(rate,1.19,rnd)\n  const surge=swell(rate,.81,rnd), current=swell(rate,.36,rnd)\n  const streams=[brook(rate,seed+1225),brook(rate,seed+4254)]\n  const ears=Array.from({length:4},(_,i)=>ear(rate,i%2?1:-1))\n  const stepVoices=Array.from({length:5},()=>({clip:null}))\n  const taps=new Float32Array(Math.round(rate*.047))\n  const early=Math.round(rate*.018)\n  const slew=1-Math.exp(-1000/(mix.glideMs*rate))\n  let target={wind:0,river:0,level:0,wet:[0,0],pan:[0,0]}\n  let wind=0,river=0,gain=0,l=0,r=0,px=0,py=0,cursor=0,voice=0\n  function control(state) {\n    target=state\n    if(state.step){\n      const {material,variant,side,weight}=state.step\n      const slot=stepVoices[voice++%stepVoices.length]\n      slot.clip=bank[material][variant]\n      slot.index=0;slot.side=side;slot.weight=weight\n    }\n  }\n  function render(L,R) {\n    for(let i=0;i<L.length;i++){\n      wind+=slew*(target.wind-wind)\n      river+=slew*(target.river-river)\n      l+=slew*(target.wet[0]-l); r+=slew*(target.wet[1]-r)\n      px+=slew*(target.pan[0]-px); py+=slew*(target.pan[1]-py)\n      gain+=slew*3*(target.level-gain)\n      const gale=.75*slow()+.49*fast(), flow=surge(), eddy=current()\n      const bed=common(gale,wind,river,flow)*.69\n      const a=streams[0](eddy)*l*mix.stream,b=streams[1](eddy)*r*mix.stream\n      let sum=0,diff=0\n      for(let j=0;j<stepVoices.length;j++){\n        const s=stepVoices[j]\n        if(!s.clip)continue\n        const v=s.clip[s.index++]*s.weight*mix.boots\n        if(s.index>=s.clip.length)s.clip=null\n        sum+=v;diff+=v*s.side*.115\n      }\n      const echo=mix.room*(1-.82*wind)\n      const tap1=taps[(cursor+early)%taps.length],tap2=taps[cursor]\n      taps[cursor]=sum;cursor=(cursor+1)%taps.length\n      const mid=bed+sum\n      const x=mid+.72*left(gale,wind,river,flow)+ears[0](a,px)+ears[2](b,py)-diff+echo*(tap1+.48*tap2)\n      const y=mid+.72*right(gale,wind,river,flow)+ears[1](a,px)+ears[3](b,py)+diff+echo*(tap2+.48*tap1)\n      L[i]=mix.ceiling*Math.tanh(gain*mix.master*x/mix.ceiling)\n      R[i]=mix.ceiling*Math.tanh(gain*mix.master*y/mix.ceiling)\n    }\n  }\n  return {control,render}\n}\nclass Ogimachi extends AudioWorkletProcessor {\n  constructor(options){\n    super()\n    this.dsp=createMixer(sampleRate,options.processorOptions.bank)\n    this.port.onmessage=e=>this.dsp.control(e.data)\n    this.reported=false\n  }\n  process(inputs,outputs){\n    const [left,right]=outputs[0]\n    this.dsp.render(left,right)\n    if(!this.reported&&Math.abs(left[0])+Math.abs(right[0])>.001){\n      this.reported=true\n      this.port.postMessage('signal')\n    }\n    return true\n  }\n}\nregisterProcessor('ogimachi',Ogimachi)\n"],{type:'text/javascript'}))
+      const url=URL.createObjectURL(new Blob(["// R1.11 \u2022 stereo synthesis. No wall clock, I/O or Web Audio dependency.\n// The same sample kernel runs in the offline master and the derivative worklet.\nconst mix = Object.freeze({\n  seed:161214, wind:.039, river:.064, stream:.098, boots:.52, room:.12,\n  glideMs:85, master:.92, ceiling:.86\n})\n\n// Unity-RMS band from a difference of correlated low passes driven by U[-1,1].\nfunction band(rate, low, high) {\n  const a=1-Math.exp(-2*Math.PI*low/rate), b=1-Math.exp(-2*Math.PI*high/rate)\n  const scale=Math.sqrt(3/(a/(2-a)+b/(2-b)-2*a*b/(a+b-a*b)))\n  let slow=0, fast=0\n  return v=>{\n    slow+=a*(v-slow)\n    fast+=b*(v-fast)\n    return (fast-slow)*scale\n  }\n}\n\nfunction randomStream(seed) {\n  let n=seed|0\n  return ()=>{\n    n^=n<<13; n^=n>>>17; n^=n<<5\n    return (n>>>0)/2147483648-1\n  }\n}\n\n// C1 interpolation between successive gusts, never a repeated loop.\nfunction swell(rate, seconds, random) {\n  let a=random(), b=random(), f=0, df=1/(rate*seconds)\n  return ()=>{\n    if((f+=df)>=1){ f-=1; a=b; b=random(); df=1/(rate*seconds*(1+.44*random())) }\n    return a+(b-a)*f*f*(3-2*f)\n  }\n}\n\nfunction ripple(rate, random) {\n  let remaining=0,t=0,hz=0,duration=0,phase=0,amplitude=0\n  return agitation=>{\n    if(--remaining<=0){\n      const size=(random()+1)*.5\n      hz=(370+2450*size*size)/rate\n      duration=rate*(.054-.036*size)\n      amplitude=(.15+.85*random()**4)*(.82-.3*size)\n      remaining=rate*(.011+.14*random()**2)/(1+.39*agitation)\n      t=phase=0\n    }\n    if(t>=1)return 0\n    t+=1/duration\n    phase+=hz*(1+.19*t)\n    return amplitude*Math.sin(2*Math.PI*phase)*(1-t)**3*Math.min(1,t*20)\n  }\n}\n\n// Broad, partly coherent air and river. The stream is a narrower, separate source.\nfunction ambience(rate, seed) {\n  const random=randomStream(seed)\n  const trunk=band(rate,45,230), needles=band(rate,520,2400)\n  const roll=band(rate,76,390), rush=band(rate,510,3100)\n  const flicker=swell(rate,.57,random)\n  return (gale, wind, river, flow)=>{\n    const flutter=flicker()\n    const air=trunk(random())*(.62+.23*gale+.07*flutter)\n      +needles(random())*(.115+.084*gale+.032*flutter)*(.25+.75*wind)\n    const current=roll(random())*(.52+.08*flow)\n      +rush(random())*(.33+.046*flutter+.037*flow)\n    return mix.wind*wind*air+mix.river*river*current\n  }\n}\n\nfunction brook(rate,seed) {\n  const random=randomStream(seed), gurgle=band(rate,190,840), splash=band(rate,930,5000)\n  const surface=swell(rate,.16,random), glint=swell(rate,.049,random)\n  const bubbles=Array.from({length:5},()=>ripple(rate,random))\n  return flow=>{\n    const eddy=surface(), flash=glint()\n    let v=gurgle(random())*(.315+.095*eddy+.04*flow)+splash(random())*(.185+.073*flash+.062*flow)\n    for(let i=0;i<bubbles.length;i++)v+=2.08*bubbles[i](eddy)\n    return v\n  }\n}\n\n// A fractional interaural delay and a gentle far-ear high cut. Stereo approximation.\nfunction ear(rate, sign) {\n  const history=new Float32Array(Math.ceil(.001*rate)+3)\n  const cutoff=1-Math.exp(-2*Math.PI*1750/rate)\n  let cursor=0, lp=0\n  return (sample,pan)=>{\n    const side=sign*pan, far=Math.max(0,-side)\n    const lag=.00057*rate*far, delay=Math.floor(lag)\n    history[cursor]=sample\n    const j=(cursor+history.length-delay)%history.length\n    const delayed=history[j]+(lag-delay)*(history[(j+history.length-1)%history.length]-history[j])\n    cursor=(cursor+1)%history.length\n    lp+=cutoff*(delayed-lp)\n    return (delayed+.76*far*(lp-delayed))*Math.sqrt(1+.80*side)\n  }\n}\n\nfunction createMixer(rate, bank, seed=mix.seed) {\n  const left=ambience(rate,seed+164), right=ambience(rate,seed+321), common=ambience(rate,seed)\n  const rnd=randomStream(seed+599), slow=swell(rate,4.2,rnd), fast=swell(rate,1.19,rnd)\n  const surge=swell(rate,.81,rnd), current=swell(rate,.36,rnd)\n  const streams=[brook(rate,seed+1225),brook(rate,seed+4254)]\n  const ears=Array.from({length:4},(_,i)=>ear(rate,i%2?1:-1))\n  const stepVoices=Array.from({length:5},()=>({clip:null}))\n  const taps=new Float32Array(Math.round(rate*.047))\n  const early=Math.round(rate*.018)\n  const slew=1-Math.exp(-1000/(mix.glideMs*rate))\n  let target={wind:0,river:0,level:0,wet:[0,0],pan:[0,0]}\n  let wind=0,river=0,gain=0,l=0,r=0,px=0,py=0,cursor=0,voice=0\n  function control(state) {\n    target=state\n    if(state.step){\n      const {material,variant,side,weight}=state.step\n      const slot=stepVoices[voice++%stepVoices.length]\n      slot.clip=bank[material][variant]\n      slot.index=0;slot.side=side;slot.weight=weight;slot.damp=state.step.compression||0;slot.low=0\n    }\n  }\n  function render(L,R) {\n    for(let i=0;i<L.length;i++){\n      wind+=slew*(target.wind-wind)\n      river+=slew*(target.river-river)\n      l+=slew*(target.wet[0]-l); r+=slew*(target.wet[1]-r)\n      px+=slew*(target.pan[0]-px); py+=slew*(target.pan[1]-py)\n      gain+=slew*3*(target.level-gain)\n      const gale=.75*slow()+.49*fast(), flow=surge(), eddy=current()\n      const bed=common(gale,wind,river,flow)*.69\n      const a=streams[0](eddy)*l*mix.stream,b=streams[1](eddy)*r*mix.stream\n      let sum=0,diff=0\n      for(let j=0;j<stepVoices.length;j++){\n        const s=stepVoices[j]\n        if(!s.clip)continue\n        const raw=s.clip[s.index++];s.low+=.19*(raw-s.low);const v=(raw+.61*s.damp*(s.low-raw))*s.weight*mix.boots\n        if(s.index>=s.clip.length)s.clip=null\n        sum+=v;diff+=v*s.side*.115\n      }\n      const echo=mix.room*(1-.82*wind)\n      const tap1=taps[(cursor+early)%taps.length],tap2=taps[cursor]\n      taps[cursor]=sum;cursor=(cursor+1)%taps.length\n      const mid=bed+sum\n      const x=mid+.72*left(gale,wind,river,flow)+ears[0](a,px)+ears[2](b,py)-diff+echo*(tap1+.48*tap2)\n      const y=mid+.72*right(gale,wind,river,flow)+ears[1](a,px)+ears[3](b,py)+diff+echo*(tap2+.48*tap1)\n      L[i]=mix.ceiling*Math.tanh(gain*mix.master*x/mix.ceiling)\n      R[i]=mix.ceiling*Math.tanh(gain*mix.master*y/mix.ceiling)\n    }\n  }\n  return {control,render}\n}\nclass Ogimachi extends AudioWorkletProcessor {\n  constructor(options){\n    super()\n    this.dsp=createMixer(sampleRate,options.processorOptions.bank)\n    this.port.onmessage=e=>this.dsp.control(e.data)\n    this.reported=false\n  }\n  process(inputs,outputs){\n    const [left,right]=outputs[0]\n    this.dsp.render(left,right)\n    if(!this.reported&&Math.abs(left[0])+Math.abs(right[0])>.001){\n      this.reported=true\n      this.port.postMessage('signal')\n    }\n    return true\n  }\n}\nregisterProcessor('ogimachi',Ogimachi)\n"],{type:'text/javascript'}))
       try{await context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
       const bank={}
       for(const m of surfaces){
@@ -1959,7 +2524,7 @@ const sound = (()=>{
       }
       output.connect(context.destination)
     }
-    on=true;movement=0;seek=true
+    on=true;pending=null;beat=0
     if(document.hidden){suspend();return}
     sync();pose()
   }
@@ -1972,10 +2537,12 @@ const sound = (()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)suspend()})
   addEventListener('pagehide',()=>{if(on)suspend()})
   volume.oninput=pose
-  return {pose,move:ds=>{movement=ds},jump:()=>{movement=0;seek=true}}
+  return {pose,rush,move,jump:()=>{pending=null;beat=0}}
 })()
 
-return {...sound,windAt:(x,y)=>windField(x,y).wind}
+return {...sound,
+ surface:(line,d)=>['main','porch','house','museum'].includes(line)?surface(D,line,d):'snow',
+ windAt:(x,y)=>windField(x,y).wind}
 })()
 // A procedural Three.js derivative of the master, in its original ENU frame.
 const climate=(()=>{
@@ -2284,7 +2851,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
   })
   const tone=(target,a,b)=>target.set(a).lerp(new T.Color(b),day)
   function apply(){
-    day=+light.value/100;amount=+control.value/100;skyPhase(day)
+    day=+light.value/100;amount=+control.value/100;skyPhase(day);glow(day)
     if(amount>0)remember=amount
     tone(world.background,0x8292ae,0xe1e5e8)
     tone(sky.material.uniforms.zenith.value,0x253a65,0x889daf)
@@ -2321,11 +2888,12 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
       focusM+=(Math.hypot(...shotHome[0].map((v,i)=>v-shotHome[1][i]))-focusM)*weight
     }
     snow(camera,seconds,amount,day,wind,focusM)
+    tracks27.draw(camera)
     water.draw(camera,seconds,day,moved)
     renderer.render(world,camera)
   }
   function tick(dt){
-    if(!document.hidden)seconds+=dt
+    if(!document.hidden){seconds+=dt;tracks27.tick(dt,amount)}
     return !document.hidden&&mode!=='plan'&&((amount>0&&(mode==='walk'||flight.pose.height<20))||water.active())
   }
   return {apply,draw,tick}
@@ -2333,6 +2901,11 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
  const waterViews={
+    'roof-slide':[[4.56906,-459.65997,-1.71573],[-.63099,-459.36539,-3.13573],16.8],
+    'after-slide':[[1.97894,-459.58143,-3.96573],[.30331,-459.72243,-5.26573],32],
+    'path':[[122.6922,-236.2818,-6.1484],[124.7,-231.73,-6.61],22],
+    'feet':[[122.8557,-233.933,-7.236],[123.58,-232.213,-7.694],24],
+    'lantern':[[120.82609,-235.43581,-6.11675],[125.92271,-232.21338,-5.87175],18.3],
     snowfall:[[120.82609,-235.43581,-6.11675],[125.92271,-232.21338,-5.87175],18.3],
     thatch:[[123.39446,-229.84798,-4.39675],[126.48492,-228.67649,-3.80675],31.5],
     canopy:[[121.4,-232.44,-6.262],[125.55,-232.12,-5.72],21.5],
@@ -2371,15 +2944,38 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
     $('snowfall').value=view==='snow'?56:0
     lighting();switchMode('walk');$('guide').hidden=true
  }
+ if(view==='roof-slide')avalanche.play(true)
+ if(view==='after-slide')avalanche.pose(2.1)
+ if(view==='lantern'){$('sun').value=0;lighting()}
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}
  if(view==='wada'){go(4);switchMode('walk')}
  if(view==='lookout'){go(6);switchMode('walk')}
+ tracks27.prepare()
+ if(['tracks','tracks-repeat','tracks-covered','street-tracks','turn-tracks'].includes(view)){
+    const street=view==='street-tracks',turn=view==='turn-tracks'
+    chooseLine(street?'museum':turn?false:'porch')
+    const aim=turn?937.99:tracks27.reference
+    const from=turn?932:0,to=street?total:turn?944:11.6
+    contacts27(from,to)
+    if(view==='tracks-repeat'){tracks27.resetStride();contacts27(from,to)}
+    if(view==='tracks-covered')tracks27.tick(3600,.56)
+    const point=(d,dz)=>[...at(d).slice(0,2),roadZ(d)+dz]
+    const eye=point(street?5.77:aim-1.12,1.56),target=point(street?3.96:aim+.18,-.014)
+    distance=to;focus=target.slice();shotHome=[eye,target]
+    flight.shot(eye,target)
+    camera.fov=360/Math.PI*Math.atan(18/((street?27:32)*Math.max(1,camera.aspect)))
+    camera.updateProjectionMatrix()
+    $('sun').value=100;$('snowfall').value=0;$('showLine').checked=false
+    lighting();switchMode('aerial');$('guide').hidden=true
+    dirty=true
+ }
  let last=performance.now()
  function frame(now){
     const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed);last=now
-    const animate=climate.tick(elapsed)
+    const movingSnow=!document.hidden&&mode!=='plan'&&avalanche.tick(elapsed,audioScene,camera)
+    const animate=climate.tick(elapsed)||movingSnow
     const input=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
     if(mode==='aerial'){
        if(flight.tick(keys,dt))dirty=true

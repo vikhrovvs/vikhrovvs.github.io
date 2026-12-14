@@ -423,7 +423,7 @@ export function landscape(T,world,D){
      for(let k=1;k<edges.length;k++){
        const side=abs(edges[k]+edges[k-1])/2
        const color=side>.45?0xb7c0c5:big&&side>.16&&side<.23?0x515457:roadway
-       quad('paving',color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
+       quad('paving',road.id===984794589?0xabb7bd:color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
      }
    }
  }
@@ -1425,7 +1425,7 @@ export function landing(api){
    const cur=row(i/10)
    for(let j=1;j<cur.length;j++){
      const shoulder=j<=2||j>=cur.length-2
-     const color=shoulder?0xcbd6de:j===3||j===8?0xb7c0c5:0xa4b1b8
+     const color=0xabb7bd
      quad('paving',color,prev[j-1],cur[j-1],cur[j],prev[j])
    }
    prev=cur
@@ -1478,6 +1478,7 @@ export function slush(api) {
  // The packed path around the Wada ditch meets deep snow on the field side.
  // Taper at both bridgeheads and at the turn onto the porch apron.
  for(const f of D.roads)if([984794589,984794594].includes(f.id)){
+   if(D.cut121&&f.id===984794589)continue
    const length=[0],p=f.p
    for(let i=1;i<p.length;i++)length.push(length.at(-1)+hypot(...vec(p[i-1],p[i])))
    const tangent=i=>unit(vec(p[max(0,i-1)],p[min(p.length-1,i+1)]))
@@ -2420,15 +2421,7 @@ export function approaches(api){
      }
      prev=row
    }
-   for(let i=0;i<2;i++)for(let j=0;j<12;j++){
-     const s=edge+.24+.48*j+i*.21
-     if(s>to-.19)break
-     const r=(j%2?-.119:.115)+.066*cos(j*2.7)+(i?.29:-.24)
-     for(let k=0;k<6;k++){
-       const mark=(a,b)=>point(s+.035*k+a-.11,r+(j%2?-1:1)*(.004*k+b),.0045)
-       quad('packed',k===1?0x919495:0x72787a,mark(0,-.045),mark(0,.045),mark(.024,.043),mark(.031,-.04))
-     }
-   }
+   // Session contacts replace the painted boot marks.
  }
  api.bank=(x,y)=>{
    let fade=1

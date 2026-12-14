@@ -33,9 +33,22 @@ audio{width:100%}details section{margin-bottom:20px}</style>
 <body>
 <header><a class="projects-back" href="../">← Проекты</a><a href="./#snow">К зимней улице →</a></header>
 <main>
-<small>白川郷　 /　 SHIRAKAWA　 /　 R1.19　 /　 R2.4</small>
+<small>白川郷　 /　 SHIRAKAWA　 /　 R1.21　 /　 R2.8</small>
 <h1>Зимняя Огимати</h1>
 <p>От моста через Сё к усадьбе Вада. Здесь собраны виды из прогулки WebGL и рендеры основной сцены в Blender Cycles. Контуры зданий и рельеф взяты с карт. Проёмы, предметы быта, снег и освещение смоделированы приближённо.</p>
+<figure id="footprints"><a href="./#tracks"><img src="./prints-121.jpg" width="1920" height="1080" alt="Рельеф следов у дома Вада"></a>
+<figcaption class="row">Перед крыльцом Вада · Cycles<a href="./#tracks">Осмотреть следы →</a></figcaption></figure>
+<p>Пройдите <a href="./#porch">от мостика к крыльцу</a> на W и нажмите F, чтобы посмотреть под ноги. S ведёт обратно. На снегу остаются следы, на камне и досках подошва не продавливает поверхность. Положение следов хранится до перезагрузки страницы.</p>
+<p>Готовые ракурсы показывают <a href="./#tracks-repeat">повторный проход</a>, <a href="./#tracks-covered">следы через час снегопада</a> и <a href="./#street-tracks">улицу</a>. <a href="./#feet">У ступеней</a> виден край расчищенной дорожки. В сумерках посмотрите <a href="./#lantern">на вход</a> и <a href="./#snow-pond">на отражение фонаря</a>.</p>
+<details><summary>Четыре состояния следа и звук шагов</summary>
+<figure><a href="./steps-26.jpg"><img src="./steps-26.jpg" loading="lazy" width="1932" height="1232" alt="Рельеф подошвы при повторном шаге, после часа осадков и возвращения"></a><figcaption>Cycles · За час выпало 24 мм снега. Протектор почти сгладился, углубление осталось.</figcaption></figure>
+<audio controls preload="none" style="max-width:100%" aria-label="Шаги по снегу" src="./walk-26.wav"></audio>
+<p>Шесть синтезированных шагов. Сначала по свежему снегу, затем по уплотнённому следу и после снегопада. В прогулке клавиша V включает пространственный звук.</p></details>
+<figure id="release"><a href="./#roof-slide"><img src="./museum-28.jpg" width="1932" height="1232" alt="Сход пласта снега и насыпь у восточной стены музея"></a>
+<figcaption class="row">У музея Binen Yumeromu · Cycles<a href="./#roof-slide">Посмотреть сход →</a></figcaption></figure>
+<p>R повторяет событие в этом ракурсе. Можно <a href="./#after-slide">опуститься к насыпи</a> или <a href="./#museum">подойти к музею пешком</a>. В прогулке пласт сходит один раз при подходе. Масса и момент схода заданы для демонстрации. Включите звук клавишей V и нажмите R для повтора.</p>
+<figure><a href="./#snow-pond"><img src="./glow-121.jpg" loading="lazy" width="1920" height="1080" alt="Сумерки и тёплые отражения у пруда"></a><figcaption class="row">Окна над прудом · Cycles<a href="./#lantern">Подойти к фонарю →</a></figcaption></figure>
+<details><summary>Как изменилась дорожка</summary><figure><a href="./path-120.jpg"><img src="./path-120.jpg" loading="lazy" width="1932" height="1232" alt="Сравнение расчищенного края и лестницы в двух версиях"></a><figcaption>Слева предыдущая версия, справа R1.20. Камеры и свет совпадают.</figcaption></figure></details>
 <figure id="flakes"><a href="./#snowfall"><img src="./porch-119.jpg" width="1920" height="1080" alt="Хлопья на фоне тёмных досок у входа в дом Вада"></a>
 <figcaption class="row">Снег у дома Вада · Cycles, R1.19<a href="./#snowfall">Войти в снегопад →</a></figcaption></figure>
 <p>Во время полёта WASD перемещают камеру, Q и E меняют высоту. N переключает снег. Посмотрите на хлопья <a href="./#snow-eave">под свесом</a> и <a href="./#snow-pond">у пруда</a>. На высоте от 8 до 20 метров ближние частицы постепенно исчезают. В этой версии снег ещё не накапливается на поверхностях.</p>
