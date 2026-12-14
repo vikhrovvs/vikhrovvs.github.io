@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зимняя Огимати · Галерея Сиракава-го</title>
+<meta name="theme-color" content="#11130f">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&amp;family=Onest:wght@600&amp;display=swap">
+<link rel="stylesheet" href="../project-nav.css">
+<style>
+*{box-sizing:border-box}
+body{background:#11130f;color:#f3f0e8;margin:0 auto;width:min(1440px,93%);font:16px/1.55 Manrope,system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:20px 0 36px}
+a{color:#d8ff43;text-underline-offset:4px}
+a:hover{color:white}
+:focus-visible{outline:2px solid #d8ff43;outline-offset:4px}
+small{font-size:12px;letter-spacing:.13em;color:#d8ff43}
+h1{font:600 clamp(32px,5vw,68px)/1.15 Onest,system-ui,sans-serif;letter-spacing:-.04em;margin:8px 0}
+p{margin:8px 0 30px;max-width:70ch;color:#bec6b8}
+figure{margin:0 0 24px}
+img{display:block;width:100%;height:auto;border-radius:12px}
+figcaption{padding:9px 0;color:#d2d7cd}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 22px}
+footer{padding:24px 0 32px;border-top:1px solid #394034;font-size:13px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><a class="projects-back" href="../">← Проекты</a><a href="./#wada">Прогулка у дома Вада →</a></header>
+<main>
+<small>白川郷　 /　 SHIRAKAWA　 /　 R1.7</small>
+<h1>Зимняя Огимати</h1>
+<p>От моста через Сё к усадьбе Вада. Кадры из основной 3D-сцены в Blender Cycles. Контуры зданий и рельеф взяты с карт. Проёмы, предметы быта, снег и освещение смоделированы приближённо.</p>
+<figure><a href="./wada-4k.jpg?v=17"><img width="1920" height="1080" src="./cover.jpg?v=17" alt="Дом Вада с крутой соломенной крышей над прудом"></a>
+<figcaption class="row">Усадьба Вада, вид с северо-запада<a href="./wada-4k.jpg?v=17">Открыть в 4K ↗</a></figcaption></figure>
+<section aria-label="Вдоль улицы">
+<figure><a href="./rail.jpg?v=17"><img width="1920" height="1080" loading="lazy" src="./rail.jpg?v=17" alt="Мост через реку Сё"></a><figcaption>Дэай-баси. Впереди восточный берег.</figcaption></figure>
+<figure><a href="./temple.jpg?v=17"><img width="1920" height="1080" loading="lazy" src="./temple.jpg?v=17" alt="Крутая крыша и стойки вдоль фасада"></a><figcaption>Жилой корпус у храма Мёдзэн-дзи.</figcaption></figure>
+<figure><a href="./street.jpg?v=17"><img width="1920" height="1080" loading="lazy" src="./street.jpg?v=17" alt="Расчищенная улица между деревянными домами"></a><figcaption>Зимние щиты, ставни и поленницы у входов.</figcaption></figure>
+<figure><a href="./channel.jpg?v=17"><img width="1920" height="1080" loading="lazy" src="./channel.jpg?v=17" alt="Канал под мостиком возле усадьбы"></a><figcaption>Предполагаемое русло по трём нанесённым на карту переходам.</figcaption></figure>
+<figure><a href="./pond.jpg?v=17"><img width="1920" height="1080" loading="lazy" src="./pond.jpg?v=17" alt="Крыльцо и навес со стороны пруда"></a><figcaption>Западный вход в дом Вада.</figcaption></figure>
+<figure><a href="./valley.jpg?v=17"><img width="1920" height="1080" loading="lazy" src="./valley.jpg?v=17" alt="Изгиб реки Сё и заснеженная долина"></a><figcaption>Огимати с северного склона.</figcaption></figure>
+</section>
+</main>
+<footer><a href="./#bridge">Начать прогулку с моста</a><span>Обработка SHIRAKAWA · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="./osm.json?v=17" download>ODbL</a> · 出典：<a href="https://github.com/gsi-cyberjapan/optimal_bvmap">国土地理院最適化ベクトルタイル</a>、<a href="https://maps.gsi.go.jp/help/use.html">地理院タイル</a></span></footer>
+</body>
+</html>

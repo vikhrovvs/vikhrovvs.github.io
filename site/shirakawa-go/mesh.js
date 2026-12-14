@@ -1,5 +1,5 @@
 // Metric display mesh, +E +N +U. Build in material batches with a deterministic seed.
-export function landscape(T,world,D){
+function baseValley(T,world,D){
  const grid=D.grid, unpack=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
  const height=new Int32Array(unpack(grid.z).buffer), water=unpack(grid.water),valid=unpack(grid.valid)
  const Z=i=>height[i]*.01+200, bit=(a,i)=>!!(a[i>>3]&(1<<(i&7)))
@@ -81,7 +81,7 @@ export function landscape(T,world,D){
     pts.push(p.at(-1))
     strip('bund',pts,.64,0xa9bbc7,(x,y)=>ground(x,y)+.118)
  }
- for(const p of D.ponds)fill('river',p.p,0x356475,(x,y)=>ground(x,y)+.24)
+ for(const p of D.ponds)if(!(p.id in D.detail.ponds))fill('river',p.p,0x356475,(x,y)=>ground(x,y)+.24)
  const profile=[[-950,-12.2],[-800,-13.7],[-610,-16.3],[-440,-17.5],[-310,-19.5],[-120,-21.5],[0,-23.6],[180,-25.5],[405,-27.5],[670,-29.4],[950,-31.2]]
  function level(y){
    let i=1;while(i<profile.length-1&&y>profile[i][0])i++
@@ -103,43 +103,11 @@ export function landscape(T,world,D){
  const bridge=D.roads.find(f=>f.id===26828141).p,ends=[bridge[0],bridge.at(-1)]
  const za=ground(...ends[0])+.22,zb=ground(...ends[1])+.22
  function deck(t){return mix(za,zb,t)+1.15*Math.sin(t*Math.PI)}
- function roadStrip(r,w,col,offset=0){
-    const first=ground(...r.p[0]),last=ground(...r.p.at(-1)),n=r.p.length
-    const point=(i,d)=>{
-      const [x,y]=r.p[i],a=r.p[Math.max(i-1,0)],b=r.p[Math.min(i+1,n-1)]
-      const k=d/Math.max(.001,Math.hypot(b[0]-a[0],b[1]-a[1]))
-      const u=x+k*(b[1]-a[1]),v=y-k*(b[0]-a[0])
-      return [u,v,(offset?.151:.116)+(r.bridge?mix(first,last,i/(n-1)):ground(u,v))]
-    }
-    const lanes=Math.ceil(w/1.26)
-    for(let i=1;i<n;i++)for(let j=0;j<lanes;j++){
-       let a=w*(j/lanes-.5)+offset,b=a+w/lanes
-       quad('roads',col,point(i-1,a),point(i,a),point(i,b),point(i-1,b))
-    }
- }
- for(const r of D.roads){
-   let col=r.width>4?0x86919f:r.width>2?0x9caab5:0xb3c3cf
-   if(r.id===26828141)continue
-   roadStrip(r,r.width,col)
-   if(r.width>3.5)for(let s of [-1,1])roadStrip(r,.28,0x74828d,s*.72)
- }
- strip('deck',bridge,3.26,0x90a1ac,(_,__,i)=>deck(i/(bridge.length-1)))
- const rail=(t,s,z)=>{let [x,y]=line(...ends,t);return [x,y+s*1.52,deck(t)+z]}
- for(const s of [-1,1]){
-   for(let i=0;i<160;i++){
-     const a=i/160,b=(i+1)/160
-     for(const [z,d] of [[-.27,.27],[.28,.05],[.6,.044],[1.06,.08]])
-       quad('deck',0x393e3e,rail(a,s,z),rail(b,s,z),rail(b,s,z+d),rail(a,s,z+d))
-     quad('deck',0xf3f6fb,rail(a,s,1.14),rail(b,s,1.14),rail(b,s*.93,1.14),rail(a,s*.93,1.14))
-     quad('deck',0x454947,rail(a,s,0),rail(a+.0007,s,0),rail(a+.0007,s,1.12),rail(a,s,1.12))
-     const h=t=>1.5+4.4*(t*2-1)**2
-     quad('deck',0x383432,rail(a,s,h(a)),rail(b,s,h(b)),rail(b,s,h(b)+.083),rail(a,s,h(a)+.083))
-     if(i%5===0)quad('deck',0x625e55,rail(a,s,1),rail(a+.00042,s,1),rail(a+.00042,s,h(a)),rail(a,s,h(a)))
-   }
- }
  flush()
+ const shells=[]
  // Clip the actual footprint triangles against the ridge. No replacement bounding boxes.
  for(const h of D.buildings){
+   if(h.custom)continue
    const a=h.ridge_deg*Math.PI/180,nx=-Math.sin(a),ny=Math.cos(a),[cx,cy]=h.center
    const side=p=>(p[0]-cx)*nx+(p[1]-cy)*ny
    const z=ground(cx,cy),floor=z+.3
@@ -158,6 +126,7 @@ export function landscape(T,world,D){
      for(let j=2;j<q.length;j++)tri('homes',0xe8f0fa,roof(q[0]),roof(q[j-1]),roof(q[j]))
    }
    const winding=Math.sign(pts.reduce((a,[x,y],i)=>{const q=pts[(i+1)%pts.length];return a+x*q[1]-q[0]*y},0))
+   if(h.distance<38)shells.push({h,top,winding,side})
    for(let k=0;k<pts.length;k++){
      const u=pts[k],v=pts[(k+1)%pts.length],dx=v[0]-u[0],dy=v[1]-u[1],len=Math.hypot(dx,dy)
      if(len<.1)continue
@@ -207,7 +176,9 @@ export function landscape(T,world,D){
    const [x,y]=h.center
    for(let i=-h.length*.7;i<=h.length*.7;i+=3)for(let j=-h.length*.7;j<=h.length*.7;j+=3)reserved.add(key(x+i,y+j))
  }
+ const trees=[]
  function pine(x,y,z,h){
+   trees.push([x,y,z,h])
    const a=rnd()*6.28,levels=h>10?4:3,c=rnd()<.5?0x253d41:0x334950
    for(let l=0;l<levels;l++){
       let r=h*(.206-l*.041),b=z+h*(.08+l*.197)
@@ -224,7 +195,7 @@ export function landscape(T,world,D){
       }
    }
  }
- for(let i=0;i<29500;i++){
+ for(let i=0;i<(D.compact?9500:29500);i++){
     let x=rnd()*1710-855,y=rnd()*1690-900,z=ground(x,y)
     if(z<4&&x>-285&&x<248&&y<140&&y>-811)continue
     if(z<1||bit(water,idx(x,y)))continue
@@ -249,13 +220,919 @@ export function landscape(T,world,D){
  }
  flush()
  const corrections=new Map(grid.corrections)
- for(let i=0;i<8500;i++){
+ for(let i=0;i<(D.compact?2700:8500);i++){
     const x=rnd()*1650-825,y=-900-rnd()*995,z=ground(x,y)
     if(z<4||bit(water,idx(x,y)))continue
     pine(x,y,z-1.6,8+rnd()*14)
     if(i%1800===0)flush()
  }
  flush()
- return {ground,deck,materials,valid:(x,y)=>bit(valid,idx(x,y))&&!bit(water,idx(x,y)),
+ return {shells,ground,deck,trees,materials,valid:(x,y)=>bit(valid,idx(x,y))&&!bit(water,idx(x,y)),
          correction:(x,y)=>corrections.get(idx(x,y))}
+}
+
+// R1.6 display layer, local E/N/U metres. Designed dimensions are separate from interpreted fabric.
+export function landscape(T,world,D){
+ const cfg=D.detail, bridge=cfg.bridge, W=cfg.wada
+ const env=baseValley(T,world,D),{ground,materials}=env
+ const {sin,cos,hypot,PI,abs,max,min,ceil,floor}=Math
+ const mix=(a,b,t)=>a+(b-a)*t,clamp=x=>max(0,min(1,x))
+ const lerp=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t))
+ const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i])
+ const vec=(a,b)=>a.map((v,i)=>b[i]-v)
+ const unit=v=>v.map(x=>x/max(1e-8,hypot(...v)))
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+ let seed=cfg.seed
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const pick=a=>a[floor(rand()*a.length)]
+ const snow=0xe6eef7,ice=0xb3cad5,cedar=0x523427,dark=0x302320,metal=0x494442
+ const boards=[0x724833,0x684533,0x674031,0x593626,0x78523b,0x5e3a2a]
+ const straw=[0x88603a,0x644029,0x9b7045,0x59351d,0x75502e]
+ const batches=new Map(),colors=new Map()
+ function tri(key,c,p,q,r){
+   if(!batches.has(key))batches.set(key,{v:[],c:[]})
+   const b=batches.get(key)
+   if(!colors.has(c))colors.set(c,new T.Color(c).toArray())
+   const color=colors.get(c)
+   b.v.push(...p,...q,...r);b.c.push(...color,...color,...color)
+ }
+ function quad(k,c,a,b,d,e){tri(k,c,a,b,d);tri(k,c,d,e,a)}
+ function flush(){
+   for(const [key,b] of batches){
+     const g=new T.BufferGeometry()
+     g.setAttribute('position',new T.Float32BufferAttribute(b.v,3))
+     g.setAttribute('color',new T.Float32BufferAttribute(b.c,3))
+     g.computeVertexNormals()
+     if(['powder','drift','mantle'].includes(key)){
+       // Average duplicated triangle corners without joining neighbouring objects.
+       const normals=new Map(),vv=g.attributes.position.array,nn=g.attributes.normal.array
+       const hash=i=>Math.round(vv[i]*500)+','+Math.round(vv[i+1]*500)+','+Math.round(vv[i+2]*500)
+       for(let i=0;i<vv.length;i+=3){
+         const id=hash(i),v=normals.get(id)||[0,0,0]
+         if(key==='drift'){
+           if(v.length===3)v.push(0,0,0,0)
+           for(let j=0;j<3;j++)v[3+j]+=g.attributes.color.array[i+j]
+           v[6]++
+         }
+         for(let j=0;j<3;j++)v[j]+=nn[i+j]
+         normals.set(id,v)
+       }
+       for(let i=0;i<vv.length;i+=3){
+         const v=normals.get(hash(i))
+         nn.set(unit(v.slice(0,3)),i)
+         if(v.length>3)for(let j=0;j<3;j++)g.attributes.color.array[i+j]=v[3+j]/v[6]
+       }
+     }
+     const m=materials[key]??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+     const o=new T.Mesh(g,m);o.name=key;o.castShadow=o.receiveShadow=true;world.add(o)
+   }
+   batches.clear()
+ }
+ const up=[0,0,1]
+ // A square section timber or a tapered cable, with actual end faces.
+ function rod(k,c,p,q,r,n=4,r2=r){
+   const axis=unit(vec(p,q)),u=unit(cross(axis,abs(axis[2])>.94?[1,0,0]:up)),v=cross(axis,u)
+   let a,b,first,last
+   for(let j=0;j<=n;j++){
+     const t=(j+.5)*2*PI/n,dir=add(u.map(x=>x*cos(t)),v,sin(t))
+     const x=add(p,dir,r),y=add(q,dir,r2)
+     if(j){quad(k,c,a,x,y,b);if(j>1&&j<n){tri(k,c,first,x,a);tri(k,c,last,b,y)}}
+     else{first=x;last=y}
+     a=x;b=y
+   }
+ }
+ function block(k,c,P,x0,x1,y0,y1,z0,z1){
+   const p=[P(x0,y0,z0),P(x1,y0,z0),P(x1,y1,z0),P(x0,y1,z0)]
+   const q=[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)]
+   quad(k,c,...q);quad(k,c,...p.slice().reverse())
+   for(let i=0;i<4;i++){let j=(i+1)%4;quad(k,c,p[i],p[j],q[j],q[i])}
+ }
+ function lump(k,c,p,w,d,h,n=9){
+   if(k==='snow')k='powder'
+   let prev
+   const cap=add(p,up,h),base=add(p,up,-h*.83)
+   for(const a of [-.54,.18,.77,1.21]){
+     const ring=[]
+     for(let i=0;i<n;i++){
+       const t=i*2*PI/n,r=cos(a)*(1+.09*sin(t*3+p[0])+.035*cos(p[1]+a*7-t))
+       ring.push(add(p,[cos(t)*w*r,sin(t)*d*r,h*(sin(a)+.082*sin(t*2+p[1])*cos(a))]))
+     }
+     for(let i=0;i<n;i++){
+       const j=(i+1)%n
+       if(prev)quad(k,c,prev[i],prev[j],ring[j],ring[i])
+       else tri(k,c,base,ring[j],ring[i])
+       if(a>1)tri(k,c,cap,ring[i],ring[j])
+     }
+     prev=ring
+   }
+ }
+ const br=D.roads.find(f=>f.id===bridge.id)
+ const start=br.p[0],end=br.p.at(-1),length=hypot(...vec(start,end))
+ const axis=unit(vec(start,end)),approach=(length-bridge.length)/2
+ const seat=(length-bridge.span)/2,sag=bridge.span/bridge.span_sag
+ const frac=s=>clamp((s-seat)/bridge.span)
+ const zAt=s=>mix(...cfg.seats,frac(s))-4*sag*frac(s)*(1-frac(s))
+ function deck(t){
+    const s=clamp(t)*length
+    return zAt(s)
+ }
+ const widthAt=(s,width)=>.5*mix(width[0],width[1],(2*frac(s)-1)**2)
+ const B=(s,w,h)=>[start[0]+s*axis[0]-w*axis[1],start[1]+s*axis[1]+w*axis[0],zAt(s)+h]
+ const rail=(s,sign,h)=>B(s,sign*(widthAt(s,bridge.clear_m)+.047),h)
+ for(let i=0;i<224;i++){
+   const a=i/224*length,b=(i+1)/224*length
+   const gap=(a+b)/2<approach||(a+b)/2>length-approach
+   const P=(u,s,z)=>B(u,s*(gap?2:widthAt(u,bridge.slab_m)),z)
+   quad('slab',gap?0x848786:0x807e79,P(a,-1,0),P(b,-1,0),P(b,1,0),P(a,1,0))
+   const bottom=-bridge.thickness
+   quad('slab',0x73706a,P(a,1,bottom),P(b,1,bottom),P(b,-1,bottom),P(a,-1,bottom))
+   for(const s of [-1,1]){
+     quad('slab',0x8e8477,P(a,s,bottom),P(b,s,bottom),P(b,s,0),P(a,s,0))
+     const edge=(u,w,z)=>B(u,s*(widthAt(u,bridge.slab_m)-w),z)
+     const q=u=>.23+.065*sin(u*1.25+s)+.04*sin(u*4.4)
+     quad('snow',snow,edge(a,0,.03),edge(a,q(a),.045),edge(b,q(b),.045),edge(b,0,.03))
+   }
+ }
+ for(const s of [-1,1]){
+   const count=54,post=0x5c3b2b
+   for(let j=0;j<=count;j++){
+     const a=approach+j*bridge.length/count,b=a+bridge.length/count
+     rod('iron',post,rail(a,s,0),rail(a,s,1.15),.056,8)
+     rod('iron',post,rail(a,s,.01),rail(a,s,.105),.101,8)
+     if(j===count)continue
+     for(let i=1;i<=4;i++){
+       const z=.015+i*.224
+       rod('iron',0x1e1e1c,rail(a,s,z),rail(b,s,z),.012,7)
+       rod('iron',0x402e25,rail(a-.085,s,z),rail(a+.085,s,z),.024,7)
+     }
+     rod('iron',0x483e33,rail(a,s,1.1),rail(b,s,1.1),.061,8)
+     rod('snow',snow,rail(a,s,1.157),rail(b,s,1.157),.047,6)
+     if(j%3===0)rod('joint',0x56514e,rail(a,-1,.003),rail(a,1,.003),.011)
+   }
+ }
+ for(const s of [approach,length-seat]){
+   block('slab',0x756f67,B,s,s+5,-2,2,-6,-bridge.thickness)
+   for(const side of [-1,1]){
+     const w=side*1.82
+     block('stone',0x645f55,B,s,s+.65,w-.18,w+.18,0,1.18)
+     block('snow',snow,B,s-.04,s+.69,w-.22,w+.22,1.18,1.27)
+   }
+ }
+ flush()
+ // Packed road surfaces and banks. Clearance masks exclude crossings, ponds and buildings.
+ for(const road of D.roads){
+   if(road.id===br.id)continue
+   const pts=road.p,n=pts.length,width=road.width
+   const za=ground(...pts[0]),zb=ground(...pts.at(-1))
+   function sample(i,w,h){
+     const p=pts[i],v=unit(vec(pts[max(0,i-1)],pts[min(n-1,i+1)]))
+     const x=p[0]-v[1]*w,y=p[1]+v[0]*w
+     const z=road.bridge?mix(za,zb,i/(n-1)):ground(x,y)
+     return [x,y,z+.124+h]
+   }
+   const big=width>3.5,roadway=big?0x75797c:width<2?0xa4b1b8:0x899398
+   const edges=big?[-.5,-.455,-.39,-.32,-.23,-.16,-.1,0,.1,.16,.23,.32,.39,.455,.5]:[-.5,-.36,0,.36,.5]
+   for(let i=1;i<n;i++){
+     function point(j,k){
+       const w=edges[k],a=abs(w)
+       return sample(j,w*width+(a===.5||!big?0:.026*sin(j*.36)),.022*(1-2*a)-((a>=.16&&a<=.23)?.012:0))
+     }
+     if(!road.bridge)for(const e of [0,edges.length-1]){
+       const a=point(i-1,e),b=point(i,e)
+       quad('paving',0x9aa3a7,a,b,add(b,up,-.42),add(a,up,-.42))
+     }
+     for(let k=1;k<edges.length;k++){
+       const side=abs(edges[k]+edges[k-1])/2
+       const color=side>.45?0xb7c0c5:big&&side>.16&&side<.23?0x64696d:roadway
+       quad('paving',color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
+     }
+   }
+ }
+ flush()
+ // Individual gassho frames. Local x is across the ridge, y north along the ridge.
+ for(const h of D.buildings){
+   if(h.distance>46)continue
+   seed=(h.id^cfg.seed)>>>0
+   const [cx,cy]=h.center,z=ground(cx,cy),a=h.ridge_deg*PI/180
+   const P=(x,y,d)=>[cx+x*sin(a)+y*cos(a),cy-x*cos(a)+y*sin(a),z+d]
+   const bar=(c,p,q,w,k='wood')=>rod(k,c,P(...p),P(...q),w)
+   const box=(c,x,X,y,Y,b,t,k='wood')=>block(k,c,P,x,X,y,Y,b,t)
+   const hero=h.id===W.id,near=h.distance<15||hero
+   if(!h.custom){
+     // Retain the actual irregular walls and align timber sills and corner posts to them.
+     if(h.distance>=26)continue
+     const pts=h.p
+     for(let i=0;i<pts.length;i++){
+       let u=pts[i],v=pts[(i+1)%pts.length],len=hypot(...vec(u,v))
+       if(len<2.8)continue
+       const base=[...u,ground(...u)-.12]
+       rod('wood',dark,base,[...u,z+2.99],.112)
+       rod('wood',pick(boards),[...u,z+.78],[...v,z+.78],.082)
+       if(!near)continue
+       const n=ceil(len/.94)
+       for(let j=0;j<n;j++){
+         const p=lerp(u,v,j/n)
+         if(rand()<.19)continue
+         rand();rand();rand()
+       }
+       const along=unit(vec(u,v)),side=(u[0]-cx)*along[1]-(u[1]-cy)*along[0]>0?1:-1
+       const F=(l,out,b)=>[u[0]+l*along[0]+side*out*along[1],u[1]+l*along[1]-side*out*along[0],z+b]
+       for(let j=0;j<len;j+=.165)
+         quad('wood',pick(boards),F(j,.05,.22),F(min(j+.154,len),.05,.22),F(min(j+.154,len),.05,.92),F(j,.05,.92))
+       if(len>5){
+         const e=.71
+         quad('iron',0x474340,F(0,0,3.04),F(len,0,3.04),F(len,e,2.77),F(0,e,2.77))
+         quad('snow',snow,F(0,0,3.16),F(len,0,3.16),F(len,e,2.89),F(0,e,2.89))
+         rod('wood',cedar,F(0,e,2.8),F(len,e,2.8),.098)
+         rod('iron',metal,F(.23,e,2.79),F(.23,e,.14),.061,7)
+         for(let j=.1;j<len;j+=.71)rod('wood',dark,F(j,0,3),F(j,e,2.74),.069)
+       }
+     }
+     continue
+   }
+   const L=(hero?W.length:h.length-1.08)/2,A=(hero?W.width:h.width-1.04)/2
+   const H=hero?3.62:3.1+rand()*.45, R=hero?7.68:A+.74,Y=hero?12.26:L+.76
+   const pitch=hero?1.32:1.13+rand()*.26,peak=H+R*pitch,depth=hero?.77:.52
+   const base=.46
+   box(0x5c534b,-A,A,-L,L,-2,base,'stone')
+   box(0x422f23,-A,A,-L,L,base,H)
+   for(const s of [-1,1]){
+     const y=s*L
+     tri('wood',dark,P(-A,y,H),P(A,y,H),P(0,y,peak))
+     const eave=peak-A*pitch
+     quad('wood',dark,P(s*A,-L,H),P(s*A,L,H),P(s*A,L,eave),P(s*A,-L,eave))
+     for(const sign of [-1,1])tri('wood',dark,P(sign*A,y,H),P(sign*A,y,eave),P(0,y,peak))
+     // Gable planks, floor beams and two tiers of attic lights.
+     const planks=ceil(A*2/(near?.185:.34))
+     const front=(x,h,d=.03)=>P(x,y+s*d,h)
+     for(let i=0;i<planks;i++){
+       const x=A*(2*i/planks-1),q=A*(2*(i+1)/planks-1)-.012
+       quad('wood',pick(boards),front(x,base),front(q,base),front(q,peak-abs(q)*pitch),front(x,peak-abs(x)*pitch))
+     }
+     for(const b of [base,2.77,H,H+2.47,H+4.8]){
+       const w=min(A,(peak-b)/pitch-.12)
+       if(w>0)rod('wood',dark,front(-w,b,.12),front(w,b,.12),.15)
+     }
+     function lattice(Q,mid,w,b,t,lit){
+       let l=mid-w/2,r=mid+w/2
+       quad(lit?'light':'glass',lit?pick([0xe4a968,0xc17b4e,0xffdb94]):pick([0x27323a,0x354148,0x1d2528]),Q(l,b,.09),Q(r,b,.09),Q(r,t,.09),Q(l,t,.09))
+       for(const y of [b,t])rod('wood',dark,Q(l-.07,y,.15),Q(r+.07,y,.15),.067)
+       for(let i=0;i<=6;i++){
+         const x=mix(l,r,i/6)
+         rod('wood',i%3?cedar:dark,Q(x,b,.13),Q(x,t,.13),i%3?.016:.044)
+       }
+       for(const f of [.33,.67])rod('wood',cedar,Q(l,mix(b,t,f),.14),Q(r,mix(b,t,f),.14),.02)
+       rod('snow',snow,Q(l,b+.06,.165),Q(r,b+.06,.165),.035)
+     }
+     for(const [b,n] of [[1.03,4],[H+.5,3],[H+2.92,2]]){
+       const w=min(A*1.76,(peak-b-1.38)*1.48/pitch)
+       if(w<1.6)continue
+       for(let i=0;i<n;i++)lattice(front,((i+.5)/n-.5)*w,w/n*.82,b,b+1.24,rand()<.31)
+     }
+     const wall=(v,b,d=.035)=>P(s*(A+d),v,b)
+     const bays=max(3,Math.round(2*L/1.86)),bay=2*L/bays
+     for(let j=0;j<=bays;j++){
+       const u=-L+bay*j
+       rod('wood',dark,wall(u,base,.09),wall(u,H,.09),.126)
+       if(j===bays)break
+       const entry=j===(hero&&s===-1?4:floor(bays*.33)),lit=rand()<.31
+       for(let k=0;k<8;k++){
+         const l=u+bay*k/8,r=l+bay/8-.012
+         quad('wood',pick(boards),wall(l,base),wall(r,base),wall(r,H),wall(l,H))
+       }
+       if(entry||rand()>.21)lattice(wall,u+bay/2,bay-.26,entry?.56:1.04,2.56,lit)
+       if(entry){
+         for(let k=0;k<3;k++){
+           const p=s*(A+.12+k*.31)
+           box(0x6a6158,p-.38,p+.38,u-.08,u+bay+.08,-.32,.48-k*.14,'stone')
+         }
+       }else if(near&&rand()<.48){
+         const Q=(v,t)=>wall(v,.29+t*1.68,.64-t*.4)
+         quad('screen',pick([0x84959c,0x758895,0xadb4b5]),Q(u,0),Q(u+bay,0),Q(u+bay,1),Q(u,1))
+         for(let k=0;k<=8;k++)rod('iron',0x72828c,Q(u+bay*k/8,0),Q(u+bay*k/8,1),.012)
+         for(const t of [.17,.65,1])rod('wood',0x946849,Q(u,t),Q(u+bay,t),.047)
+       }
+     }
+     for(const b of [base,2.71,H-.12])rod('wood',dark,wall(-L,b,.14),wall(L,b,.14),.134)
+     // Low peripheral eaves project beyond the main thatch.
+     const E=(v,t,b)=>wall(v,H-.44-t*.43+b,t*(hero?1.58:1.02))
+     for(const [b,c,k] of [[0,0x323535,'iron'],[.15,snow,'snow']])
+       quad(k,c,E(-L-.5,0,b),E(L+.5,0,b),E(L+.5,1,b),E(-L-.5,1,b))
+     quad('wood',cedar,E(-L-.5,1,0),E(L+.5,1,0),E(L+.5,1,.15),E(-L-.5,1,.15))
+     for(let j=-L;j<L;j+=.63)rod('wood',cedar,E(j,0,-.08),E(j,1,-.08),.068)
+     // Solid thatch, overhang, uneven snow and visible reeds at the eave.
+     const roof=(u,v,b=0)=>P(s*u*R,v,peak-u*R*pitch+b)
+     const cap=(u,v)=>{
+       const melt=clamp(.24+.63*sin(v*1.14+u*3)+.36*cos(v*4+u*13)+.29*sin(v*7-u*34))
+       const cut=clamp((u-.71)*3.45)*melt
+       return roof(u-cut*.026,v,depth+.36+.06*sin(v*1.71+u*5)+.042*cos(v*3.1-u*8)+.045*sin(v*6)*u+.085*sin(v*.87+u*14)-cut*.14)
+     }
+     quad('reed',0x3e291c,roof(0,-Y),roof(0,Y),roof(1,Y),roof(1,-Y))
+     for(const y of [-Y,Y]){
+       quad('reed',0x66442a,roof(0,y),roof(1,y),roof(1,y,depth),roof(0,y,depth))
+       rod('wood',dark,roof(.015,y,-.04),roof(.99,y,-.04),.13)
+       for(let j=0;j<(near?96:32);j++){
+         const t=rand()
+         rod('reed',pick(straw),roof(t,y,.02),roof(t+.013,y,depth*.94),.03)
+       }
+     }
+     const n=hero?105:near?47:23,m=hero?32:near?18:9
+     for(let i=0;i<n;i++){
+       const v=mix(-Y,Y,i/n),v1=mix(-Y,Y,(i+1)/n)
+       quad('reed',pick(straw),roof(1,v),roof(1,v1),roof(1,v1,depth),roof(1,v,depth))
+       quad('snow',snow,roof(1,v,depth),roof(1,v1,depth),cap(1,v1),cap(1,v))
+       for(let j=0;j<m;j++){
+         const t=j/m,t1=(j+1)/m
+         quad('mantle',snow,cap(t,v),cap(t1,v),cap(t1,v1),cap(t,v1))
+         if(i===0||i===n-1){
+           const u=i?v1:v
+           quad('snow',snow,roof(t,u,depth),roof(t1,u,depth),cap(t1,u),cap(t,u))
+         }
+       }
+       for(let k=0;k<(near?10:2);k++){
+         const y=mix(v,v1,rand())
+         rod('reed',pick(straw),roof(1,y,depth*rand()),roof(1+.009*rand(),y,-.065*rand()),.016)
+       }
+       if(near&&rand()<.49)rod('ice',ice,roof(1,v),roof(1,v,-.13-.45*rand()),.034,6,.002)
+     }
+     for(const v of [-L,0,L])bar(cedar,[0,v,peak-.27],[s*R,v,H-.22],.13)
+   }
+   const ridge=v=>P(0,v,peak+depth+.34+.065*sin(v*1.71)+.047*cos(v*3.1)+.076*sin(v*.87))
+   for(let j=0;j<64;j++){
+     const v=Y*(j/32-1),q=v+Y/32
+     rod('snow',snow,ridge(v),ridge(q),.168+.026*sin(v*3),9,.168+.026*sin(q*3))
+   }
+   if(hero){
+     // West porch with timber steps and a small cross gable.
+     const y=-2.78
+     for(let j=0;j<4;j++)box(cedar,-A-2.4-j*.33,j?-A-2.4-(j-1)*.33:-A,y-1.66,y+1.66,-.32,.52-j*.13)
+     for(const s of [-1,1]){
+       bar(dark,[-A-2.1,y+s*1.48,.46],[-A-2.1,y+s*1.48,2.98],.137)
+       const u=y+s*2.08
+       for(const [h,c,k] of [[0,dark,'wood'],[.2,snow,'snow']]){
+         quad(k,c,P(-A,y,3.98+h),P(-A-2.86,y,3.98+h),P(-A-2.86,u,2.88+h),P(-A,u,2.88+h))
+         bar(c,[-A-2.86,y,3.98+h],[-A-2.86,u,2.88+h],.136,k)
+       }
+       bar(dark,[-A-2.82,y,2.84],[-A-2.82,u,2.84],.11)
+     }
+     for(let i=0;i<16;i++){
+       const b=.24+i*.085
+       bar(i%2?dark:cedar,[-A-1.3,4,b],[-A-1.3,8.5,b],.063)
+     }
+     for(let i=0;i<7;i++)lump('snow',snow,P(-A-1.3,4+.69*i,1.56),.25,.78,.2)
+   }
+   flush()
+ }
+ flush()
+ // Pond margins, winter planting and overhead silhouettes.
+ seed=cfg.seed
+ for(const f of D.ponds){
+   const z=cfg.ponds[f.id]
+   if(z===undefined)continue
+   const pts=f.p,vs=pts.map(([x,y])=>new T.Vector2(x,y))
+   for(const face of T.ShapeUtils.triangulateShape(vs,[]))
+     tri('river',0x284e58,...face.map(i=>[...pts[i],z]))
+   for(let i=0;i<pts.length;i++){
+     const a=pts[i],b=pts[(i+1)%pts.length],n=ceil(hypot(...vec(a,b))/.44)
+     for(let j=0;j<n;j++){
+       const p=lerp(a,b,j/n),q=lerp(a,b,(j+1)/n)
+       const h=max(z+.23,ground(...p)+.12)
+       quad('stone',0x3e403d,[...p,z-.55],[...q,z-.55],[...q,h],[...p,h])
+       for(let m=0;m<2;m++)lump('stone',pick([0x635c51,0x414143,0x514f48,0x716966]),[...p,h-.2-m*.27],.34,.34,.23+rand()*.07)
+       rand();rand();rand()
+     }
+   }
+ }
+ function tree(x,y,h){
+   const z=ground(x,y)-.12
+   const stem=[x,y,z],crown=[x+.15,y-.17,z+h*.5]
+   rod('bark',0x463b32,stem,crown,h*.026,7,h*.013)
+   function fork(p,a,len,r,d){
+     const q=add(p,[cos(a)*len*.71,sin(a)*len*.71,len*(.56+rand()*.68)])
+     rod('bark',0x453731,p,q,r,5,r*.63)
+     if(d>1)rod('snow',snow,add(p,up,r*.87),add(q,up,r*.65),r*.62,5,r*.45)
+     if(d>0)for(let k of [-1,1])fork(q,a+k*(.36+rand()*1.14),len*(.55+rand()*.21),r*.61,d-1)
+   }
+   for(let j=0;j<7;j++)fork(lerp(stem,crown,.56+rand()*.44),j*2.39,h*(.18+rand()*.11),h*.011,4)
+   lump('snow',snow,[x,y,z+.17],.71,.69,.34)
+ }
+ for(const v of [[114.8,-214,5.5],[120,-210.2,5.8],[144,-206,8],[149,-232,9],[151,-236,8],[107,-220,4.4],[94,-214,6.5],[94,-205,9],[91,-201,7],[106,-189,5.4]])tree(...v)
+ // Gravel and exposed stones along the Shō, with intermittent snow on larger rocks.
+ for(const {p} of D.river)for(let i=1;i<p.length;i++){
+   const a=p[i-1],b=p[i],n=ceil(hypot(...vec(a,b))/.85)
+   for(let j=0;j<n;j++){
+     const [x,y]=lerp(a,b,j/n)
+     if(y< -750||y> -435||x< -375||x> -150)continue
+     for(let k=0;k<3;k++){
+       const u=x+rand()*5-2.5,v=y+rand()*2-1,z=ground(u,v)
+       if(z> -11)continue
+       const w=.22+rand()**2*.94
+       lump('stone',pick([0x4c4947,0x645e53,0x5b5753,0x423e3d]),[u,v,z+.19],w,w*.82,w*.83,6)
+       if(w>.59&&rand()>.22)lump('snow',snow,[u,v,z+.19+w*.65],w*.81,w*.75,w*.31,6)
+     }
+   }
+ }
+ flush()
+ // Snowy field ridges and sparse, irregular stakes off the road network.
+ function free(x,y,r){
+   if(D.roads.some(f=>f.p.some(p=>abs(p[0]-x)<r+f.width*.5+.5&&abs(p[1]-y)<r+f.width*.5+.5)))return false
+   return !D.buildings.some(h=>hypot(h.center[0]-x,h.center[1]-y)<h.length*.62+r)
+ }
+ for(const f of D.fields){
+   for(let i=0;i<f.p.length;i++){
+     const p=f.p[i],q=f.p[(i+1)%f.p.length],len=hypot(...vec(p,q))
+     if(len<5||p[1]>80||p[1]<-790||p[0]<-170||p[0]>230)continue
+     const n=ceil(len/2.5)
+     for(let j=0;j<n;j++){
+       const a=lerp(p,q,j/n),b=lerp(p,q,(j+1)/n)
+       const u=[...a,ground(...a)+.15],v=[...b,ground(...b)+.15]
+       rod('snow',snow,u,v,.24,7,.21)
+       if(!j&&rand()<.52&&free(...a,.45)){
+         const h=.55+rand()*.63
+         rod('wood',cedar,u,add(u,up,h),.055)
+         lump('snow',snow,add(u,up,h),.09,.09,.08)
+       }
+       if(!j&&rand()<.12&&free(...a,2.4))tree(...a,3.8+rand()*4.6)
+     }
+   }
+ }
+ // Low snow mounds beside ploughed paths; re-use the intersection exclusions.
+ for(const f of D.roads)if(f.banks)for(let i=1;i<f.p.length-1;i++){
+   const side=rand()<.5?1:-1
+   if(!f.banks[side>0?1:0][i]||rand()>.8)continue
+   const [u,v]=unit(vec(f.p[i-1],f.p[i+1]))
+   const [x,y]=add(f.p[i],[-v,u],side*(f.width*.5+.71)),z=ground(x,y)
+   rand();rand();rand()
+   if(i%11===0&&f.width>=3.5){
+     for(let j=0;j<5;j++)rod('pole',j%2?snow:0xaa3825,[x,y,z+j*.36],[x,y,z+(j+1)*.36],.037,7)
+   }
+ }
+ flush()
+ const api={T,world,D,ground,tri,quad,rod,block,lump,flush,lerp,vec,add,unit,up,
+            snow,ice,cedar,dark,metal,boards,straw,doors:[]}
+ facades(api)
+ channels(api)
+ winter(api,env.shells)
+ return {...env,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+}
+
+// R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
+export function facades(api) {
+ const {D,ground,quad,rod,block,lump,flush,vec,unit,snow,cedar,dark,metal,boards}=api
+ const {sin,cos,hypot,PI,floor,round,min,abs}=Math
+ const W=D.detail.wada
+ let seed
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[floor(rand()*a.length)]
+ const beam=(F,p,q,r,c=dark,n=4,k='wood')=>rod(k,c,F(...p),F(...q),r,n)
+ const box=(F,c,l,r,d,D,b,t,k='wood')=>block(k,c,F,l,r,d,D,b,t)
+ const panel=(F,c,l,r,d,b,t,k='wood')=>quad(k,c,F(l,d,b),F(r,d,b),F(r,d,t),F(l,d,t))
+
+ // Timber door with a recessed pair of pulls, lower kick boards and transom.
+ function entry(F,w,b,t,d,lit,spacing){
+   box(F,dark,-w-.08,w+.08,d-.08,d,b,t)
+   for(const s of [-1,1]){
+     const x=s*w/2,r=w/2-.048
+     panel(F,lit?0xda9a59:0x263336,x-r,x+r,d+.008,b+.38,t-.16,lit?'light':'glass')
+     for(let j=0;j<4;j++)panel(F,pick(boards),x-r+j*r/2,x-r+(j+1)*r/2-.008,d+.01,b+.045,b+.37)
+     for(const z of [b+.04,b+.38,t-.39,t-.16])beam(F,[x-r,d+.036,z],[x+r,d+.036,z],.036)
+     const n=round(2*r/spacing)
+     for(let j=0;j<=n;j++){
+       const a=x-r+j*2*r/n
+       beam(F,[a,d+.026,b+.38],[a,d+.026,t-.16],j&&j<n?.016:.035,cedar)
+     }
+     box(F,0x211c18,x-r-.03,x-r+.03,d,d+.07,b,t-.12)
+     box(F,0x312922,x+r-.03,x+r+.03,d,d+.07,b,t-.12)
+     box(F,0x917152,s*.073-.019,s*.073+.019,d+.071,d+.079,b+.78,b+.96,'iron')
+   }
+   box(F,cedar,-w-.15,w+.15,d-.03,d+.12,t-.14,t)
+   box(F,0x92745a,-w-.07,w+.07,d-.04,d+.12,b-.035,b+.025)
+ }
+ function lamp(F,x,d,z,lit){
+   beam(F,[x,0,z+.31],[x,d+.11,z+.31],.032,metal,4,'iron')
+   beam(F,[x,d,z+.17],[x,d,z+.31],.011,metal,6,'iron')
+   box(F,lit?0xffbc75:0xaa9279,x-.097,x+.097,d-.096,d+.096,z-.17,z+.17,lit?'light':'iron')
+   for(const y of [-.17,.17])box(F,dark,x-.128,x+.128,d-.128,d+.128,z+y-.025,z+y+.025)
+   for(const a of [-.098,.098])for(const b of [-.098,.098])
+     beam(F,[x+a,d+b,z-.17],[x+a,d+b,z+.17],.015)
+ }
+ // Split firewood with light end grain inside darker bark. Vary the exposed lengths.
+ function stack(F,x,n){
+   const w=n*.071+.04
+   for(const a of [x-w,x+w])beam(F,[a,.53,-.42],[a,.53,1.34],.069,cedar)
+   box(F,cedar,x-w,x+w,.15,.78,.19,.28)
+   for(let j=0;j<8;j++)for(let i=0;i<n-j%2;i++){
+     if(j===7&&rand()<.4)continue
+     const u=x+(i-(n-1-j%2)/2)*.142,z=.35+j*.121,r=.058+rand()*.015,d=.63+rand()*.13
+     beam(F,[u,.17,z],[u,d,z],r,pick([0x33231d,0x45362d,0x574339]),7,'bark')
+     beam(F,[u,d,z],[u,d+.004,z],r*.85,pick([0xa77b52,0xc59865,0xbd8b52,0x856046]),7)
+   }
+   box(F,dark,x-w-.1,x+w+.1,.12,.87,1.29,1.34)
+   for(let i=0;i<5;i++)lump('snow',snow,F(x+w*(i*.45-.9),.61,1.36),.24,.23,.09+rand()*.06,6)
+ }
+ // Inclined tied reed screen, F12. The farmhouses already have winter panels
+ // along the eaves, so restrict these screens to the gable ends.
+ function mat(F,l,r){
+   const M=(x,d,t)=>F(x,.91-.55*t+d,.08+t*1.89)
+   panel(M,0x997450,l,r,0,0,1)
+   for(let x=l;x<r;x+=.027){
+     const a=x+rand()*.011
+     beam(M,[a,.015,.02],[a+.018,.015,.986+rand()*.036],.014,pick([0xb9986c,0x94714a,0xc3ac85,0xa58961]))
+   }
+   for(const x of [l,r])beam(M,[x,.04,-.23],[x,.04,1.13],.058,0x765435,7)
+   for(const z of [.2,.52,.86]){
+     beam(M,[l-.11,.104,z],[r+.11,.104,z],.037,0x86724f,7)
+     for(const x of [l,r])for(const s of [-1,1])
+       beam(M,[x-.052,.135,z+s*.037],[x+.052,.135,z-s*.037],.009,0x3c4740)
+   }
+ }
+ function wada(F){
+   // Match the existing steps and cross gable at y = -2.78.
+   const P=(u,d,z)=>F(u-2.78,d,z)
+   entry(P,.86,.54,2.69,.211,true,.088)
+   for(let i=0;i<13;i++)box(P,pick(boards),-1.66,1.66,.25+i*.165,.41+i*.165,.52,.546)
+   for(let i=0;i<3;i++)box(P,0x886047,-1.66,1.66,2.38+i*.33,2.409+i*.33,.46-i*.13,.54-i*.13)
+   for(const s of [-1,1]){
+     const x=s*1.48
+     box(P,cedar,x-.09,x+.09,.12,2.93,2.79,2.96)
+     box(P,dark,x-.157,x+.157,1.95,2.25,2.61,2.8)
+     for(const d of [1.71,2.39])beam(P,[x,2.1,2.28],[x,d,2.8],.066,cedar)
+     beam(P,[x,2.1,2.24],[s*.92,2.1,2.84],.069,cedar)
+     for(let i=0;i<9;i++){
+       const u=i*.217+.06,t=3.88-u*.529
+       beam(P,[s*u,2.69,2.87],[s*u,2.69,t],.049,pick(boards))
+       beam(P,[s*u,1.37,t],[s*u,2.91,t],.055,cedar)
+     }
+     beam(P,[0,2.75,2.87],[s*1.4,2.75,3.15],.056)
+   }
+   beam(P,[0,2.81,2.84],[0,2.81,3.93],.086)
+   lamp(P,1.18,.45,2.16,true)
+   // End posts and lashings on the slatted guard already in the scene.
+   for(const x of [4,5.51,7.01,8.5]){
+     beam(F,[x,1.39,-.44],[x,1.39,1.63],.068,cedar,7)
+     for(const b of [.47,1.28])for(let i=0;i<4;i++)
+       beam(F,[x-.057,1.44,b+i*.013],[x+.057,1.44,b+i*.013],.008,0xbda280)
+   }
+ }
+ function gableEave(F,A){
+   // Lower pent roofs at both gables of Wada. Keep attic lights clear.
+   const E=(x,d,h)=>F(x,d,3.19-.32*d+h)
+   const w=A+.27
+   for(const [b,c,k] of [[0,0x353639,'iron'],[.17,snow,'snow']])
+     quad(k,c,E(-w,0,b),E(w,0,b),E(w,1.26,b),E(-w,1.26,b))
+   for(const x of [-w,w])quad('wood',cedar,E(x,0,0),E(x,1.26,0),E(x,1.26,.17),E(x,0,.17))
+   panel(E,cedar,-w,w,1.26,0,.09)
+   panel(E,snow,-w,w,1.26,.09,.17,'snow')
+   beam(E,[-w,1.19,-.043],[w,1.19,-.043],.072)
+   for(let j=0;j<=24;j++){
+     const x=A*(j/12-1)
+     beam(E,[x,0,-.055],[x,1.27,-.055],.049,pick(boards))
+     if(j%6===0)beam(F,[x,.14,2.52],[x,.96,2.83],.062)
+   }
+ }
+ function kuri(F,L){
+   // Substantial beams and joinery, in register with the existing bays.
+   const n=round(2*L/1.86),w=2*L/n
+   for(let j=0;j<=n;j++){
+     const u=j*w-L
+     box(F,dark,u-.127,u+.127,.72,.95,-.55,.47,'stone')
+     box(F,cedar,u-.092,u+.092,.75,.93,.47,2.45)
+     box(F,dark,u-.148,u+.148,.7,.98,2.13,2.28)
+     beam(F,[u,.06,2.48],[u,1.17,2.36],.105,cedar)
+     if(j>0)beam(F,[u,.84,1.86],[u-.44,.84,2.28],.065)
+     if(j<n)beam(F,[u,.84,1.86],[u+.44,.84,2.28],.065)
+   }
+   box(F,dark,-L-.32,L+.32,.735,.941,2.26,2.416)
+   const P=(x,d,z)=>F(x+(floor(n*.33)+.5)*w-L,d,z)
+   entry(P,w*.41,.52,2.48,.21,false,.074)
+   lamp(P,w*.32,.48,2.02,true)
+ }
+ for(const h of D.buildings){
+   if(h.distance>15)continue
+   seed=(h.id^D.detail.seed^0x7b9312af)>>>0
+   const [cx,cy]=h.center,z=ground(cx,cy)
+   if(h.custom){
+     const hero=h.id===W.id,a=h.ridge_deg*PI/180
+     const A=(hero?W.width:h.width-1.04)/2,L=(hero?W.length:h.length-1.08)/2
+     const P=(u,v,t)=>[cx+u*sin(a)+v*cos(a),cy-u*cos(a)+v*sin(a),z+t]
+     const F=(x,d,t)=>P(-A-d,x,t)
+     if(hero){
+       wada(F)
+       const north=(x,d,t)=>P(x,L+d,t)
+       gableEave(north,A)
+       gableEave((x,d,t)=>P(x,-L-d,t),A)
+       mat(north,-A+.18,-A+3.03)
+       mat(north,-A+3.13,-A+5.34)
+       stack(F,1.87,12)
+     }else if(h.id===236248630){
+       kuri(F,L)
+       mat((x,d,t)=>P(x,L+d,t),-A+.3,-A+3.49)
+     }else if(h.distance>3.5&&A>3.2){
+       const s=rand()<.5?1:-1
+       mat((x,d,t)=>P(x,s*(L+d),t),-A+.21,-A+2.88)
+     }
+     continue
+   }
+   if(h.area<42||h.distance>12)continue
+   // Pick one street-facing bay from the original polygon. Its winding gives
+   // the outward normal even when the centroid lies outside a concave outline.
+   const p=h.p,wind=Math.sign(p.reduce((a,[x,y],i)=>{
+     const q=p[(i+1)%p.length]
+     return a+x*q[1]-q[0]*y
+   },0))
+   let best
+   for(let i=0;i<p.length;i++){
+     const a=p[i],b=p[(i+1)%p.length],length=hypot(...vec(a,b))
+     if(length<5.2)continue
+     const [u,v]=unit(vec(a,b)),n=floor(length/2.1),w=length/n
+     const F=(l,d,t)=>[a[0]+l*u+d*v*wind,a[1]+l*v-d*u*wind,z+t]
+     const [x,y]=F(length/2,0,0)
+     for(const [rx,ry] of D.route){
+       const r=hypot(rx-x,ry-y)
+       if(r>19||r>=(best?.r??Infinity)||wind*((rx-x)*v-(ry-y)*u)<r*.7)continue
+       best={F,r,n,w}
+     }
+   }
+   if(!best)continue
+   const {F,n,w}=best,j=floor(rand()*n),centre=(j+.5)*w
+   const P=(x,d,t)=>F(centre+x,d,t)
+   const open=(x,w,d)=>!D.route.some(([rx,ry])=>{
+     const [a,b]=F(x,0,0)
+     return hypot(rx-a,ry-b)<hypot(w,d)+1.15
+   })
+   if(!open(centre,1,.48))continue
+   const lit=rand()<.27
+   api.doors.push(P(0,0,0))
+   entry(P,min(.84,w*.385),.31,2.62,.12,lit,pick([.087,.136,.225]))
+   box(P,0x524e4b,-.98,.98,.08,.51,-.42,.27,'stone')
+   if(rand()<.52)lamp(P,.73,.4,2.28,lit)
+   for(let i=0;i<n;i++)if(i!==j){
+     const x=(i+.5)*w
+     if(!open(x,w*.49,.92))continue
+     if(rand()<.13&&h.distance>2.7){
+       stack(F,x,9)
+     }else if(rand()<.41){
+       const l=x-w*.41,r=l+w*(.23+rand()*.28)
+       box(F,dark,l,r,.082,.113,.92,2.39)
+       for(let b=.97;b<2.35;b+=.084)
+         beam(F,[l,.15,b],[r,.15,b],.043,pick(boards))
+     }
+   }
+ }
+ flush()
+}
+
+// ENU metres. Crossings inherit the road centreline, grade and mapped surface.
+export function channels(api){
+ const {D,ground,tri,quad,block,lump,flush,lerp,vec,unit,add,snow,dark,boards}=api
+ const {min,max,ceil,round,sin,hypot}=Math
+ let seed=171214
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[Math.floor(rand()*a.length)]
+ const stones=[0x554f48,0x645e55,0x474440,0x615c57,0x767065,0x525354]
+ const wet=[0x2d3536,0x3e403e,0x31332d,0x42413d]
+ function crossing({id,surface}){
+   const road=D.roads.find(r=>r.id===id),a=road.p[0],b=road.p.at(-1)
+   const length=hypot(...vec(a,b)),w=road.width/2
+   const za=ground(...a),zb=ground(...b),[dx,dy]=unit(vec(a,b))
+   const P=(u,v,h)=>[a[0]+dx*u-dy*v,a[1]+dy*u+dx*v,za+(zb-za)*u/length+.124+h]
+   const timber=surface==='wood',roadway=surface==='asphalt'
+   block(timber?'wood':'stone',timber?dark:0x575955,P,0,length,-w,w,-.21,roadway?-.009:.012)
+   if(!roadway){
+     const n=round(length/(timber?.16:.23)),step=length/n
+     if(timber){
+       for(let i=0;i<n;i++){
+         const x=i*step,h=.052+.005*rand()
+         block('wood',pick(boards),P,x,x+step-.007,-w,w,.01,h)
+         for(const s of [-1,1])lump('iron',0x51483c,P(x+.5*step,s*(w-.11),h),.012,.012,.006,5)
+       }
+     }else{
+       const rows=ceil(w*2/.28),pitch=w*2/rows
+       for(let j=0;j<rows;j++){
+         const y=j*pitch-w
+         for(let i=0;i<n+j%2;i++){
+           const x=(i-(j%2)/2)*step
+           block('stone',pick(stones),P,max(0,x),min(length,x+step)-.008,
+                 y,y+pitch-.009,.01,.051+rand()*.009)
+         }
+       }
+     }
+   }
+   for(const s of [-1,1]){
+     const y=s*(w-.043)
+     block(timber?'wood':'stone',timber?dark:0x74746b,P,0,length,y-.066,y+.066,0,roadway?.23:.109)
+     const n=ceil(length/.085)
+     let prev
+     for(let i=0;i<=n;i++){
+       const x=length*i/n, taper=min(1,i*.45,(n-i)*.45)
+       const width=.132+.024*sin(7*x+y)+.013*sin(17*x)
+       const depth=.102+.031*sin(x*5+s)+.015*sin(16*x+y)
+       const ring=[[-.79,-.23],[-1,.35],[-.78,.76],[-.4,.93],[0,1],[.55,.93],[.93,.62],[1,.3],[.79,-.23]]
+         .map(([u,v])=>P(x,y+u*width,(roadway?.23:.109)-.031+taper*(.031+v*depth)))
+       if(prev)for(let j=1;j<ring.length;j++)
+         quad('powder',snow,prev[j-1],ring[j-1],ring[j],prev[j])
+       prev=ring
+     }
+   }
+ }
+ for(const reach of D.channels){
+   const S=reach.stations,n=S.length-1,w=reach.width_m/2,wide=w>1
+   const decks=reach.crossings.map(({id})=>{
+     const road=D.roads.find(r=>r.id===id),a=road.p[0],b=road.p.at(-1)
+     const [dx,dy]=unit(vec(a,b)),length=hypot(...vec(a,b))
+     return p=>{
+       const [x,y]=vec(a,p),t=(x*dx+y*dy)/length
+       if(Math.abs(x*dy-y*dx)<road.width/2+.5&&t>=-.1&&t<=1.1)
+         p[2]=min(p[2],ground(...a)*(1-t)+ground(...b)*t+.044)
+     }
+   })
+   const rows=S.map(([x,y,a,b],i)=>{
+     const [dx,dy]=unit(vec(S[max(0,i-1)].slice(0,2),S[min(n,i+1)].slice(0,2)))
+     const P=(v,h)=>{
+       const u=x-v*dy,t=y+v*dx
+       return [u,t,ground(u,t)+h]
+     }
+     // Keep the stream visible over the DEM without changing the walking surface.
+     const level=.066+.003*sin(i*1.6)
+     const water=[-1,-.82,-.32,.32,.82,1].map(f=>P(f*w,level+.003*rand()))
+     for(const p of water)for(const lower of decks)lower(p)
+     return {P,water,a,b}
+   })
+   for(let i=1;i<=n;i++){
+     const l=rows[i-1].water,r=rows[i].water
+     for(let j=0;j<5;j++){
+       const col=[0x1d3439,0x254953,0x2a545d,0x24454f,0x1b3437][j]
+       quad('river',col,l[j],r[j],r[j+1],l[j+1])
+     }
+     if(rand()<.48){
+       const j=rand()<.5?1:3,u=lerp(l[j],r[j],.09),v=lerp(l[j],r[j],.91)
+       const k=p=>add(p,[0,0,.006])
+       tri('river',pick([0x4c7981,0x719897,0x38666d]),k(u),k(v),k(lerp(v,r[j+1],.12)))
+     }
+   }
+   for(const s of [-1,1]){
+     let prev
+     for(let i=0;i<=n;i++){
+       const {P,a,b}=rows[i],clear=s<0?a:b
+       if(clear<.27){prev=null;continue}
+       const scale=min(1,(clear-.27)/.57)
+       const offset=.106+.039*sin(i*.27)+.031*rand()
+       const h=.085+scale*((wide?.285:.165)+.066*sin(i*.83)+.056*rand())
+       const height=h+scale*((wide?.32:.17)+.097*sin(i*.31)+.046*rand())
+       const side=(u,z)=>P(s*(w+offset+u),z)
+       const rock=side(0,h*.53)
+       lump('stone',pick(stones),rock,.202+.064*rand(),.247+.046*rand(),.58*h,6)
+       if(wide&&i%2===0)
+         lump('stone',pick(wet),side(-.168,.064),.178,.248,.082+.078*rand(),5)
+       const span=(wide?.38:.212)*(.9+.16*rand()+.17*sin(i*.68+s)+.12*sin(i*.31))
+       const profile=[[-.95,-.05],[-1,.29],[-.83,.69],[-.54,.9],[0,1],[.68,.92],[1,.55],[1.3,-.74]]
+       const ring=profile.map(([u,f])=>side(span*u,h*.67+(height-h*.67)*f))
+       const cap=sign=>{
+         const center=side(0,h*.71)
+         for(let j=0;j<ring.length;j++){
+           const pair=[ring[j],ring[(j+1)%ring.length]]
+           tri('powder',snow,center,...(sign*s>0?pair.reverse():pair))
+         }
+       }
+       if(!prev)cap(-1)
+       if(i===n||S[i+1][s<0?2:3]<.27)cap(1)
+       if(prev){
+         quad('stone',0x3f4039,prev.base,side(0,-.12),side(0,h*.86),prev.high)
+         for(let j=1;j<ring.length;j++){
+           const q=[prev.ring[j-1],ring[j-1],ring[j],prev.ring[j]]
+           quad('powder',j===1?0xb5c4c9:snow,...(s===1?q:q.reverse()))
+         }
+       }
+       prev={ring,base:side(0,-.12),high:side(0,h*.86)}
+     }
+   }
+   for(const bridge of reach.crossings)crossing(bridge)
+ }
+ flush()
+}
+
+// Static interpretation of ploughing, settling and roof accumulation in metres.
+export function winter(api, shells) {
+ const {D,ground,quad,flush,lerp,vec,unit,add,snow,doors}=api
+ const {min,max,sin,cos,hypot,ceil,abs,PI}=Math
+ const smooth=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
+ // World-space frequencies keep adjacent strips in phase across polygon seams.
+ const swell=(x,y)=>.13*sin(1.81*x+.72*y)+.12*cos(.55*x-1.6*y)
+                   +.08*sin(x*3.48+y*3.7)+.043*cos(9.26*x-y*5.36)+.022*sin(17*x+12*y)
+ function ribbon(n,row,key='powder',colors=null){
+   let a=row(0)
+   for(let i=1;i<=n;i++){
+     const b=row(i/n)
+     for(let j=1;j<b.length;j++)quad(key,colors?colors[j-1]:snow,a[j-1],b[j-1],b[j],a[j])
+     a=b
+   }
+ }
+ // Low skirt feathered into the DEM. Leave room for steps at each entrance.
+ function skirt(u,v,normal,width,height,entry=()=>1){
+   const l=hypot(...vec(u,v))
+   if(l<.45)return
+   ribbon(ceil(l/.24),t=>{
+     const p=lerp(u,v,t),[x,y]=p,noise=swell(x,y)
+     const fade=smooth(min(t,1-t)*l/.85)*entry(t*l)
+     const w=width*(.96+.6*noise)
+     return [[-.14,-.16],[.02,.52],[.22,.91],[.41,1],[.55,.95],[.68,.78],
+             [.8,.43],[.91,.12],[1.04,-.15]].map(([r,k])=>{
+       const [a,b]=add(p,normal,w*r)
+       return [a,b,ground(a,b)+fade*height*k*(.95+.49*noise+.54*swell(a,b))-.05]
+     })
+   })
+ }
+ for(const {h,top,winding,side} of shells){
+   const pts=h.p
+   for(let i=0;i<pts.length;i++){
+     const u=pts[i],v=pts[(i+1)%pts.length],l=hypot(...vec(u,v))
+     if(l<.4)continue
+     const [a,b]=unit(vec(u,v)),normal=[b*winding,-a*winding]
+     if(h.distance<16&&h.distance>1.3){
+       const nearby=doors.filter(p=>hypot(p[0]-u[0],p[1]-u[1])<l+2)
+       skirt(u,v,normal,1.05,.59,s=>{
+         const [x,y]=add(u,[a,b],s)
+         return nearby.reduce((k,p)=>min(k,smooth((hypot(x-p[0],y-p[1])-1.05)/.64)),1)
+       })
+     }
+     // Split at the actual ridge, retaining the underlying footprint.
+     const edge=(p,q)=>ribbon(ceil(hypot(...vec(p,q))/.33),t=>{
+       const r=lerp(p,q,t),z=top(r),j=swell(...r),d=.23+.17*j
+       return [[.02,.407],[.11,.46+.09*j],[d,.43+.15*j],[d+.07,.36+.17*j],
+               [d+.08,.25+.18*j],[d+.025,.154+.15*j],[.095,.12]].map(([w,k])=>[...add(r,normal,w),z+k])
+     },'mantle')
+     if(side(u)*side(v)<0){
+       const mid=lerp(u,v,side(u)/(side(u)-side(v)))
+       edge(u,mid);edge(mid,v)
+     }else edge(u,v)
+   }
+   flush()
+ }
+ const W=D.detail.wada
+ for(const h of D.buildings)if(h.custom){
+   const hero=h.id===W.id,a=h.ridge_deg*PI/180
+   const x=[sin(a),-cos(a)],y=[cos(a),sin(a)]
+   const L=(hero?W.length:h.length-1.08)/2,A=(hero?W.width:h.width-1.04)/2
+   const P=(u,v)=>add(add(h.center,x,u),y,v)
+   const n=max(3,Math.round(2*L/1.86))
+   for(const s of [-1,1]){
+     const porch=hero&&s===-1
+     const pos=porch?L-2.78:(Math.floor(n*.33)+.5)*2*L/n
+     skirt(P(s*A,-L),P(s*A,L),x.map(c=>s*c),porch?2.45:1.55,porch?1.13:.76,
+           u=>smooth((abs(u-pos)-(porch?1.82:1.03))/.86))
+     skirt(P(-A,s*L),P(A,s*L),y.map(c=>s*c),1.53,.81)
+   }
+ }
+ flush()
+ // Rounded return over the stone lip of each pond with a dark undercut.
+ for(const f of D.ponds){
+   const z=D.detail.ponds[f.id]
+   if(z===undefined)continue
+   const pts=f.p,n=pts.length
+   for(let i=0;i<n;i++){
+     const u=pts[i],v=pts[(i+1)%n],l=hypot(...vec(u,v))
+     if(l<.01)continue
+     const normal=j=>{
+       const [a,b]=unit(vec(pts[(j+n-1)%n],pts[(j+1)%n]))
+       return [-b,a]
+     }
+     const a=normal(i),b=normal(i+1)
+     ribbon(ceil(l/.16),t=>{
+       const p=lerp(u,v,t),dir=unit(lerp(a,b,t)),s=swell(...p)
+       const h=max(z+.23,ground(...p)+.12)
+       return [-.53,-.89,-1,-.94,-.77,-.49,-.22,.04,.32,.61,.8,.95,1,.89,.53].map((r,k)=>{
+         const [x,y]=add(p,dir,r*(.69+.55*s))
+         const depth=(k<2||k>12)?-.22:.46
+         return [x,y,h+depth*Math.sqrt(1-r*r)*(1+s*.53+.53*swell(x,y))-.13]
+       })
+     })
+   }
+ }
+ flush()
+ // Re-use the road intersection masks, interpolating in metres, not point indices.
+ for(const f of D.roads)if(f.banks){
+   const p=f.p,n=p.length,big=f.width>3.5
+   const tangent=i=>unit(vec(p[max(0,i-1)],p[min(n-1,i+1)]))
+   for(const s of [-1,1]){
+     const mask=f.banks[+(s>0)]
+     for(let i=1;i<n;i++){
+       if(!(mask[i]||mask[i-1]))continue
+       const len=hypot(...vec(p[i-1],p[i]))
+       if(len<.01)continue
+       ribbon(ceil(len/(D.compact?.48:.21)),t=>{
+         const q=lerp(p[i-1],p[i],t),[a,b]=unit(lerp(tangent(i-1),tangent(i),t))
+         const fade=smooth(mask[i-1]*(1-t)+mask[i]*t)
+         const edge=add(q,[-b,a],s*f.width/2),j=swell(...edge)
+         const w=(big?1:.7)*(.98+.51*j)
+         return [[-.19,-.01],[-.09,.064],[-.03,.22],[.015,.38],[.075,.56],[.18,.82],
+                 [.31,.96],[.44,1],[.59,.94],[.76,.73],[.94,.37],[1.14,-.16]].map(([r,k])=>{
+           const [x,y]=add(edge,[-b,a],s*(w*r+.24*j))
+           const h=(big?.79:.54)*k*(.94+.5*j+.52*swell(x,y))
+           return [x,y,ground(x,y)-.12+fade*(.236+h)]
+         })
+       },'drift',[0x858580,0x93918a,0xabb0b1,0xb7bfc4,0xcbd6de,0xdbe5ec,snow,snow,snow,snow,0xdbe6ee])
+     }
+   }
+   flush()
+ }
 }

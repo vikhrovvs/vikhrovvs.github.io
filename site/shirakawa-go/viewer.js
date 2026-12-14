@@ -6,10 +6,11 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=1'),
-   load('./osm.json?v=1'),load('./landscape.json?v=1')
+   import('./three.module.min.js'),import('./mesh.js?v=17'),
+   load('./osm.json?v=17'),load('./landscape.json?v=17')
  ])
  const D={...terrain,...osm}
+ D.compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
  const canvas=$('view'),plane=$('map'),ctx=plane.getContext('2d')
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error(gl.getShaderInfoLog(v)+gl.getShaderInfoLog(f))}
@@ -18,7 +19,7 @@ async function main(){
  const world=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.13,4800),V=T.Vector3
  camera.up.set(0,0,1)
  const hemi=new T.HemisphereLight(0xc1d4ff,0xa7a0a0,1.05),sun=new T.DirectionalLight(0xffdfb8,2.1)
- hemi.position.set(0,0,1);sun.castShadow=true;const shadow=Math.min(4096,renderer.capabilities.maxTextureSize);sun.shadow.mapSize.set(shadow,shadow)
+ hemi.position.set(0,0,1);sun.castShadow=true;const shadow=Math.min(D.compact?1536:4096,renderer.capabilities.maxTextureSize);sun.shadow.mapSize.set(shadow,shadow)
  sun.shadow.bias=-.00015;sun.shadow.normalBias=.09
  world.add(hemi,sun,sun.target)
  world.background=new T.Color(0x9db2c5);world.fog=new T.FogExp2(0x9db2c5,.0013)
@@ -71,12 +72,13 @@ async function main(){
  const marker=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0xff8e3d,depthTest:false,transparent:true,fog:false,toneMapped:false}))
  marker.renderOrder=11;world.add(marker);$('showLine').oninput=()=>dirty=true
  const points=[['Deai-bashi',0,[-209,-607],158],['Myōzen-ji',2,[41,-659],115],['Поля',3,[111,-493],200],
-   ['Улица',4,[6,-462],145],['Дом Wada',6,[134,-230],126],['Подъём',8,[208,-269],289],['С высоты',9,[164,106],295]]
+   ['Улица',4,[6,-462],145],['Дом Wada',6,[134,-230],52],['Подъём',8,[208,-269],289],['С высоты',9,[164,106],295]]
  const buttons=[]
  let selected=-1
  function go(i){
-    const [label,k,xy,range]=points[i];distance=i===4?916:i===6?total:Math.min(total,D.marks[k]);selected=i
+    const [label,k,xy,range]=points[i];distance=i===4?952:i===6?total:Math.min(total,D.marks[k]);selected=i
     focus=[...xy,ground(...xy)];zoom=range;elev=.52;orbit=-.55;pitch=.025;yaw=0
+    if(i===4){orbit=-1.05;elev=.34}
     if(i===6){orbit=.16;elev=.32;focus=[0,-346,0];zoom=660}
     if(i===1||i===4){
        const p=at(distance);yaw=Math.atan2(xy[0]-p[0],xy[1]-p[1])-bearing(distance);pitch=.16
@@ -164,6 +166,11 @@ async function main(){
        const hover=h===selectedHouse
        poly(h.p,hover?'#ffcd57b5':h.steep?'#efb56875':'#0d213859')
        ctx.strokeStyle=hover?'#fff':h.steep?'#ffcf89':'#e5f1f8';ctx.lineWidth=hover?2:.9;ctx.stroke()
+     }
+     for(const f of D.channels){
+       if(f.axis==='inferred')ctx.setLineDash([4,3])
+       line(f.stations.map(([x,y])=>[x,y]),'#6cdefa',Math.max(1.7,f.width_m*scale))
+       ctx.setLineDash([])
      }
      for(const r of D.roads)line(r.p,'#ecf8ff95',Math.max(1,r.width*scale*.49))
    }
@@ -289,7 +296,7 @@ main().catch(error=>{
   $('loading').hidden=false
   $('loading').querySelector('span').textContent='Не удалось открыть 3D. Проверьте соединение и поддержку WebGL 2.'
   const link=document.createElement('a')
-  link.href='./cover.jpg'
-  link.textContent='Открыть панораму'
+  link.href='./gallery.html'
+  link.textContent='Открыть галерею'
   $('loading').querySelector('span').append(document.createElement('br'),link)
 })

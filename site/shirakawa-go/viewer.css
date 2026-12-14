@@ -22,6 +22,10 @@ a{color:#dcedfb}#loading{inset:0;display:grid;place-items:center;background:#142
 #sun{width:112px}#meta{color:#ffd59c}#hint{pointer-events:none}
 @media(max-width:850px){header{left:9px;right:9px;top:8px;align-items:start;gap:7px;flex-wrap:wrap}header strong{font-size:15px}header span,#tag{display:none}header div{padding:8px}nav{gap:0}button{padding:6px 8px}aside,#guide{top:100px;left:9px;right:auto}#guide{width:208px}#credit{font-size:9px}#poi{justify-content:start}aside{max-height:calc(100vh - 252px);overflow:auto}}
 
+header .gallery{color:#d8ff43;display:inline-block;margin-top:3px;text-underline-offset:3px;font-size:13px}
+@media(min-width:851px) and (min-height:521px){aside#layers{top:146px;max-height:calc(100dvh - 302px)}}
+@media(max-width:850px){header .gallery{margin:0}header .project-heading{gap:7px}h1 span{display:none}}
+
 /* Site navigation and small screens. Keep the offline study independent. */
 body{font-family:Manrope,system-ui,sans-serif;background:#11130f}
 header{align-items:flex-start;top:16px;left:18px;right:18px;pointer-events:none}
@@ -39,7 +43,7 @@ input{accent-color:#d8ff43}
 :focus-visible{outline:2px solid #d8ff43;outline-offset:2px}
 #credit{max-width:calc(100% - 16px);color:#e0e5da}
 #credit a{color:inherit;text-underline-offset:2px}
-#loading{z-index:1;background:linear-gradient(#050e1644,#050e163d),url('./cover.jpg') center/cover;letter-spacing:normal}
+#loading{z-index:1;background:linear-gradient(#050e1644,#050e163d),url('./cover.jpg?v=17') center/cover;letter-spacing:normal}
 #loading span,noscript{padding:12px 18px;background:#10150fea;border-radius:12px;text-align:center;max-width:90vw}
 noscript{position:fixed;inset:40% 5% auto;z-index:5}
 .pending :is(nav,footer,aside,#guide){display:none}
