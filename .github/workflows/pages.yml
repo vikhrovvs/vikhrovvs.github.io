@@ -39,6 +39,8 @@ jobs:
         run: |
           python3 scripts/check_site.py
           python3 scripts/test_word_grid.py
+          node scripts/test-marrakech.mjs
+          node scripts/test-blokus.mjs
           node scripts/test-ladder-history.mjs
           node scripts/test-ladder-archive.mjs
           node scripts/test-ladder-paths.mjs

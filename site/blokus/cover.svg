@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <radialGradient id="slate">
+      <stop stop-color="#404f5e"/>
+      <stop offset="1" stop-color="#162029"/>
+    </radialGradient>
+    <pattern id="grid" width="104" height="66" patternUnits="userSpaceOnUse" x="8" y="6">
+      <path d="M0 0 52 33 104 0M0 66 52 33 104 66" stroke="#080f17" stroke-width="4" fill="none"/>
+      <path d="M0 2 52 35 104 2M0 64 52 31 104 64" stroke="#c3eeff" stroke-opacity=".16" fill="none"/>
+    </pattern>
+    <linearGradient id="shine" x2=".28" y2="1">
+      <stop stop-color="#fff" stop-opacity=".65"/>
+      <stop offset=".52" stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#100831" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-opacity=".12"/>
+      <stop offset=".48" stop-opacity=".38"/>
+      <stop offset=".52" stop-opacity=".6"/>
+      <stop offset="1" stop-opacity=".2"/>
+    </linearGradient>
+    <filter id="shadow" x="-60%" y="-70%" width="220%" height="260%">
+      <feDropShadow dx="-6" dy="14" stdDeviation="9" flood-opacity=".75"/>
+    </filter>
+    <path id="side" d="M-50 0V15Q-50 18-46 21L-5 47Q0 50 5 47L46 21Q50 18 50 15V0Z"/>
+    <rect id="top" x="-25" y="-25" width="50" height="50" rx="4" transform="matrix(1 .635 -1 .635 0 0)"/>
+    <g id="block">
+      <use href="#side"/>
+      <use href="#side" fill="url(#edge)"/>
+      <use href="#top" stroke="currentColor" stroke-width="1.8"/>
+      <use href="#top" fill="url(#shine)" stroke="white" stroke-opacity=".6" stroke-width="1"/>
+      <use href="#top" transform="scale(.85)" stroke="white" stroke-opacity=".34" stroke-width=".8" fill="none"/>
+      <path d="M-45 0 -3-27Q0-29 3-27L26-13" fill="none" stroke="white" stroke-width="1.6" stroke-opacity=".72"/>
+    </g>
+  </defs>
+  <path fill="url(#slate)" d="M0 0H640V640H0Z"/>
+  <g transform="rotate(-9 320 320)">
+    <path fill="url(#grid)" d="M-60-60H700V700H-60Z"/>
+    <g transform="translate(320 287)" fill="currentColor" filter="url(#shadow)">
+      <g color="#ff484f">
+        <use href="#block" x="-52" y="-297"/><use href="#block" x="-104" y="-264"/>
+        <use href="#block" x="-156" y="-231"/><use href="#block" x="-52" y="-231"/>
+      </g>
+      <g color="#12da98">
+        <use href="#block" x="156" y="-165"/><use href="#block" x="104" y="-132"/>
+        <use href="#block" x="208" y="-132"/><use href="#block" x="260" y="-99"/>
+        <use href="#block" x="208" y="-66"/>
+      </g>
+      <g color="#288aff">
+        <use href="#block" x="-104" y="-132"/><use href="#block" x="-156" y="-99"/>
+        <use href="#block" x="-208" y="-66"/><use href="#block" x="-260" y="-33"/>
+        <use href="#block" x="-208" y="0"/>
+      </g>
+      <g color="#ffbd0b">
+        <use href="#block" x="0" y="-66"/><use href="#block" x="-52" y="-33"/>
+        <use href="#block"/><use href="#block" x="52" y="33"/><use href="#block" x="0" y="66"/>
+      </g>
+      <g color="#288aff">
+        <use href="#block" x="312" y="0"/><use href="#block" x="260" y="33"/>
+        <use href="#block" x="312" y="66"/>
+      </g>
+      <g color="#ff484f">
+        <use href="#block" x="156" y="33"/><use href="#block" x="104" y="66"/>
+        <use href="#block" x="156" y="99"/><use href="#block" x="104" y="132"/>
+        <use href="#block" x="156" y="165"/>
+      </g>
+      <g color="#12da98">
+        <use href="#block" x="-156" y="99"/><use href="#block" x="-208" y="132"/>
+        <use href="#block" x="-104" y="132"/><use href="#block" x="-52" y="165"/>
+        <use href="#block" x="-104" y="198"/>
+      </g>
+      <g color="#288aff">
+        <use href="#block" x="0" y="198"/><use href="#block" x="-52" y="231"/>
+        <use href="#block" x="52" y="231"/><use href="#block" x="0" y="264"/>
+        <use href="#block" x="104" y="264"/>
+      </g>
+    </g>
+  </g>
+</svg>
