@@ -754,7 +754,7 @@ function installWater(T,world,D,renderer,sky,overlays){
     minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true
   })
   const uniforms={
-    seconds:{value:0},day:{value:0},bankMap:{value:atlas.tex},mapBox:{value:atlas.bounds},
+    seconds:{value:0},day:{value:0},dark:{value:0},bankMap:{value:atlas.tex},mapBox:{value:atlas.bounds},
     bankEdges:{value:edges},mirrorMap:{value:target.texture},mirrorVP:{value:new T.Matrix4()},
     planeHeight:{value:0},quality:{value:0},fogColor:{value:world.fog.color},fogDensity:{value:0},
     lampPos:{value:new T.Vector3(...D.spur.lamp)},zenith:sky.material.uniforms.zenith
@@ -809,9 +809,9 @@ function installWater(T,world,D,renderer,sky,overlays){
       meshes.concat(shore).forEach((o,i)=>{o.material=enabled?(i<meshes.length?mat:stone):old[i]})
       for(const o of world.children)if(o.name==='glint')o.visible=!enabled
     },
-    draw(cam,time,day,moved){
+    draw(cam,time,day,moved,night){
       if(!enabled)return
-      uniforms.seconds.value=time;uniforms.day.value=day
+      uniforms.seconds.value=time;uniforms.day.value=day;uniforms.dark.value=night
       uniforms.fogDensity.value=world.fog.density
       if(moved)refresh(cam)
     },
@@ -832,7 +832,7 @@ varying vec3 P;
 varying vec4 reach;
 uniform sampler2D mirrorMap,bankMap;
 uniform mat4 mirrorVP;
-uniform float planeHeight,quality,seconds,day,fogDensity;
+uniform float planeHeight,quality,seconds,day,dark,fogDensity;
 uniform vec3 fogColor,zenith,lampPos;
 uniform vec4 bankEdges[BANK_EDGES],mapBox;
 
@@ -908,7 +908,9 @@ void main(){
   float gravel=smoothstep(.26,.64,field(bedXY*5.+grit*.3).x);
   vec3 bed=mix(vec3(.051,.055,.048),vec3(.20,.19,.15),gravel)*(.5+grit*.67);
   vec3 deep=pond?vec3(.014,.029,.036):river?vec3(.009,.031,.044):vec3(.009,.024,.024);
-  vec3 baseColor=mix(deep,bed,exp(-vec3(6.,4.7,4.2)*path))*mix(.32,.90,day);
+  float fill=1.-.84*dark;
+  deep*=fill;
+  vec3 baseColor=mix(deep,bed*fill,exp(-vec3(6.,4.7,4.2)*path))*mix(.32,.90,day);
   vec3 sky=mix(fogColor,zenith,smoothstep(.0,.85,R.z));
   vec3 env=sky*(.42+.42*day);
   float lod=clamp(mix(1.38,2.65,smoothstep(.33,.68,longWave.x))+ice*2.+(river?1.15:0.)+smoothstep(20.,95.,dist),0.,5.);
@@ -941,7 +943,7 @@ void main(){
   color=mix(color,deep*(.52+.55*day),.18+.12*shoal);
   color*=mix(.29,.9,contact);
   // Overcast fill on the shaded side of the pond. Keep the warm specular separate.
-  color+=vec3(.010,.017,.024)*(.44+.56*day)*(pond?1.:.45)*contact;
+  color+=vec3(.010,.017,.024)*fill*(.44+.56*day)*(pond?1.:.45)*contact;
   // Wada lantern. An elongated highlight broken by the surface slope.
   if(pond&&length(lampPos.xy-P.xy)<24.){
     vec3 L=normalize(lampPos-P);
@@ -956,9 +958,9 @@ void main(){
   color+=vec3(.71,.76,.82)*sparkle*day*.18;
   if(!pond){
     float churn=smoothstep(.71,.96,smallWave.x*.48+longWave.x*.52);
-    color+=vec3(.16,.21,.23)*churn*(.05+.72*shoal)*band(base*axis2);
+    color+=vec3(.16,.21,.23)*fill*churn*(.05+.72*shoal)*band(base*axis2);
   }
-  color=mix(color,mix(vec3(.032,.050,.079),vec3(.114,.162,.197),day)*(.64+.46*grit),ice*.84);
+  color=mix(color,mix(vec3(.032,.050,.079),vec3(.114,.162,.197),day)*fill*(.64+.46*grit),ice*.84);
   float haze=1.-exp(-fogDensity*fogDensity*dist*dist);
   gl_FragColor=vec4(mix(color,fogColor,haze),1.);
   #include <tonemapping_fragment>
@@ -2957,21 +2959,24 @@ function shelter(T,world,D,ground,deck){
 function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  const mask=shelter(T,world,D,ground,deck)
  // 2.7 candidates/m³ in a periodic box of volume 6.4 R³, before fading.
- const count=D.compact?22000:48000,radius=Math.cbrt(count/(6.4*2.7))
+ const baseCount=D.compact?22000:48000,radius=Math.cbrt(baseCount/(6.4*2.7))
+ const count=baseCount+(D.compact?12500:30000),innerRadius=D.compact?5.2:6.8
  const geometry=new T.BufferGeometry()
  const starts=new Float32Array(3*count),traits=new Float32Array(4*count)
  let seed=121214
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  for(let i=0;i<count;i++){
-   starts[3*i]=rand()*radius*2
-   starts[3*i+1]=rand()*radius*2
-   starts[3*i+2]=rand()*radius*1.6
+   const zone=i<baseCount?radius:innerRadius
+   starts[3*i]=rand()*zone*2
+   starts[3*i+1]=rand()*zone*2
+   starts[3*i+2]=rand()*zone*1.6
    for(let j=0;j<4;j++)traits[4*i+j]=rand()
  }
  geometry.setAttribute('position',new T.BufferAttribute(starts,3))
  geometry.setAttribute('flake',new T.BufferAttribute(traits,4))
  const uniforms={
    seconds:{value:0},travel:{value:0},gust:{value:0},density:{value:0},daylight:{value:1},
+   baseCount:{value:baseCount},innerRadius:{value:innerRadius},nearGain:{value:0},nightSnow:{value:0},
    fieldRadius:{value:radius},pixelHeight:{value:1080},heightMap:{value:mask.map},
    origin:{value:mask.origin},span:{value:mask.span},pixelLimit:{value:64},
    previousVP:{value:new T.Matrix4()},inverseTime:{value:0},
@@ -2983,6 +2988,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
    uniforms,transparent:true,depthWrite:false,depthTest:true,
    vertexShader:`
      uniform float seconds, travel, gust, density, daylight, fieldRadius, pixelHeight, span;
+     uniform float baseCount,innerRadius,nearGain,nightSnow;
      uniform float inverseTime, focusM, exposureS, fStop, pixelLimit;
      uniform mat4 previousVP;
      uniform vec2 origin;
@@ -3010,15 +3016,17 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
        float rate=.79+.56*flake.z,sway=phase+t*rate;
        vec3 p=position+vec3(travel,.32*travel,-speed*t);
        p+=vec3(.113*sin(sway)+.051*sin(1.81*sway),.138*cos(sway+.38)+.042*sin(2.2*sway),.035*cos(1.37*sway));
-       vec3 box=fieldRadius*vec3(2.,2.,1.6);
+       bool inner=float(gl_VertexID)>=baseCount;
+       float zone=inner?innerRadius:fieldRadius;
+       vec3 box=zone*vec3(2.,2.,1.6);
        vec3 here=mod(p-cameraPosition+.5*box,box)-.5*box;
        p=cameraPosition+here;
        vec4 mv=viewMatrix*vec4(p,1.);
        float depth=-mv.z;
-       float vis=(1.-smoothstep(.64,.99,length(here)/fieldRadius))
-                *(1.-smoothstep(.59,.79,abs(here.z)/fieldRadius))
+       float vis=(1.-smoothstep(.64,.99,length(here)/zone))
+                *(1.-smoothstep(.59,.79,abs(here.z)/zone))
                 *smoothstep(.18,.45,depth)
-                *smoothstep(flake.w*.92,flake.w*.92+.08,density);
+                *smoothstep(flake.w*.92,flake.w*.92+.08,inner?nearGain:density);
        vec4 clip=projectionMatrix*mv;
        gl_Position=vec4(2.,2.,2.,1.);
        gl_PointSize=1.;
@@ -3037,7 +3045,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
        vec3 warm=bounce(p,porch,porchColor)+bounce(p,door,doorColor);
        float lit=clamp(dot(warm,vec3(.6,.32,.08)),0.,1.);
        vec3 sky=mix(vec3(.33,.47,.70),vec3(.95,1.035,1.14),daylight);
-       colour.rgb=sky+warm*1.6;
+       colour.rgb=sky*(1.-.42*nightSnow)+warm*1.6;
 
        // Derivative of clip.xy/clip.w includes motion along the optical axis.
        // The previous view-projection adds translation, pan, tilt and zoom.
@@ -3051,7 +3059,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
        float lengthPx=length(trail);
        vec2 axis=lengthPx>.0001?trail/lengthPx:vec2(1.,0.);
        float scale=.5*pixelHeight*py;
-       float diameter=(.0014+.0064*size)*scale/depth;
+       float diameter=(.0014+.0064*size)*scale/depth*(inner?1.65:1.);
        // Thin-lens circle of confusion, sensor long edge 36 mm.
        float focal=.018*min(px,py);
        float coc=scale*focal/fStop*abs(1./depth-1./focusM)*focusM/(focusM-focal);
@@ -3113,7 +3121,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  const phase=t=>.62*t-.23/.71*Math.cos(.71*t)-.12/1.37*Math.cos(1.37*t)
  const lastVP=new T.Matrix4(),eye=new T.Vector3(),orientation=new T.Quaternion()
  let last=0,previous=NaN,drift=0
- return function update(camera,time,amount,day,wind,focusM=5.8){
+ return function update(camera,time,amount,day,wind,focusM=5.8,night=0){
    const exposure=.16+.84*wind,dt=time-last
    if(dt<0||!Number.isFinite(previous)){
      drift=(phase(time)-phase(0))*exposure
@@ -3137,6 +3145,10 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
    uniforms.seconds.value=time
    uniforms.travel.value=drift
    uniforms.gust.value=exposure*(.62+.23*Math.sin(.71*time)+.12*Math.sin(1.37*time))
+   const boost=Math.max(0,(amount-.6)/.4)
+   geometry.setDrawRange(0,boost>0?count:baseCount)
+   uniforms.nearGain.value=boost*fade
+   uniforms.nightSnow.value=night
    uniforms.density.value=amount*fade
    uniforms.daylight.value=day
    uniforms.focusM.value=Number.isFinite(focusM)?Math.max(.4,focusM):5.8
@@ -3150,7 +3162,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
   const water=installWater(T,world,D,renderer,sky,[pathDrape,marker])
   $('waterFX').onchange=()=>{water.set($('waterFX').checked);dirty=true}
   const control=$('snowfall'),light=$('sun')
-  let day=.04,amount=.56,seconds=0,remember=.56,wind=.8
+  let night=1,day=0,amount=.56,seconds=0,remember=.56,wind=.8
   const overcast=$('overcast'),twilight=$('twilight'),toggle=$('flurries')
   // Adjacent triangles share the room brightness through their common corners.
   for(const mesh of world.children){
@@ -3180,25 +3192,29 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
   })
   const tone=(target,a,b)=>target.set(a).lerp(new T.Color(b),day)
   function apply(){
-    day=+light.value/100;amount=+control.value/100;skyPhase(day);glow(day);patina(day);surface124(day)
+    const level=+light.value
+    night=1-Math.pow(Math.min(1,level/35),1.6)
+    day=Math.max(0,(level-35)/65)
+    amount=+control.value/100;skyPhase(day);glow(day);patina(day);surface124(day)
     if(amount>0)remember=amount
-    tone(world.background,0x8292ae,0xe1e5e8)
-    tone(sky.material.uniforms.zenith.value,0x253a65,0x889daf)
+    tone(world.background,0x8292ae,0xe1e5e8).lerp(new T.Color(0x192842),night)
+    tone(sky.material.uniforms.zenith.value,0x253a65,0x889daf).lerp(new T.Color(0x040a1a),night)
     world.fog.color.copy(world.background)
     tone(hemi.color,0xaccaff,0xe2edff);tone(hemi.groundColor,0x9ca9c4,0xe2dfd8)
-    hemi.intensity=.89+1.62*day
-    sun.intensity=.23+.75*day
+    hemi.intensity=.89+1.62*day-.80*night
+    sun.intensity=.23+.75*day-.20*night
     tone(sun.color,0x96b4ff,0xfff0de)
     materials.light.color.setRGB(2.53-2.03*day,1.26-.84*day,.61-.28*day)
     for(const pool of pools)pool.intensity=1.52-1.38*day
     lamp.intensity=3.2-2.6*day;entryLamp.intensity=5.8-4.25*day
-    for(const [b,active] of [[overcast,day===1],[twilight,day===0],[toggle,amount>0]]){
+    for(const [b,active] of [[overcast,day===1],[twilight,level===35],[$('night'),level===0],[toggle,amount>0]]){
       b.setAttribute('aria-pressed',String(active));b.classList.toggle('on',active)
     }
     dirty=true
   }
   overcast.onclick=()=>{light.value=100;apply()}
-  twilight.onclick=()=>{light.value=0;apply()}
+  twilight.onclick=()=>{light.value=35;apply()}
+  $('night').onclick=()=>{light.value=0;apply()}
   toggle.onclick=()=>{control.value=amount?0:Math.round(100*remember);apply()}
   control.oninput=apply
   function draw(moved){
@@ -3216,9 +3232,9 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
       const weight=Math.max(0,1-offset/3)
       focusM+=(Math.hypot(...shotHome[0].map((v,i)=>v-shotHome[1][i]))-focusM)*weight
     }
-    snow(camera,seconds,amount,day,wind,focusM)
+    snow(camera,seconds,amount,day,wind,focusM,night)
     tracks27.draw(camera)
-    water.draw(camera,seconds,day,moved)
+    water.draw(camera,seconds,day,moved,night)
     renderer.render(world,camera)
   }
   function tick(dt){
@@ -3263,20 +3279,25 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  const view=location.hash.slice(1)
  const snowy={snowfall:'snowfall','snow-eave':'thatch','snow-pond':'water'}
  if(Object.hasOwn(snowy,view)){
-    $('sun').value=0;$('snowfall').value=72;lighting();waterView(snowy[view])
+    $('sun').value=35;$('snowfall').value=72;lighting();waterView(snowy[view])
  }else if(Object.hasOwn(waterViews,view)){
     $('sun').value=100;$('snowfall').value=0;lighting();waterView(view)
  }
  if(Object.hasOwn(walks,view))toLane(view)
  if(view==='snow'||view==='day'||view==='blue'){
     go(3);distance=811.46;selected=-1;pitch=.025;yaw=0
-    $('sun').value=view==='day'?100:0
+    $('sun').value=view==='day'?100:35
     $('snowfall').value=view==='snow'?56:0
     lighting();switchMode('walk');$('guide').hidden=true
  }
  if(view==='roof-slide')avalanche.play(true)
  if(view==='after-slide')avalanche.pose(2.1)
- if(view==='lantern'){$('sun').value=0;lighting()}
+ if(view==='lantern'){$('sun').value=35;lighting()}
+ const nightViews={night:'cover',blizzard:'snowfall','night-pond':'water'}
+ if(Object.hasOwn(nightViews,view)){
+    $('sun').value=0;$('snowfall').value=view==='blizzard'?100:56
+    lighting();waterView(nightViews[view])
+ }
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}

@@ -43,7 +43,7 @@ input{accent-color:#d8ff43}
 :focus-visible{outline:2px solid #d8ff43;outline-offset:2px}
 #credit{max-width:calc(100% - 16px);color:#e0e5da}
 #credit a{color:inherit;text-underline-offset:2px}
-#loading{z-index:1;background:linear-gradient(#050e1644,#050e163d),url('./cover.jpg?v=110') center/cover;letter-spacing:normal}
+#loading{z-index:1;background:linear-gradient(#050e1644,#050e163d),url('./night-1281.jpg') center/cover;letter-spacing:normal}
 #loading span,noscript{padding:12px 18px;background:#10150fea;border-radius:12px;text-align:center;max-width:90vw}
 noscript{position:fixed;inset:40% 5% auto;z-index:5}
 .pending :is(nav,footer,aside,#guide){display:none}
@@ -126,3 +126,8 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
 @media(max-width:940px){#flight .extra{display:none}}
 @media(max-width:555px){#height{display:none}#flight{justify-content:space-between}}
 @media(max-width:390px){#flight>span:first-child{display:none}}
+
+@media(max-width:370px){
+  #conditions button{padding:6px 7px}
+  #conditions #flurries{margin-left:2px;gap:3px}
+}
