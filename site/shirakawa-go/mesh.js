@@ -733,12 +733,12 @@ export function landscape(T,world,D){
  const gables=gassho122(api)
  flush()
  const removed=strip126(T,world)
- const profiles=roofs123(api)
+ const {profiles,sheets}=snow128(api)
  const addresses=address126(api)
  const repairs=repairs125(api)
  const yards=courts127(api)
  flush()
- return {...env,removed,profiles,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ return {...env,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -3224,7 +3224,7 @@ export function roofs123(api){
  function course(frame){
    const {h,P,R,Y,H,peak,pitch}=frame,id=h.id,G=h.steep,custom=h.custom,close=h.distance<18
    reset(id)
-   const record={id,custom,steep:G,sides:[]}
+   const edges=[[],[]],record={id,custom,steep:G,sides:[]}
    records.push(record)
    const f=rand()*6.28,wind=rand()-.5,skin=G?.58+.26*rand():.207+.115*rand()
    const ridge=(custom?1.34:G?.81:.59)+rand()*(G?.32:.19)
@@ -3250,6 +3250,7 @@ export function roofs123(api){
        const z=peak-e*pitch
        const cut=custom?max(-.48+pitch*(e-R),lower-.092*sun+dz):lower+dz
        const rim=max(cut+skin,(custom?.558:G?.312:.074)+dz)
+       edges[s<0?0:1].push([e,rim,f])
        const lip=max(rim+.068,top-.103*sun+(G?.125:.058)*wave-.194*dip)
        const row=[],F=(x,b,t=0)=>P(s*x,y+t,peak-x*pitch+b)
        for(let j=0;j<=m;j++){
@@ -3323,6 +3324,7 @@ export function roofs123(api){
    }
    if(custom)wing(frame,record)
    else if(!G&&R>3.64&&Y>4.35&&(rand()<.32||id===236248667)&&id!==979532058)cross(frame,record)
+   api.blanket(frame,record,edges,g,lower)
  }
  for(const r of roofs)if(!skip.has(r.h.id))course(r)
  const near=new Map(shells.map(v=>[v.h.id,v]))
@@ -4184,4 +4186,213 @@ export function courts127(api){
  }
  flush()
  return stats
+}
+
+// Snow cover for roofs123. Units: ENU metres. The framing, thatch and RNG
+// sequence of the archived roofs stay intact. Replace only their white faces.
+export function snow128(api){
+ const {world,T,D}=api
+ const {sin,cos,hypot,exp,sqrt,min,max,ceil,floor,abs,PI}=Math
+ const sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
+ const curve=t=>t*t*(3-2*t),bell=x=>exp(-x*x)
+ const hash=i=>{i=Math.imul(i^(i>>>16),0x7feb352d);i=Math.imul(i^(i>>>15),0x846ca68b);return ((i^(i>>>16))>>>0)/4294967296}
+ const h=(i,j,seed)=>hash(seed^Math.imul(i,277803737)^Math.imul(j,1013904223))
+ function noise(x,y,seed){
+   const i=floor(x),j=floor(y),u=curve(x-i),v=curve(y-j)
+   return 2*mix(mix(h(i,j,seed),h(i+1,j,seed),u),mix(h(i,j+1,seed),h(i+1,j+1,seed),u),v)-1
+ }
+ const P=[],C=[],F=[],report=[]
+ const filter={...api}
+ for(const k of ['tri','quad','rod'])filter[k]=(mat,...args)=>{if(mat!=='snow123')api[k](mat,...args)}
+ // Linear colours. Compacted seams and the shaded core scatter less light.
+ function add(q,l,cold=0){
+   const i=P.length/3
+   P.push(...q)
+   C.push(.837*l*(1-.18*cold),.898*l*(1-.081*cold),.954*l)
+   return i
+ }
+ const quad=(a,b,c,d)=>F.push(a,b,c,a,c,d)
+ // CCW perimeter seen from above. Continuous outer collar round all four
+ // corners, returning underneath the rim into the original bearer.
+ function collar(edges,seed,detail){
+   const rings=[]
+   let icicles=0
+   for(const e of edges){
+     const {i,l,z,d,q,dir,t,fracture,over}=e
+     const thick=q[2]-z
+     if(!(thick>.012&&thick<2.1))throw Error('Snow edge thickness outside design envelope: '+thick)
+     const offset=(v,height,lum,cold)=>add([q[0]+dir[0]*v,q[1]+dir[1]*v,height],lum,cold)
+     const sag=d*min(.33,thick*.69)
+     const low=z-sag
+     const H=q[2]-low
+     const line=.28+.058*sin(3.2*t+seed)+.057*noise(1.7*t,1,seed)
+     const r=[i,
+       offset(over*.73,q[2]-.10*H,l*.981,.08),
+       offset(over*.97,q[2]-.258*H,l*.957,.13),
+       offset(over,low+H*(line+.119),l*.90,.34),
+       offset(over*.935,low+H*(line+.043),l*.79,.53),
+       offset(over*.87,low+H*line,l*(.76-.12*fracture),.61),
+       offset(over*.946,low+H*(line-.05),l*.86,.31),
+       offset(over*.78,low+H*.065,l*.71,.59),
+       offset(over*.48,low,l*.65,.72),
+       offset(0,z-.02,l*.60,.79),
+       offset(-.072,z-.075,l*.55,.84)]
+     rings.push(r)
+     if(!detail||!e.drip||d<.19||hash(i*79^seed)>.23)continue
+     const a=P.slice(r[7]*3,r[7]*3+3)
+     const rr=.011+.017*hash(i+seed),len=.066+(.11+.26*d)*hash(seed-i)
+     const tip=add([a[0]+.009,a[1],a[2]-len],.77,.67),first=P.length/3
+     for(let j=0;j<6;j++){
+       const phi=j*PI/3
+       add([a[0]+rr*cos(phi),a[1]+rr*sin(phi),a[2]+.042],.84+.13*sin(phi),.54)
+     }
+     for(let j=0;j<6;j++)F.push(first+(j+1)%6,first+j,tip)
+     icicles++
+   }
+   for(let j=0;j<rings.length;j++){
+     const a=rings[j],b=rings[(j+1)%rings.length]
+     for(let k=1;k<a.length;k++)quad(a[k-1],a[k],b[k],b[k-1])
+   }
+   return icicles
+ }
+ function sheet(nx,ny,sample,seed,detail){
+   const sides=[[],[],[],[]],first=P.length/3,start=F.length/3
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+     const side=j===0&&i!==nx?0:i===nx&&j!==ny?1:j===ny&&i!==0?2:i===0?3:-1
+     const p=sample(i/nx,j/ny,side)
+     if(side>=0)sides[side].push(p)
+     if(i&&j){
+       const b=first+j*(nx+1)+i
+       if((i+j)%2)quad(b-nx-2,b-nx-1,b,b-1)
+       else quad(b-nx-1,b,b-1,b-nx-2)
+     }
+   }
+   const end=F.length/3,icicles=collar([...sides[0],...sides[1],...sides[2].reverse(),...sides[3].reverse()],seed,detail)
+   return {nx,ny,first,start,end,icicles,triangles:F.length/3-start}
+ }
+ filter.blanket=(frame,rec,edges,g,lower)=>{
+   const {h:house,P:local,R,Y,A,H,pitch,peak}=frame
+   const {id,custom,steep:G,skin}=rec
+   const seed=id^1281214,rand=i=>hash(seed^Math.imul(i,0x9e3779b9))
+   const hero=[979532057,979532058,979532059,236248638].includes(id)
+   const near=hero||house.distance<20||custom
+   const step=hero?(D.master128?.041:D.compact?.14:.076):
+      D.master128?(near?.139:.277):D.compact?(near?.48:.98):near?.315:.71
+   const L=Y+g,base=custom?1.12:G?.57:.395
+   const relief=custom?.32:G?.36:.29
+   const radius=G?.17+.157*rand(4):.33+.36*rand(4)
+   const scale=id===979532057?.64:id===979532059?.98:.32+.66*rand(7)
+   const origin=local(0,0,0),e0=local(1,0,0),east=e0[0]-origin[0],north=e0[1]-origin[1]
+   const dir=(x,y)=>{const a=hypot(x,y);return [(east*x-north*y)/a,(north*x+east*y)/a]}
+   const sides=[-1,1].map((s,k)=>{
+     // Warm exposed slopes lose isolated tongues below the ridge. A broken
+     // crown, thinner track and an uneven toe share the same centre line.
+     const list=[],loss=G?(id===979532057?(s<0?.93:.54):id===979532059?(s>0?1:.52):rand(9+k)):.08
+     const count=loss>.84?2:loss>.36?1:0
+     for(let i=0;i<count;i++){
+       const f=80+40*k+9*i
+       list.push({y:L*((i+.12+.76*rand(f))*1.57/count-.785),w:.77+1.86*rand(f+1),
+         a:.13+.29*rand(f+2),b:.60+.395*rand(f+3),slant:1.04*(rand(f+4)-.5),loss:loss*(.74+.26*rand(f+5))})
+     }
+     return list
+   })
+   const n=edges[0].length-1,m=ceil((R+.35)*hypot(1,pitch)/step),ny=n*max(1,ceil(2*L/n/step))
+   let maxSag=0,maxLoss=0
+   const main=sheet(2*m,ny,(u,v,side)=>{
+     const k=u<.5?0:1,s=k?1:-1,y=(2*v-1)*L,b=min(n-1,floor(n*v)),a=v*n-b
+     const left=edges[k][b],right=edges[k][b+1],E=mix(left[0],right[0],a)
+     const x=(2*u-1)*E,X=abs(x),w=X/E,dist=X*hypot(1,pitch),along=dist*s
+     const drift=noise(along*.33,y*.46,seed),flake=noise(along*4.8,y*4.7,seed+7)
+     const crest=noise(y*.57,1,seed+34)
+     const streak=noise(y*2.7+.23*drift,along*.32,seed+17)
+     const chip=noise(y*8,along*2.7,seed+8)
+     const bulk=.57+.39*scale+.29*drift+.155*noise(along*.87,y*.93,seed+6)+.079*streak+.041*flake
+     let loss=0,crown=0,toe=0
+     for(const g of sides[k]){
+       const slope=E*hypot(1,pitch)
+       const side=(y-g.y-g.slant*w+.184*drift+.084*streak+.053*chip)/g.w
+       const shoulder=noise(y*1.41,dist*.51,seed+207)
+       const driftline=side+.15*shoulder+.089*flake
+       const spread=bell(driftline*1.48)
+       const start=dist-g.a*slope-.53*side*side+.42*side-.41*shoulder-.19*chip-.084*streak
+       const stop=dist-g.b*slope+.49*side-.48*streak-.13*chip
+       const reach=g.loss*spread*(.88+.34*streak+.166*shoulder+.16*chip)
+       const tail=curve(sat(-stop/1.53))
+       loss=max(loss,reach*curve(sat(start/.21))*tail)
+       crown=max(crown,reach*bell((start-.12)/.12))
+       toe=max(toe,reach*bell((stop+.38)/.63))
+     }
+     const apron=curve(sat((w-.72)*4))
+     const offset=relief*max(.028,bulk-loss*(.94+.34*streak)+.49*toe+.18*apron*(1+streak))
+     // Smooth maximum of the two pitches at the ridge. Preserve a safe gap
+     // above the previous structural underlay even on the sunken patches.
+     const z0=peak-X*pitch,roll=pitch*(sqrt(X*X+radius*radius)-X)
+     const ridge=(radius*pitch+.065+.123*crest)*bell(X/(radius*2.71))
+     const rim=mix(left[1],right[1],a)
+     const z=z0+max(base-.021,base+offset+ridge-roll-.038*crown,rim+.113-(E-X))
+     const q=local(x,y,z),stain=sat((loss-.61+.155*streak+.172*chip)*2.34)
+     const l=.986+.043*drift+.024*flake+.017*chip-.22*crown-.058*loss-.133*stain
+     const i=add(q,l,.24*loss+.42*crown+.07*stain)
+     maxLoss=max(maxLoss,loss)
+     if(side<0)return
+     const end=side%2===0,atEnd=abs(2*v-1)===1,eave=w===1
+     const d=dir(eave?s:0,atEnd?(v===0?-1:1):0)
+     const depth=lower+skin+.042*cos(X*3+left[2])
+     const zmin=z0+(eave?rim-.018:depth)-.017
+     const hang=sat(.34+.21*streak+.39*drift+.126*chip+.41*toe)
+     maxSag=max(maxSag,hang*min(.33,(z-zmin)*.69))
+     return {i,l,z:origin[2]+zmin,d:hang,q,dir:d,t:end?x:y,fracture:sat(.55+chip),drip:!end,
+       over:(end?.106:.101)+(end?.069:.218)*hang+.017*chip}
+   },seed,near)
+   const item={id,main,maxSag,maxLoss}
+   report.push(item)
+   function patch(x0,x1,y0,y1,baseZ,depth,salt,wing){
+     const nx=2*ceil((x1-x0)/max(.10,step)/2),ny=2*ceil((y1-y0)/max(.10,step)/2)
+     return sheet(nx,ny,(u,v,side)=>{
+       const x=mix(x0,x1,u),y=mix(y0,y1,v)
+       const a=noise(x*1.38,y*.91,salt),b=noise(x*4.7,y*4.3,salt+5)
+       const fleck=noise(x*9.3,y*10,salt-2)
+       const h=depth(x,y,a)
+       const z=baseZ(x,y),q=local(x,y,z+h*(1+.21*a+.093*b+.037*fleck))
+       const l=.975+.039*a+.022*b+.013*fleck-.09*sat((h-.28)*3)
+       const i=add(q,l,.1-.09*a)
+       if(side<0)return
+       const edge=dir(u===1?1:u===0?-1:0,v===1?1:v===0?-1:0)
+       const hang=sat(.41+.36*a+.29*b+.13*fleck)
+       return {i,l,z:origin[2]+z+.015,q,dir:edge,d:hang,t:x+y,fracture:sat(.51+b),
+         over:.057+.137*hang,drip:wing&&(u===0||u===1)&&abs(x)>A+1.53}
+     },salt,near)
+   }
+   if(rec.wing){
+     const {s,d,l,r}=rec.wing,outer=A+d,inner=A+.84
+     item.wing=patch(s<0?-outer:inner,s<0?-inner:outer,l,r,
+       x=>H-.31-.276*(abs(x)-A),(x,y,a)=>{
+         const dist=abs(x)-inner
+         let load=.0
+         for(const g of sides[s<0?0:1]){
+           const dy=(y-g.y-g.slant+.165*a)/g.w
+           load+=.187*g.loss*bell(dy)*bell((dist-.46-.22*a)/.56)
+         }
+         return .138+.032*scale+.174*bell((dist-.21-.105*a)/.42)+load+.029*a
+       },seed+1001,true)
+   }
+   if(rec.cross){
+     const {s,mid,w,e}=rec.cross,inner=R*.03,outer=R+e
+     const floor=H+min(.93+w*.4,R*.945*pitch+.34)
+     item.cross=patch(s<0?-outer:inner,s<0?-inner:outer,mid-w-.15,mid+w+.15,
+       (x,y)=>floor-.43*abs(y-mid),(x,y)=>.22+.052*bell((y-mid)/.34),seed+301,false)
+   }
+ }
+ const profiles=roofs123(filter)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(P,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(C,3))
+ geo.setIndex(F)
+ geo.computeVertexNormals()
+ const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.89})
+ const mesh=new T.Mesh(geo,mat)
+ mesh.name='snow128'
+ mesh.castShadow=mesh.receiveShadow=true
+ world.add(mesh)
+ return {profiles,sheets:report}
 }
