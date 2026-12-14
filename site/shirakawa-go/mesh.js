@@ -28,9 +28,11 @@ function baseValley(T,world,D){
  land.computeVertexNormals()
  const base=new T.Mesh(land,new T.MeshLambertMaterial({vertexColors:true}))
  base.name='DEM';base.receiveShadow=true;world.add(base)
+ let hideOld=false
  const materials={},batches={},colors=new Map()
  function rgb(c){if(!colors.has(c))colors.set(c,new T.Color(c));return colors.get(c)}
  function tri(key,c,p,q,r){
+   if(hideOld)return
    const b=batches[key]??={verts:[],rgb:[]},color=rgb(c)
    b.verts.push(...p,...q,...r)
    for(let j=0;j<3;j++)b.rgb.push(color.r,color.g,color.b)
@@ -106,11 +108,13 @@ function baseValley(T,world,D){
  flush()
  const shells=[]
  // Clip the actual footprint triangles against the ridge. No replacement bounding boxes.
- for(const h of D.buildings){
-   if(h.custom)continue
+ for(let h of D.buildings){
+   hideOld=h.id===236248680
+   if(h.custom&&!hideOld)continue
+   if(hideOld)h={...h,steep:false}
    const a=h.ridge_deg*Math.PI/180,nx=-Math.sin(a),ny=Math.cos(a),[cx,cy]=h.center
    const side=p=>(p[0]-cx)*nx+(p[1]-cy)*ny
-   const z=ground(cx,cy),floor=z+.3
+   const z=ground(cx,cy)+riseAtHouse(h),floor=z+.3
    const stories=h.steep||h.area<80||rnd()<.45?1:2
    const high=stories*2.7+.45,slope=h.steep?1.22:Math.min(.33,5/h.width)
    const top=p=>floor+high+slope*Math.max(0,h.width/2-Math.abs(side(p)))
@@ -127,7 +131,7 @@ function baseValley(T,world,D){
    }
    const winding=Math.sign(pts.reduce((a,[x,y],i)=>{const q=pts[(i+1)%pts.length];return a+x*q[1]-q[0]*y},0))
    const windows={}
-   if(h.distance<38)shells.push({h,top,winding,side,stories,high,floor,panel,windows})
+   if(!hideOld&&h.distance<38)shells.push({h,top,winding,side,stories,high,floor,panel,windows})
    for(let k=0;k<pts.length;k++){
      const u=pts[k],v=pts[(k+1)%pts.length],dx=v[0]-u[0],dy=v[1]-u[1],len=Math.hypot(dx,dy)
      if(len<.1)continue
@@ -170,6 +174,7 @@ function baseValley(T,world,D){
    }
  }
  flush()
+ hideOld=false
  // Survey background. Avoid putting trees across the route or houses.
  const reserved=new Set()
  const key=(x,y)=>Math.floor(x/4)*10000+Math.floor(y/4)
@@ -399,7 +404,7 @@ export function landscape(T,world,D){
    for(let i=1;i<n;i++){
      function point(j,k){
        const w=edges[k],a=abs(w)
-       return sample(j,w*width+(a===.5||!big?0:.026*sin(j*.36)),.022*(1-2*a)-((a>=.16&&a<=.23)?.012:0))
+       return sample(j,w*roadWidth(road,pts[j],w)+(a===.5||!big?0:.026*sin(j*.36)),.022*(1-2*a)-((a>=.16&&a<=.23)?.012:0))
      }
      if(!road.bridge)for(const e of [0,edges.length-1]){
        const a=point(i-1,e),b=point(i,e)
@@ -418,7 +423,7 @@ export function landscape(T,world,D){
  for(const h of D.buildings){
    if(h.distance>46)continue
    seed=(h.id^cfg.seed)>>>0
-   const [cx,cy]=h.center,z=ground(cx,cy),a=h.ridge_deg*PI/180
+   const [cx,cy]=h.center,z=ground(cx,cy)+riseAtHouse(h),a=h.ridge_deg*PI/180
    const P=(x,y,d)=>[cx+x*sin(a)+y*cos(a),cy-x*cos(a)+y*sin(a),z+d]
    const bar=(c,p,q,w,k='wood')=>rod(k,c,P(...p),P(...q),w)
    const box=(c,x,X,y,Y,b,t,k='wood')=>block(k,c,P,x,X,y,Y,b,t)
@@ -446,9 +451,6 @@ export function landscape(T,world,D){
          quad('wood',pick(boards),F(j,.05,.22),F(min(j+.154,len),.05,.22),F(min(j+.154,len),.05,.92),F(j,.05,.92))
        if(len>5){
          const e=.71
-         quad('iron',0x474340,F(0,0,3.04),F(len,0,3.04),F(len,e,2.77),F(0,e,2.77))
-         quad('snow',snow,F(0,0,3.16),F(len,0,3.16),F(len,e,2.89),F(0,e,2.89))
-         rod('wood',cedar,F(0,e,2.8),F(len,e,2.8),.098)
          rod('iron',metal,F(.23,e,2.79),F(.23,e,.14),.061,7)
          for(let j=.1;j<len;j+=.71)rod('wood',dark,F(j,0,3),F(j,e,2.74),.069)
        }
@@ -495,6 +497,7 @@ export function landscape(T,world,D){
        if(w<1.6)continue
        for(let i=0;i<n;i++)lattice(front,((i+.5)/n-.5)*w,w/n*.82,b,b+1.24,rand()<.31)
      }
+     if(h.id!==236248680||s<0){
      const wall=(v,b,d=.035)=>P(s*(A+d),v,b)
      const bays=max(3,Math.round(2*L/1.86)),bay=2*L/bays
      for(let j=0;j<=bays;j++){
@@ -527,6 +530,7 @@ export function landscape(T,world,D){
        quad(k,c,E(-L-.5,0,b),E(L+.5,0,b),E(L+.5,1,b),E(-L-.5,1,b))
      quad('wood',cedar,E(-L-.5,1,0),E(L+.5,1,0),E(L+.5,1,.15),E(-L-.5,1,.15))
      for(let j=-L;j<L;j+=.63)rod('wood',cedar,E(j,0,-.08),E(j,1,-.08),.068)
+     }
      // Solid thatch, overhang, uneven snow and visible reeds at the eave.
      const roof=(u,v,b=0)=>P(s*u*R,v,peak-u*R*pitch+b)
      const cap=(u,v)=>{
@@ -679,8 +683,11 @@ export function landscape(T,world,D){
  }
  flush()
  const api={T,world,D,ground,tri,quad,rod,block,lump,flush,lerp,vec,add,unit,up,
-            snow,ice,cedar,dark,metal,boards,straw,doors:[]}
+            snow,ice,cedar,dark,metal,boards,straw,doors:[],entryPoints:{}}
  facades(api)
+ Object.assign(api,{shells:env.shells,roofs,screens})
+ museum(api)
+ const lanes=approaches(api)
  banks(api)
  for(const v of garden)deciduous(api,...v)
  flush()
@@ -691,8 +698,11 @@ export function landscape(T,world,D){
  joinery(api)
  thatch(api)
  neighbours(api)
+ frontages(api)
+ canopies(api)
+ const joins=corners(api,api.swell)
  flush()
- return {...env,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ return {...env,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -829,7 +839,7 @@ export function facades(api) {
  for(const h of D.buildings){
    if(h.distance>15)continue
    seed=(h.id^D.detail.seed^0x7b9312af)>>>0
-   const [cx,cy]=h.center,z=ground(cx,cy)
+   const [cx,cy]=h.center,z=ground(cx,cy)+riseAtHouse(h)
    if(h.custom){
      const hero=h.id===W.id,a=h.ridge_deg*PI/180
      const A=(hero?W.width:h.width-1.04)/2,L=(hero?W.length:h.length-1.08)/2
@@ -846,7 +856,7 @@ export function facades(api) {
      }else if(h.id===236248630){
        kuri(F,L)
        mat((x,d,t)=>P(x,L+d,t),-A+.3,-A+3.49)
-     }else if(h.distance>3.5&&A>3.2){
+     }else if(h.id!==236248680&&h.distance>3.5&&A>3.2){
        const s=rand()<.5?1:-1
        mat((x,d,t)=>P(x,s*(L+d),t),-A+.21,-A+2.88)
      }
@@ -882,6 +892,7 @@ export function facades(api) {
    if(!open(centre,1,.48))continue
    const lit=rand()<.27
    api.doors.push(P(0,0,0))
+   if(h.id===236408794)api.entryPoints.house=P(0,0,0)
    entry(P,min(.84,w*.385),.31,2.62,.12,lit,pick([.087,.136,.225]))
    box(P,0x524e4b,-.98,.98,.08,.51,-.42,.27,'stone')
    if(rand()<.52)lamp(P,.73,.4,2.28,lit)
@@ -917,6 +928,7 @@ export function winter(api, shells) {
      a=b
    }
  }
+ api.swell=swell
  // Low skirt feathered into the DEM. Leave room for steps at each entrance.
  function skirt(u,v,normal,width,height,entry=()=>1){
    const l=hypot(...vec(u,v))
@@ -938,7 +950,7 @@ export function winter(api, shells) {
      const u=pts[i],v=pts[(i+1)%pts.length],l=hypot(...vec(u,v))
      if(l<.4)continue
      const [a,b]=unit(vec(u,v)),normal=[b*winding,-a*winding]
-     if(h.distance<16&&h.distance>1.3){
+     if(h.distance<16&&h.distance>1.3&&!(h.id===1466646310&&i===3)){
        const nearby=doors.filter(p=>hypot(p[0]-u[0],p[1]-u[1])<l+2)
        skirt(u,v,normal,1.05,.59,s=>{
          const [x,y]=add(u,[a,b],s)
@@ -967,7 +979,7 @@ export function winter(api, shells) {
    const n=max(3,Math.round(2*L/1.86))
    for(const s of [-1,1]){
      const porch=hero&&s===-1
-     const pos=porch?L-2.78:(Math.floor(n*.33)+.5)*2*L/n
+     const pos=h.id===236248680&&s>0?L+4.95:porch?L-2.78:(Math.floor(n*.33)+.5)*2*L/n
      skirt(P(s*A,-L),P(s*A,L),x.map(c=>s*c),porch?2.45:1.55,porch?1.13:.76,
            u=>smooth((abs(u-pos)-(porch?1.82:1.03))/.86))
      skirt(P(-A,s*L),P(A,s*L),y.map(c=>s*c),1.53,.81)
@@ -1019,7 +1031,7 @@ export function winter(api, shells) {
                  [.31,.96],[.44,1],[.59,.94],[.76,.73],[.94,.37],[1.14,-.16]].map(([r,k])=>{
            const [x,y]=add(edge,[-b,a],s*(w*r+.24*j+grit*(1-smooth(r*1.86))))
            const h=(big?.79:.54)*k*(.94+.5*j+.52*swell(x,y)+grit*(1-smooth(r*1.7)))
-           return [x,y,ground(x,y)-.12+fade*(.236+h)]
+           return [x,y,ground(x,y)-.12+fade*api.bank(x,y)*(.236+h)]
          })
        },'drift',[0x656359,0x847f73,0x9c9b8e,0xb4b7b1,0xcbd6de,0xdbe5ec,snow,snow,snow,snow,0xdbe6ee])
      }
@@ -1399,6 +1411,7 @@ export function slush(api) {
  let seed=181214
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  function clod(p,axis,r,h,c){
+   if(api.bank(...p)<.94)return
    const [x,y]=p,z=ground(x,y)+.125,[a,b]=axis
    const apex=[x+r*.17,y-r*.15,z+h],phase=rand()*6.28,ring=[],top=[]
    for(let j=0;j<5;j++){
@@ -1730,7 +1743,7 @@ export function thatch(api){
 
  for(const roof of roofs){
    const id=roof.h.id
-   if(id!==wada&&id!==kuri)continue
+   if(id!==wada&&id!==kuri&&id!==236248680)continue
    seed=(id^D.detail.seed^0x7d463425)>>>0
    for(const side of [-1,1])edge(roof,side)
    for(const panel of screens)if(panel.h.id===id)guard(panel,roof.P)
@@ -1895,4 +1908,506 @@ export function neighbours(api){
    }
  }
  flush()
+}
+
+// Trial layer R1.10. Consume the same profile at both ends of each convex turn.
+export function corners(api,swell){
+ const {shells,unit,vec,quad,snow,flush,add}=api
+ let count=0
+ for(const {h,top,winding} of shells){
+   const pts=h.p
+   for(let i=0;i<pts.length;i++){
+     const a=pts[(i+pts.length-1)%pts.length],p=pts[i],b=pts[(i+1)%pts.length]
+     const u=vec(a,p),v=vec(p,b)
+     if(Math.min(Math.hypot(...u),Math.hypot(...v))<.4)continue
+     const turn=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1])
+     if(turn*winding<.015)continue
+     const [dx,dy]=unit(u),start=Math.atan2(-dx*winding,dy*winding)
+     const n=Math.ceil(Math.abs(turn)/.18),j=swell(...p),d=.23+.17*j,z=top(p)
+     // R1.8 edge profile, with two extra sub-surface points to close the exposed soffit.
+     const rows=[[0,.407],[.02,.407],[.11,.46+.09*j],[d,.43+.15*j],
+        [d+.07,.36+.17*j],[d+.08,.25+.18*j],[d+.025,.154+.15*j],[.095,.12],[0,.12]]
+     const section=(k)=>{
+       const angle=start+turn*k/n,normal=[Math.cos(angle),Math.sin(angle)]
+       return rows.map(([w,t])=>[...add(p,normal,w),z+t])
+     }
+     let last=section(0)
+     for(let k=1;k<=n;k++){
+       const next=section(k)
+       for(let m=1;m<rows.length;m++){
+         if(m===1)api.tri('mantle',snow,last[0],next[m],last[m])
+         else if(m===rows.length-1)api.tri('mantle',snow,last[m-1],next[m-1],last[m])
+         else quad('mantle',snow,last[m-1],next[m-1],next[m],last[m])
+       }
+       last=next
+     }
+     // The fascia in baseValley ends 12 cm out from each wall.
+     // Meet adjacent boards at the mitre, retaining the existing elevation.
+     const face=(angle)=>[.12*Math.cos(angle),.12*Math.sin(angle)]
+     const l=face(start),r=face(start+turn),m=add(l,r,1)
+     const scale=1/(1+Math.cos(turn))
+     if(scale<6){
+       const mid=m.map(k=>k*scale)
+       const P=(d,k)=>[p[0]+d[0],p[1]+d[1],z+k]
+       const c=0x392e2b
+       for(const [a,b] of [[l,mid],[mid,r]]){
+         quad('wood',c,P(a,-.23),P(b,-.23),P(b,.11),P(a,.11))
+         api.tri('wood',c,P([0,0],-.23),P(b,-.23),P(a,-.23))
+         api.tri('wood',c,P([0,0],.11),P(a,.11),P(b,.11))
+       }
+     }
+     count++
+   }
+ }
+ flush()
+ return count
+}
+
+// Lower continuous hoods over the ground floor only. ENU metres.
+export function canopies(api){
+ const {D,shells,doors,ground,tri,quad,rod,flush,snow,ice}=api
+ const {hypot,ceil,sin,cos,min}=Math
+ for(const {h,winding,floor} of shells){
+   if(h.custom||h.distance>=15)continue
+   // Follow any corrected structural elevation. The DEM remains unchanged
+   // for local clearance checks at the icicles.
+   const z=floor-.3,points=h.p,n=points.length
+   let seed=(D.detail.seed^h.id^0x1435abe)>>>0
+   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+   const trim=[0x523427,0x644739,0x493630,0x563e33][h.id%4]
+   // Mirror the original eligibility and the 0.71 m rafter projection.
+   const edges=points.map(([x,y],i)=>{
+     const [a,b]=points[(i+1)%n],len=hypot(a-x,b-y)
+     if(len<=5)return null
+     return {len,dx:winding*(b-y)/len,dy:winding*(x-a)/len}
+   })
+   // The same mitre vector works at every offset, from the fascia's inner
+   // face out to the snow lip. Both adjacent slopes consume the same joint.
+   const joints=points.map((p,i)=>{
+     const a=edges[(i+n-1)%n],b=edges[i]
+     if(!a||!b)return null
+     const dot=1+a.dx*b.dx+a.dy*b.dy
+     if(dot<.4)return null
+     return {dx:(a.dx+b.dx)/dot,dy:(a.dy+b.dy)/dot}
+   })
+   for(let i=0;i<n;i++){
+     const edge=edges[i]
+     if(!edge)continue
+     const j=(i+1)%n,a=points[i],b=points[j]
+     const l=joints[i]||edge,r=joints[j]||edge
+     const at=(t,d,u)=>[
+       (1-t)*(a[0]+l.dx*d)+t*(b[0]+r.dx*d),
+       (1-t)*(a[1]+l.dy*d)+t*(b[1]+r.dy*d),z+u]
+     function strip(k,c,p,q,r,s){
+       if(winding>0)quad(k,c,p,q,r,s)
+       else quad(k,c,s,r,q,p)
+     }
+     // Keep the existing rafters and downpipes. The exposed board is a
+     // bevelled box sharing its top edge with the overhanging snow.
+     const wood=[[.772,2.868],[.780,2.851],[.780,2.761],[.766,2.732],
+                 [.64,2.732],[.64,2.797],[0,3.04]]
+     const colors=[0x614335,trim,0x493126,0x392822,trim,0x494543]
+     for(let k=1;k<wood.length;k++){
+       const p=wood[k-1],q=wood[k]
+       strip(k===6?'iron':'wood',colors[k-1],at(0,...p),at(0,...q),at(1,...q),at(1,...p))
+     }
+     if(!joints[i]){
+       rod('wood',trim,at(0,.01,2.999),at(0,.74,2.787),.068)
+     }
+     if(!joints[j]){
+       rod('wood',trim,at(1,.01,2.999),at(1,.74,2.787),.068)
+     }
+     // Evaluate drift in world space so the cap, underside and lip close
+     // exactly at both endpoints, including opposite polygon windings.
+     function profile(t){
+       const [x,y]=at(t,.77,0)
+       const w=.43*sin(x*1.7+y*.75)+.32*cos(y*2.9-x*.62)+.17*sin(x*6.1+y*4.85)
+              +.08*sin(x*10.1-y*11.3)
+       const deep=.5+.5*w
+       const d=.815+.093*deep
+       return [[0,3.16+.016*w],[.29,3.085+.035*w],[.57,3.027+.055*w],
+               [d-.095,2.973+.07*w],[d-.015,2.924+.069*w],[d,2.864+.041*w],
+               [d-.022,2.831+.03*w],[.772,2.868]].map(([u,v])=>at(t,u,v))
+     }
+     function close(t,row){
+       const loop=row.concat(wood.slice(1).map(p=>at(t,...p)))
+       const center=at(t,.676,2.90)
+       for(let k=0;k<loop.length;k++){
+         const p=loop[k],q=loop[(k+1)%loop.length]
+         const snowy=k<row.length-1
+         const plus=(t===1)===(winding>0)
+         tri(snowy?'snow':'wood',snowy?snow:trim,center,plus?p:q,plus?q:p)
+       }
+     }
+     const steps=ceil((edge.len+1.42)/(D.compact?.47:.228))
+     let prev=profile(0)
+     if(!joints[i])close(0,prev)
+     for(let k=1;k<=steps;k++){
+       const row=profile(k/steps)
+       for(let m=1;m<row.length;m++)
+         strip('mantle',snow,prev[m-1],prev[m],row[m],row[m-1])
+       prev=row
+     }
+     if(!joints[j])close(1,prev)
+     // Short, sparse melt groups, away from doors. The clearance check
+     // follows the DEM locally rather than a single height at the centroid.
+     for(let u=.65+rand()*2.9;u<edge.len-.52;u+=2.4+rand()*5.6){
+       if(rand()>.60)continue
+       const count=1+Math.floor(rand()*4)
+       for(let k=0;k<count;k++){
+         const t=(u+k*(.066+.038*rand()))/edge.len
+         const [x,y,cap]=profile(t)[6]
+         const length=min(.074+.27*rand()**2,cap-ground(x,y)-2.34)
+         if(length<.075||doors.some(([a,b])=>hypot(a-x,b-y)<1.86))continue
+         rod('ice',ice,[x,y,cap+.034],[x,y,cap-length],.012+rand()*.019,6,.0018)
+       }
+     }
+   }
+ }
+ flush()
+}
+
+// Two interpreted street elevations. Coordinates follow each footprint edge.
+export function frontages(api){
+ const {shells,doors,quad,block,rod,flush,boards,dark,metal}=api
+ const {ceil,floor,hypot,min,max}=Math
+ let seed
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[floor(rand()*a.length)]
+ for(const {h,top,winding,side,stories,floor:z,windows} of shells){
+   const long=h.id===1466646310
+   if((!long&&h.id!==236408794)||h.custom||stories!==1)continue
+   const cedar=long?0x5e3c28:0x49352b,trim=long?0x362620:0x684735
+   const p=h.p
+   for(let k=0;k<p.length;k++){
+     const a=p[k],b=p[(k+1)%p.length],L=hypot(b[0]-a[0],b[1]-a[1])
+     const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L
+     if(L<5)continue
+     const P=(u,d,t)=>[a[0]+u*dx+d*dy*winding,a[1]+u*dy-d*dx*winding,z+t]
+     const box=(c,l,r,d,e,y,Y,key='wood')=>block(key,c,P,l,r,d,e,y,Y)
+     const bar=(c,A,B,r,key='wood',n=4)=>rod(key,c,P(...A),P(...B),r,n)
+     const flat=(c,l,r,d,y,Y,key='wood')=>quad(key,c,P(l,d,y),P(r,d,y),P(r,d,Y),P(l,d,Y))
+     const gable=side(a)*side(b)<0,street=winding*dy>.78
+     if(!street&&!gable)continue
+     seed=(0x101214^h.id^Math.imul(k+1,38873))>>>0
+     const count=max(1,floor(L/2.1)),width=L/count
+     // Gable tie and rake boards follow the actual split at the ridge.
+     if(gable){
+       const m=L*side(a)/(side(a)-side(b)),H=u=>top(P(u,0,0))-z-.25
+       const base=2.963,tip=H(m)
+       if(!long){
+         // Short facade: narrow courses of overlapping weatherboards.
+         for(let j=0;base+j*.147<tip-.113;j++){
+           const y=base+.147*j,t=y+.143
+           const l=v=>m*max(0,(v-H(0))/(tip-H(0)))
+           const r=v=>L-(L-m)*max(0,(v-H(L))/(tip-H(L)))
+           quad('wood',pick(boards),P(l(y),.096,y),P(r(y),.096,y),P(r(t),.056,t),P(l(t),.056,t))
+         }
+       }
+       box(trim,.08,L-.08,.012,.204,base-.101,base+.048)
+       for(const end of [0,L]){
+         bar(dark,[end,.156,H(end)],[m,.156,tip],.108)
+         const x=m+(end-m)*.55
+         box(cedar,x-.072,x+.072,.053,.172,base,H(x))
+         const joint=x+(m-x)*.47
+         bar(cedar,[x,.157,base+.021],[joint,.157,H(joint)-.038],.079)
+         for(const u of [x-.041,x+.041])
+           bar(0x261d1a,[u,.203,base-.024],[u,.221,base-.024],.016,'iron',6)
+       }
+       if(long){
+         // Paired recessed ventilation grilles below the king post.
+         box(dark,m-.097,m+.097,.038,.198,base,tip)
+         for(const s of [-1,1]){
+           const u=m+s*.757,l=u-.548,r=u+.548,y=base+.164,t=min(H(l),H(r))-.179
+           box(0x211d1a,l,r,.043,.115,y,t)
+           for(let j=0;j<12;j++){
+             const x=l+.05+.09*j
+             box(pick(boards),x-.022,x+.022,.093,.173,y,t)
+           }
+           for(const b of [y,t])box(trim,l-.094,r+.094,.066,.208,b-.043,b+.043)
+           for(const x of [l,r])box(cedar,x-.039,x+.039,.077,.182,y,t)
+         }
+       }else{
+         box(cedar,m-.083,m+.083,.038,.171,base,tip)
+         for(const s of [-1,1]){
+           const u=m+s*.81
+           bar(dark,[u,.143,base+.031],[m,.143,tip-.22],.086)
+         }
+         box(0x3c2b21,m-.231,m+.231,.022,.21,tip-.22,tip-.077)
+       }
+     }
+     // Hooks and a wrapped reed roll on a narrow head rail. The cords return
+     // to the wall behind the roll, clear of the downpipe at x=.23.
+     function shade(l,r,drop){
+       box(trim,l-.045,r+.045,.028,.235,2.163,2.218)
+       const y=2.106-drop
+       for(let j=0;j<ceil(drop/.025);j++){
+         const t=2.106-j*.025
+         bar(pick([0x84633e,0x966f40,0xb08b59]),[l,.214,t],[r,.214,t],.012,'straw',5)
+       }
+       bar(0x906739,[l-.029,.212,y],[r+.029,.212,y],.057,'straw',9)
+       for(let i=0;i<5;i++){
+         const x=l+.081+i*(r-l-.162)/4
+         bar(0x51402c,[x,.223,y],[x,.223,2.166],.006)
+         if(i===1||i===3){
+           bar(0x3d3329,[x-.014,.212,y],[x+.014,.212,y],.064,'wood',9)
+           bar(0x5e4d35,[x,.269,y],[x,.236,2.177],.009)
+         }
+       }
+     }
+     // A shallow rail under the sill supports an unmarked timber planter
+     // with bare stems. Positions are local to the two selected end walls.
+     function planter(mid){
+       const l=mid-.407,r=mid+.407
+       for(const u of [l+.075,r-.075]){
+         bar(dark,[u,.028,.468],[u,.389,.468],.045)
+         bar(trim,[u,.026,.228],[u,.321,.443],.041)
+       }
+       box(0x422f23,l,r,.122,.367,.486,.667)
+       box(0x2d241d,l+.024,r-.024,.143,.342,.667,.683,'stone')
+       for(let j=0;j<7;j++)box(pick(boards),l+j*.116,l+j*.116+.111,.355,.388,.485,.692)
+       for(const y of [.523,.653])box(metal,l-.015,r+.015,.383,.396,y,y+.017,'iron')
+       for(let i=0;i<13;i++){
+         const x=l+.071+.658*rand(),d=.171+.123*rand(),h=.108+rand()**2*.324
+         const bend=.17*(rand()-.5),joint=[x+bend*.28,d,.681+h*.47]
+         bar(0x614831,[x,d,.671],joint,.007,'bark')
+         for(const s of [-1,1])bar(0x715235,joint,[x+bend+s*.057,d+s*.024,.682+h*(.68+.32*rand())],.004,'bark')
+       }
+     }
+     for(let j=0;j<count;j++){
+       const mid=(j+.5)*width,l=mid-width*.386,r=mid+width*.386
+       const [x,y]=P(mid,0,0)
+       if(doors.some(([u,v])=>hypot(u-x,v-y)<width*.5+1))continue
+       const open=windows[k+'/0/'+j]
+       // Existing firewood and shutters on the shorter, street-facing wall.
+       if(!long&&street){
+         if(j===0||j===1||j===2||j===5)continue
+         if(j===4){
+           for(const u of [l+.114,r-.114]){
+             box(0x2f2721,u-.028,u+.028,.123,.179,.743,1.991)
+             for(const t of [.86,1.827])box(metal,u-.049,u+.049,.157,.192,t,t+.081,'iron')
+           }
+           // A short broom on a peg under the eave, above the snow drift.
+           const x=r-.114
+           bar(metal,[x,.139,1.929],[x,.306,1.942],.017,'iron',6)
+           for(const s of [-1,1])bar(0x6a5234,[x,.258,1.947],[x+s*.021,.258,1.852],.007)
+           bar(0x835b35,[x,.259,1.865],[x+.037,.268,1.402],.019,'wood',7)
+           for(let i=0;i<32;i++){
+             const u=(i-15.5)/15.5,d=.269+.035*(rand()-.5)
+             bar(pick([0x84633e,0x966f40,0xb08b59]),[x+.031+u*.026,d,1.473],
+                 [x+.065+u*.124,d+.013,1.14+rand()*.028],.009,'straw',5)
+           }
+           for(const t of [1.455,1.421,1.38])
+             box(0x40372c,x-.029,x+.109,.236,.299,t,t+.013)
+         }
+         continue
+       }
+       if(!open)continue
+       const key=long?(street?[0,1,2,2,3,1,0,2,1,3][j]:[1,3,2,0,1][j]):(j+k)%3
+       // Deeper sliding stiles, stops, low lattice and transoms. Retain the
+       // original pane geometry and all lit/unlit decisions.
+       const mullion=l+.4*(r-l)+.023
+       box(trim,mullion-.033,mullion+.033,.048,.118,.718,2.012)
+       for(const t of key===0?[1.073,1.737]:key===2?[.944,1.178,1.772]:[1.796])
+         box(cedar,l,r,.055,.092,t-.013,t+.013)
+       if(key===1||key===3){
+         const t=key===1?1.029:1.381
+         box(trim,l-.041,r+.041,.054,.21,.617,.704)
+         box(trim,l-.041,r+.041,.109,.201,t,t+.049)
+         const n=ceil((r-l)/(long?.096:.141))
+         for(let i=0;i<=n;i++){
+           const u=l+i*(r-l)/n
+           box(pick(boards),u-.016,u+.016,.131,.171,.681,t)
+         }
+         for(const u of [l,r])box(dark,u-.023,u+.023,.052,.203,.679,t+.056)
+       }
+       if(long&&street&&[3,4,8].includes(j))shade(l,r,j===4?.437:.195)
+       if(gable&&((long&&k===2&&j===3)||(!long&&k===1&&j===2)))planter(mid)
+     }
+   }
+ }
+ flush()
+}
+
+// Binen Yumeromu. Static winter interpretation. All dimensions in metres.
+export function museum(api){
+ const {roofs,rod,quad,tri,block,flush,snow,dark,boards}=api
+ const {P,A,L,H}=roofs.find(o=>o.h.id===236248680)
+ const {sin,cos,PI}=Math
+ // Positive x is the viewer's right when facing the eastern wall.
+ const F=(x,d,z)=>P(A+d,x+4.95,z)
+ const box=(c,a,b,d,e,h,t,k='wood')=>block(k,c,F,a,b,d,e,h,t)
+ const bar=(c,a,b,r,k='wood',n=7)=>rod(k,c,F(...a),F(...b),r,n)
+ const panel=(c,l,r,d,b,t,k='wood')=>quad(k,c,F(l,d,b),F(r,d,b),F(r,d,t),F(l,d,t))
+ const lo=-L-4.95,hi=L-4.95
+ let seed=236248680
+ const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const timber=()=>boards[Math.floor(rnd()*boards.length)]
+ api.entryPoints.museum=F(0,0,0)
+ api.doors.push(F(0,0,0))
+ for(let i=lo;i<hi;i+=.17)panel(timber(),i,Math.min(i+.162,hi),.045,.4,H)
+ for(let i=lo;i<hi;i+=.51){
+   box(rnd()<.6?0x746e64:0x77736c,i,Math.min(i+.49,hi),.03,.28,-.48,.29+rnd()*.029,'stone')
+ }
+ for(const x of [lo,lo+2,lo+4,lo+6,lo+8,-2.87,-.91,.91,2.96,hi])
+   box(0x39271f,x-.08,x+.08,.047,.224,.24,H)
+ for(const z of [.32,2.32,H-.12])box(0x39271f,lo,hi,.065,.185,z,z+.142)
+ // Far end of the facade with deep shoji lights and removable storm boards.
+ for(let i=0;i<5;i++){
+   const a=lo+i*2+.09,b=a+1.79
+   panel(i===2?0xf9cd8c:0x4a4b49,a,b,.141,.78,2.18,i===2?'light':'glass')
+   for(let j=0;j<=8;j++)bar(dark,[a+j*.223,.176,.78],[a+j*.223,.176,2.19],j%4?.013:.029)
+   for(let j=0;j<4;j++)bar(dark,[a,.177,.78+j*.47],[b,.177,.78+j*.47],.021)
+   box(dark,a,b,.09,.38,.665,.78)
+   box(snow,a,b,.214,.39,.78,.821,'snow')
+   for(let j=0;j<5;j++)box(timber(),a,b,.18,.278,.37+j*.135,.487+j*.135)
+ }
+ // Sliding panels, upper translucent strips and the dark reveal behind the noren.
+ for(const side of [-1,1]){
+   const left=side<0?-2.78:1
+   for(let j=0;j<8;j++)panel(timber(),left+j*.222,left+j*.222+.217,.18,.34,1.81)
+   panel(side<0?0xd4ac83:0x9ca5a5,left,left+1.77,.183,1.82,2.26,side<0?'light':'glass')
+   for(let j=0;j<=10;j++)bar(0x826341,[left+j*.177,.2,1.82],[left+j*.177,.2,2.26],.012)
+   box(0x573827,left,left+1.78,.142,.22,1.77,1.824)
+ }
+ panel(0x120e0e,-.848,.848,.144,.3,2.32)
+ for(const x of [-.805,.805])box(dark,x-.034,x+.034,.15,.25,.27,2.32)
+ box(0x755137,-.92,.92,.07,.37,.22,.306)
+ for(let i=0;i<2;i++)box(0x777068,-1.03,1.03,.26+i*.36,.63+i*.36,-.37,.246-i*.126,'stone')
+ bar(0x453123,[-.76,.295,2.26],[.76,.295,2.26],.023)
+ for(const side of [-1,1]){
+   function cloth(j,k){
+     const x=side*(.014+j*.57+.032*k*k)
+     return F(x,.306+.033*sin(36*x+k)+.023*sin(15*x-3*k)+.027*k,2.26-k*(1.37+.018*sin(12*x)))
+   }
+   for(let j=0;j<24;j++)for(let k=0;k<15;k++){
+     const v=(a,b)=>cloth((j+a)/24,(k+b)/15)
+     quad('linen',k===14?0xb7b2a1:0xddd8c8,v(0,0),v(1,0),v(1,1),v(0,1))
+   }
+ }
+ // Live-edge sign, irregular silhouette and fixed ink stencil in local space.
+ const sign=(t,b)=>F((t-.5)*3.49,.324,2.48+.24*sin(t*PI)+b)
+ for(let j=0;j<36;j++){
+   const S=(i,b)=>sign(i/36,b*.5+.045*sin(i*.38+b)+.018*cos(i*2+b))
+   quad('wood',0x94613a,S(j,0),S(j+1,0),S(j+1,1),S(j,1))
+ }
+ const ink=[[0,10,52,1,10,52,2,10,52,3,10,52,4,10,52,5,28,33,6,28,33,7,28,33,8,27,34,9,12,50,10,12,50,11,12,50,12,12,50,13,28,33,14,28,33,15,28,33,16,7,55,17,7,55,18,7,55,19,7,55,20,7,55,22,27,33,23,27,34,24,27,33,25,8,54,26,8,54,27,8,54,28,8,54,29,8,54,30,25,36,31,24,37,32,23,30,32,31,38,33,22,30,33,32,39,34,21,29,34,33,41,35,19,28,35,34,44,36,16,27,36,35,47,37,12,25,37,36,51,38,7,24,38,38,55,39,7,22,39,40,55,40,8,19,40,42,54,41,8,16,41,45,54,42,9,12,42,50,53],[0,16,30,0,38,43,0,47,52,1,15,31,1,38,43,1,47,53,2,15,32,2,38,43,2,48,53,3,14,32,3,38,43,3,48,52,4,13,31,4,38,43,4,49,50,5,13,19,5,26,31,5,37,43,6,12,18,6,25,54,7,11,17,7,25,54,8,10,17,8,19,22,8,25,54,9,9,16,9,18,23,9,24,54,10,8,15,10,17,54,11,7,14,11,18,29,11,36,44,12,8,13,12,20,28,12,36,44,13,9,12,13,14,16,13,21,28,13,36,45,14,10,11,14,13,17,14,21,27,14,35,45,15,12,18,15,21,27,15,35,46,16,12,19,16,20,26,16,34,40,16,41,47,17,14,25,17,34,40,17,42,47,18,15,25,18,33,39,18,42,48,19,16,24,19,32,39,19,43,49,20,16,23,20,31,38,20,43,50,21,15,22,21,30,37,21,44,51,22,13,21,22,29,37,22,45,53,23,12,20,23,28,36,23,45,54,24,10,19,24,26,35,24,46,55,25,8,18,25,25,34,25,47,55,26,8,17,26,26,33,26,48,54,27,9,15,27,27,32,27,49,54,28,9,14,28,28,30,28,51,53,29,10,12,30,14,15,30,46,49,31,14,17,31,24,27,31,34,38,31,44,50,32,13,18,32,22,28,32,33,38,32,44,50,33,12,18,33,23,28,33,33,39,33,45,51,34,12,18,34,23,28,34,34,39,34,45,52,35,11,17,35,23,28,35,34,39,35,46,52,36,10,17,36,23,28,36,34,40,36,47,53,37,9,16,37,23,28,37,35,40,37,47,54,38,8,15,38,23,28,38,35,40,38,48,54,39,7,15,39,23,29,39,35,41,39,48,55,40,8,14,40,23,29,40,35,41,40,49,54,41,9,13,41,23,29,41,35,41,41,50,52,42,11,12,42,50,51],[0,16,21,0,41,46,1,15,19,1,43,47,2,14,18,2,44,48,3,13,16,3,46,49,4,12,15,4,47,50,5,12,14,5,48,50,6,11,14,6,48,51,7,11,13,7,49,51,8,10,12,8,50,52,9,10,12,9,50,52,10,9,11,10,51,53,11,9,11,11,51,53,12,9,11,12,51,53,13,8,10,13,52,54,14,8,10,14,52,54,15,8,10,15,52,54,16,8,10,16,52,54,17,8,10,17,52,54,18,8,10,18,52,54,19,8,10,19,52,54,20,8,10,20,52,54,21,8,10,21,52,54,22,8,10,22,52,54,23,9,11,23,51,53,24,9,11,24,51,53,25,9,11,25,51,53,26,10,12,26,50,52,27,10,12,27,50,52,28,11,13,28,49,51,29,11,14,29,48,51,30,12,14,30,48,50,31,12,15,31,47,50,32,13,16,32,46,49,33,14,18,33,44,48,34,15,19,34,43,47,35,16,21,35,41,46,36,17,23,36,39,45,37,19,26,37,36,43,38,21,41,39,23,39,40,26,36],[0,11,13,0,33,39,1,11,17,1,33,39,2,11,18,2,33,39,3,11,18,3,33,39,4,11,17,4,33,44,5,11,17,5,30,46,6,11,17,6,27,48,7,11,17,7,26,49,8,11,16,8,24,50,9,11,16,9,23,40,9,42,51,10,11,16,10,22,30,10,34,40,10,44,51,11,11,16,11,21,28,11,34,40,11,45,52,12,10,16,12,20,27,12,34,40,12,46,52,13,10,16,13,19,26,13,34,40,13,47,53,14,10,16,14,18,25,14,34,40,14,47,53,15,10,15,15,18,24,15,34,40,15,47,53,16,10,15,16,17,23,16,34,40,16,47,53,17,10,15,17,17,22,17,34,40,17,48,53,18,10,15,18,16,21,18,34,40,18,47,53,19,10,20,19,34,40,19,47,53,20,10,20,20,34,40,20,47,53,21,10,19,21,25,26,21,34,40,21,47,53,22,10,19,22,24,27,22,34,40,22,47,53,23,10,18,23,24,27,23,34,40,23,46,52,24,10,18,24,23,28,24,34,39,24,45,52,25,10,18,25,23,29,25,34,39,25,44,51,26,10,17,26,24,30,26,33,39,26,43,51,27,10,17,27,24,39,27,41,50,28,11,17,28,25,49,29,11,17,29,26,48,30,11,17,30,28,47,31,11,17,31,30,45,32,11,15,32,31,42,33,30,37,34,29,36,35,28,35,36,27,35,37,26,34,38,24,33,39,23,32,40,25,31,41,27,29],[0,34,41,1,14,18,1,34,41,2,14,20,2,34,40,3,14,20,3,34,40,4,15,21,4,33,39,5,15,21,5,33,39,6,15,21,6,33,39,7,15,21,7,29,40,8,16,21,8,25,43,9,16,21,9,23,45,10,16,47,11,16,48,12,17,28,12,31,37,12,40,49,13,16,26,13,30,36,13,42,50,14,15,24,14,30,36,14,43,51,15,14,23,15,30,35,15,44,51,16,13,23,16,29,35,16,45,52,17,13,24,17,29,35,17,46,52,18,12,24,18,28,34,18,46,52,19,11,18,19,19,24,19,28,34,19,47,53,20,11,17,20,19,25,20,27,33,20,47,53,21,10,16,21,20,25,21,27,33,21,47,53,22,10,16,22,20,32,22,47,53,23,10,15,23,20,32,23,47,53,24,10,15,24,21,31,24,47,53,25,9,15,25,21,30,25,46,53,26,9,15,26,22,30,26,46,53,27,9,15,27,22,29,27,46,52,28,9,15,28,21,30,28,45,52,29,9,15,29,20,31,29,44,52,30,9,16,30,18,31,30,43,51,31,10,30,31,42,51,32,10,25,32,26,29,32,41,50,33,10,24,33,27,28,33,39,49,34,11,22,34,37,49,35,12,21,35,34,48,36,14,19,36,31,46,37,32,45,38,33,43,39,34,41,40,35,38],[0,16,42,1,16,42,2,17,41,3,17,28,3,32,40,4,17,24,4,31,39,5,18,20,5,30,38,6,29,37,7,28,36,8,27,35,9,27,34,10,26,33,11,25,32,12,24,31,13,23,30,14,22,29,14,33,42,15,21,28,15,30,44,16,20,27,16,28,46,17,19,47,18,19,48,19,18,32,19,40,49,20,17,29,20,42,49,21,16,26,21,43,50,22,15,25,22,44,50,23,14,23,23,44,50,24,13,22,24,44,50,25,12,20,25,44,51,26,10,19,26,44,51,27,10,18,27,44,51,28,10,17,28,44,50,29,11,16,29,43,50,30,12,15,30,43,50,31,13,14,31,42,50,32,41,49,33,39,49,34,38,48,35,35,47,36,32,46,37,28,45,38,25,43,39,26,41,40,27,39,41,27,36,42,28,32],[0,20,26,1,20,26,2,20,26,3,20,26,3,30,34,4,20,34,5,10,34,6,10,34,6,43,45,7,10,34,7,42,47,8,10,31,8,41,48,9,10,26,9,40,50,10,20,25,10,40,51,11,20,25,11,42,52,12,20,25,12,44,53,13,20,25,13,45,54,14,14,25,14,46,55,15,13,25,15,47,54,16,12,25,16,48,53,17,11,25,17,49,53,18,10,16,18,19,25,18,50,52,19,10,15,19,20,25,20,10,14,20,20,25,21,10,14,21,20,25,22,10,14,22,20,25,23,10,14,23,20,25,23,41,42,24,10,15,24,20,25,24,41,45,25,10,15,25,19,25,25,41,47,26,10,25,26,41,47,27,11,24,27,42,48,28,11,24,28,42,48,29,12,23,29,42,48,30,14,22,30,42,48,31,17,22,31,41,48,32,17,22,32,41,48,33,16,22,33,40,48,34,16,23,34,39,47,35,17,25,35,36,47,36,17,46,37,17,46,38,18,45,39,19,43,40,20,41,41,24,36],[0,11,18,0,20,28,0,29,55,1,10,17,1,21,55,2,9,16,2,22,28,2,29,55,3,8,15,3,16,22,3,24,28,3,29,34,3,50,55,4,6,14,4,17,22,4,25,27,4,29,34,4,50,55,5,6,13,5,17,21,5,29,34,5,50,55,6,7,12,6,17,21,6,29,34,6,50,55,7,7,11,7,17,21,7,29,34,7,50,55,8,7,9,8,10,27,8,29,55,9,10,27,9,32,52,10,10,27,10,32,51,11,10,27,11,32,51,12,10,15,12,22,27,12,32,37,12,46,51,13,10,15,13,22,27,13,32,37,13,46,51,14,10,15,14,22,27,14,32,37,14,46,51,15,10,27,15,32,37,15,46,51,16,10,27,16,32,37,16,46,51,17,10,27,17,32,38,17,46,51,18,10,27,18,32,51,19,10,15,19,22,27,19,32,51,20,10,15,20,22,27,20,32,52,21,10,15,21,22,27,21,32,52,22,10,27,22,32,37,23,10,27,23,32,37,24,10,27,24,32,37,25,10,27,25,32,38,26,10,15,26,32,54,27,10,15,27,32,54,28,10,15,28,22,25,28,32,54,29,10,15,29,21,26,29,32,54,30,10,15,30,21,26,30,32,37,30,48,54,31,10,15,31,22,27,31,32,37,31,48,54,32,10,15,32,22,27,32,32,37,32,48,54,33,10,15,33,20,28,33,32,37,33,48,54,34,10,28,34,32,37,34,48,54,35,10,29,35,32,38,35,48,54,36,6,29,36,32,54,37,7,23,37,24,30,37,32,54,38,7,19,38,24,30,38,32,54,39,7,16,39,25,30,39,32,54,40,7,12,40,25,27,40,32,37,40,48,54,41,8,9,41,32,37,41,48,54,42,32,37,42,48,54]]
+ ink.forEach((runs,i)=>{
+   const at=(x,y)=>{const a=sign(.04+i*.116+x*.00175,.428-y*.0056);return [a[0]+.022*sin(67.94*PI/180),a[1]-.022*cos(67.94*PI/180),a[2]]}
+   for(let j=0;j<runs.length;j+=3){
+     const y=runs[j],a=runs[j+1],b=runs[j+2]
+     quad('wood',0x1d1410,at(a,y),at(b,y),at(b,y+1.02),at(a,y+1.02))
+   }
+ })
+ // Shaded pendant on the left of the sign, with a ceramic bulb socket.
+ bar(0x342824,[-2.08,.29,H],[-2.08,.83,H-.04],.029,'iron')
+ bar(0x262624,[-2.08,.8,H-.05],[-2.08,.8,2.59],.009,'iron')
+ bar(0x5c4d39,[-2.08,.8,2.65],[-2.08,.8,2.545],.046,'iron',12)
+ for(let i=0;i<24;i++){
+   const hood=(j,r,z)=>F(-2.08+r*cos(j*PI/12),.8+r*sin(j*PI/12),z)
+   quad('iron',0x6a6d60,hood(i,.05,2.57),hood(i+1,.05,2.57),hood(i+1,.177,2.48),hood(i,.177,2.48))
+   tri('light',0xffdd9b,hood(i,.164,2.47),hood(i+1,.164,2.47),F(-2.08,.8,2.53))
+ }
+ api.lump('light',0xffde9d,F(-2.08,.8,2.445),.064,.064,.073)
+ api.museumLamp=F(-2.08,.80,2.346)
+ // Wheel with radial spokes. Slatted bamboo bench and bound wooden pail.
+ for(let i=0;i<24;i++){
+   const rim=t=>[-4.32+.51*cos(t*PI/12),.635,.69+.51*sin(t*PI/12)]
+   bar(0x56493a,rim(i),rim(i+1),.037)
+   if(i%2===0)bar(0x927456,[-4.32,.635,.69],rim(i),.019)
+ }
+ bar(dark,[-4.32,.48,.69],[-4.32,.79,.69],.094)
+ for(const x of [2.01,3.2])for(const s of [-1,1])
+   bar(0x8e7042,[x,.87+.23*s,-.2],[x,.87-.19*s,.46],.042)
+ for(let i=0;i<8;i++)bar(0xb79258,[1.71,.66+i*.064,.456],[3.5,.66+i*.064,.456],.036)
+ box(snow,1.75,3.45,.64,1.12,.493,.58,'snow')
+ for(let j=0;j<18;j++){
+   const p=(i,t)=>[-1.42+.26*cos(i*PI/9),.77+.26*sin(i*PI/9),t]
+   bar(timber(),p(j,.04),p(j,.72),.05)
+   const band=(i,t)=>[-1.42+.308*cos(i*PI/9),.77+.308*sin(i*PI/9),t]
+   for(const t of [.18,.57])bar(0x484035,band(j,t),band(j+1,t),.019,'iron')
+ }
+ for(let x=lo;x<hi;x+=.49)bar(dark,[x,.09,H+.16],[x,1.24,H-.05],.065)
+ flush()
+}
+
+// Both approaches start at exact projections on the long itinerary. No DEM edits.
+function riseAtHouse(h){return h.id===236408794?.79:0}
+function roadWidth(road,p,w){
+ if(road.id!==1268046903||w<0)return road.width
+ const t=Math.max(0,Math.min(1,(p[1]+421)/6,(-389-p[1])/5))
+ const side=1.19+.008*(p[1]+414)
+ return road.width+(2*side-road.width)*t*t*(3-2*t)
+}
+
+export function approaches(api){
+ const {D,ground,entryPoints,quad,flush,lerp,vec,unit,add,snow}=api
+ const {min,max,sin,cos,hypot,ceil,abs}=Math
+ const clamp=t=>min(1,max(0,t))
+ const ease=t=>clamp(t)**2*(3-2*clamp(t))
+ const paths=[]
+ for(const key of ['museum','house']){
+   const target=entryPoints[key],end=target.slice(0,2),museum=key==='museum'
+   let distance=Infinity,start,station=0,along=0
+   for(let i=1;i<D.route.length;i++){
+     const a=D.route[i-1],b=D.route[i],v=vec(a,b),l=hypot(...v)
+     if(l<1e-6)continue
+     const t=clamp(((end[0]-a[0])*v[0]+(end[1]-a[1])*v[1])/(l*l))
+     const p=lerp(a,b,t),r=hypot(...vec(p,end))
+     if(r<distance){distance=r;start=p;station=along+t*l}
+     along+=l
+   }
+   const [u,v]=unit(vec(start,end)),axis=[u,v],side=[-v,u]
+   const width=museum?.94:.855,edge=museum?2.825:1.85
+   const frame=(s,x)=>add(add(start,axis,s),side,x)
+   paths.push({key,start,end,station,distance,axis,side,width,stop:distance-(museum?1.18:.78)})
+   // Packed return, sediment, cut profile and intermittent boot tracks.
+   const rows=[-1.42,-1.2,-1.04,-.96,-.85,-.7,-.46,-.24,0,.24,.46,.7,.85,.96,1.04,1.2,1.42]
+   const from=edge-.16,to=distance-(museum?.74:.33),n=ceil((to-from)/.075)
+   function point(s,r,h=0){
+     const wiggle=.036*sin(5*s)+.018*cos(13*s)+.007*sin(23*s+31*r)
+     const [x,y]=frame(s,r*(width+wiggle))
+     const a=ease((s-from)/.29),b=ease((s-edge)/(to-edge))
+     const grade=ground(x,y)
+     const exit=museum?target[2]+.007:target[2]+.172
+     const z=grade+.078+.045*a
+     const center=z*(1-b)+max(grade+.045,exit)*b
+     const rim=ease((abs(r)-.69)*2.65)*a*(1-b*.71)
+     const pile=(.23+.082*sin(6*s+r*3)+.052*cos(17*s+r))*rim
+     const cut=ease((abs(r)-1.04)/.38)
+     return [x,y,(center+pile+h)*(1-cut)+(grade-.06)*cut]
+   }
+   let prev
+   for(let i=0;i<=n;i++){
+     const s=from+(to-from)*i/n,row=rows.map(r=>point(s,r))
+     if(i)for(let k=1;k<rows.length;k++){
+       const t=abs(rows[k]+rows[k-1])/2
+       quad(t>.88?'powder':'packed',t>1?snow:t>.88?0xb7bdc0:t>.73?0x92979a:t>.5?0xadb2b4:0x9ca1a1,
+         prev[k-1],row[k-1],row[k],prev[k])
+     }
+     prev=row
+   }
+   for(let i=0;i<2;i++)for(let j=0;j<12;j++){
+     const s=edge+.24+.48*j+i*.21
+     if(s>to-.19)break
+     const r=(j%2?-.119:.115)+.066*cos(j*2.7)+(i?.29:-.24)
+     for(let k=0;k<6;k++){
+       const mark=(a,b)=>point(s+.035*k+a-.11,r+(j%2?-1:1)*(.004*k+b),.0045)
+       quad('packed',k===1?0x919495:0x72787a,mark(0,-.045),mark(0,.045),mark(.024,.043),mark(.031,-.04))
+     }
+   }
+ }
+ api.bank=(x,y)=>{
+   let fade=1
+   for(const p of paths){
+     const dx=x-p.start[0],dy=y-p.start[1]
+     if(abs(dx)>10||abs(dy)>10)continue
+     const t=clamp((dx*p.axis[0]+dy*p.axis[1])/p.distance)*p.distance
+     const d=hypot(dx-t*p.axis[0],dy-t*p.axis[1])
+     fade=min(fade,ease((d-p.width+.035)/.57))
+   }
+   return fade
+ }
+ flush()
+ return paths
 }

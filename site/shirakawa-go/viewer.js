@@ -6,8 +6,8 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=19'),
-   load('./osm.json?v=19'),load('./landscape.json?v=19')
+   import('./three.module.min.js'),import('./mesh.js?v=110'),
+   load('./osm.json?v=110'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
  D.compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
@@ -23,7 +23,7 @@ async function main(){
  sun.shadow.bias=-.00015;sun.shadow.normalBias=.09
  world.add(hemi,sun,sun.target)
  world.background=new T.Color(0x9db2c5);world.fog=new T.FogExp2(0x9db2c5,.0013)
- const {ground,deck,materials,valid,correction}=landscape(T,world,D)
+ const {ground,deck,materials,valid,correction,museumLamp}=landscape(T,world,D)
  const sky=new T.Mesh(new T.SphereGeometry(2900,32,20),new T.ShaderMaterial({
    side:T.BackSide,depthWrite:false,uniforms:{horizon:{value:world.fog.color},zenith:{value:new T.Color()}},
    vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*dir,1.);}`,
@@ -37,6 +37,8 @@ async function main(){
  sky.frustumCulled=false;sky.renderOrder=-2;world.add(sky)
  const lamp=new T.PointLight(0xffa05f,1.3,4)
  lamp.position.fromArray(D.spur.lamp);world.add(lamp)
+ const entryLamp=new T.PointLight(0xffbf89,3.8,4.8)
+ entryLamp.position.fromArray(museumLamp);world.add(entryLamp)
  function lighting(){
     const t=+$('sun').value/100
     world.background.set(0x142649).lerp(new T.Color(0xc0d4e5),t*t)
@@ -96,45 +98,60 @@ async function main(){
     const el=document.createElement('button')
     el.textContent=points[i][0];el.onclick=()=>go(i);$('poi').append(el);buttons.push(el)
  }
-// Short approach uses the same controls but an independent chainage and elevation.
 const mainLine={route,lengths,total}
-const spurLine={route:D.spur.path,lengths:[0]}
-for(let i=1;i<spurLine.route.length;i++){
-  const p=spurLine.route
-  spurLine.lengths.push(spurLine.lengths.at(-1)+dist(p[i-1],p[i]))
+const walks={porch:{path:D.spur.path,title:'Крыльцо',key:'8',label:'Крыльцо Wada'},
+ museum:{...D.spur.museum,title:'Музей',key:'9',label:'Музей Binen Yumeromu'},
+ house:{...D.spur.house,title:'У входа',key:'0',label:'Дом у поворота'}}
+let branch=null
+const metres=n=>n.toFixed(1).replace('.',',')
+for(const [id,line] of Object.entries(walks)){
+  line.route=line.path;line.lengths=[0]
+  for(let i=1;i<line.path.length;i++)line.lengths.push(line.lengths.at(-1)+dist(line.path[i-1],line.path[i]))
+  line.total=line.lengths.at(-1)
+  const b=line.button=document.createElement('button')
+  b.textContent=line.title;b.title=line.label+' · '+metres(line.total)+' м · клавиша '+line.key
+  b.onclick=()=>toLane(id)
+  buttons[id==='porch'?4:id==='museum'?3:1].after(b)
 }
-spurLine.total=spurLine.lengths.at(-1)
-const porchButton=document.createElement('button')
-porchButton.textContent='Крыльцо'
-porchButton.title='От мостика к двери дома Wada · 17,6 м · клавиша 8'
-buttons[4].after(porchButton)
-function chooseLine(isPorch){
-  if(isPorch===shortWalk)return
-  shortWalk=isPorch
-  const line=shortWalk?spurLine:mainLine
+const backToStreet=document.createElement('button')
+backToStreet.textContent='На улицу'
+backToStreet.hidden=true
+$('position').after(backToStreet)
+function chooseLine(id){
+  const next=walks[id]||null
+  if(branch===next)return
+  branch=next;shortWalk=!!branch
+  const line=branch||mainLine
   route=line.route;lengths=line.lengths;total=line.total
   $('progress').max=total
   $('progress').step=shortWalk?.01:.1
-  $('progress').setAttribute('aria-label',shortWalk?'Путь к крыльцу':'Положение на маршруте')
-  porchButton.classList.toggle('on',shortWalk)
+  $('progress').setAttribute('aria-label',branch?.label||'Положение на маршруте')
+  for(const w of Object.values(walks))w.button.classList.toggle('on',w===branch)
+  backToStreet.hidden=!branch
   pathDrape.geometry.dispose()
   pathDrape.geometry=new T.BufferGeometry().setFromPoints(route.map(([x,y],j)=>new V(x,y,roadZ(lengths[j])+.8)))
 }
-function toPorch(){
-  chooseLine(true)
-  selected=-1;distance=0;pitch=-.09;yaw=0
-  focus=[122,-237,ground(122,-237)];orbit=-1.24;elev=.52;zoom=35
-  center=[122,-237];scale=12
+function toLane(id){
+  chooseLine(id)
+  selected=-1;distance=0;pitch=branch===walks.museum?.025:-.09;yaw=0
+  const [x,y]=at(total*.55)
+  focus=[x,y,ground(x,y)];orbit=-1.24;elev=.52;zoom=35
+  center=[x,y];scale=12
   switchMode('walk')
 }
-porchButton.onclick=toPorch
+function toPorch(){toLane('porch')}
+backToStreet.onclick=()=>{
+  const station=branch?.station
+  if(station==null){go(4);switchMode('walk');return}
+  chooseLine(false);selected=-1;distance=station;pitch=.025;yaw=0
+  switchMode('walk')
+}
 function porchHeight(d){
-  // Ease the eye across treads. Foot-level support stays in the audited path.
   return (roadZ(d-.28)+2*roadZ(d-.14)+3*roadZ(d)+2*roadZ(d+.14)+roadZ(d+.28))/9
 }
 
  function update(){
-    dirty=true;$('progress').value=distance;$('position').textContent=shortWalk?distance.toFixed(1).replace('.',',')+' / 17,6 м':Math.round(distance)+' / 1 608 м'
+    dirty=true;$('progress').value=distance;$('position').textContent=shortWalk?metres(distance)+' / '+metres(total)+' м':Math.round(distance)+' / 1 608 м'
     for(let i=0;i<buttons.length;i++)buttons[i].classList.toggle('on',selected===i)
  }
  function stop(){playing=false;$('go').textContent='▶　Идти'}
@@ -144,14 +161,14 @@ function porchHeight(d){
     const map=m==='plan'
     plane.hidden=!map;canvas.hidden=map;$('layers').hidden=!map||innerWidth<850||innerHeight<600
     $('guide').hidden=map||innerWidth<850||innerHeight<600;$('legend').hidden=m!=='aerial'
-    $('hint').textContent=m==='aerial'?'Тяните для вращения, Shift + мышь для сдвига. Колесо меняет расстояние. 1–7 выбирают вид. 8 ведёт к крыльцу Wada.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 ведёт к крыльцу, 5 на улицу.'
+    $('hint').textContent=m==='aerial'?'Тяните для вращения, Shift + мышь для сдвига. Колесо меняет расстояние. 1–7 выбирают вид. 8 ведёт к крыльцу Wada.':'Идите по маршруту клавишами W и S. Мышь — обзор, G — автопрогулка, H — скрыть панели. R возвращает взгляд вперёд. 8 — крыльцо, 9 — музей, 0 — дом. Esc возвращает на улицу.'
     lastShadow=null;update()
  }
  function togglePlay(){
     if(playing){stop();return}
-    if(distance>=total-.01){if(shortWalk)toPorch();else go(0)}
+    if(distance>=total-.01){if(shortWalk)distance=0;else go(0)}
     if(mode!=='walk')switchMode('walk')
-    yaw=0;pitch=shortWalk?-.09:.018;playing=true;selected=-1;$('go').textContent='Ⅱ　Стоп';update()
+    yaw=0;pitch=branch===walks.museum?.065:shortWalk?-.09:.018;playing=true;selected=-1;$('go').textContent='Ⅱ　Стоп';update()
  }
  for(const id of ['aerial','walk','plan'])$(id).onclick=()=>switchMode(id)
  $('info').onclick=()=>{if(mode==='plan')$('layers').hidden=!$('layers').hidden;else $('guide').hidden=!$('guide').hidden}
@@ -176,7 +193,7 @@ function porchHeight(d){
        camera.lookAt(x+Math.sin(a),y+Math.cos(a),camera.position.z+Math.tan(theta))
     }
     pathDrape.visible=marker.visible=mode==='aerial'&&$('showLine').checked
-    marker.position.set(...at(distance),roadZ(distance)+2);marker.scale.setScalar(Math.max(1,zoom*.009))
+    marker.position.set(...at(distance).slice(0,2),roadZ(distance)+2);marker.scale.setScalar(Math.max(1,zoom*.009))
     world.fog.density=mode==='aerial'?.00081:distance>1500?.0015:.0026
     const center=mode==='aerial'?focus:camera.position.toArray()
     const size=mode==='aerial'?Math.max(108,Math.min(700,zoom*.84)):104
@@ -296,6 +313,9 @@ function porchHeight(d){
     keys.add(e.code);if(e.repeat)return
     if(e.code==='KeyG')togglePlay()
     if(e.code==='Digit8')toPorch()
+    if(e.code==='Digit9')toLane('museum')
+    if(e.code==='Digit0')toLane('house')
+    if(e.code==='Escape'&&branch)backToStreet.click()
     if(e.code==='KeyM')switchMode(mode==='plan'?'aerial':'plan')
     if(e.code==='KeyH')for(const el of document.querySelectorAll('header,footer,#guide:not([hidden]),aside:not([hidden]),[data-hide]')){
        if(el.hidden){el.hidden=false;delete el.dataset.hide}else{el.hidden=true;el.dataset.hide='1'}
@@ -314,7 +334,7 @@ function porchHeight(d){
  }
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
  const view=location.hash.slice(1)
- if(view==='porch')toPorch()
+ if(Object.hasOwn(walks,view))toLane(view)
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}
