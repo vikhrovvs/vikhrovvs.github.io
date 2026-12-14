@@ -7,6 +7,7 @@
 ```text
 site/
 ├── index.html          # главная страница
+├── shirakawa-go/       # зимняя прогулка по Огимати
 ├── cake/               # интерактивная 3D-реконструкция торта
 ├── marrakech/          # настольная игра на 2–4 человека
 ├── wren-japan/         # карта мест из авторского канала Wren Japan
@@ -54,12 +55,17 @@ python3 -m http.server 4173 --directory site
 
 - главная: http://localhost:4173/
 - Марракеш: http://localhost:4173/marrakech/
+- Сиракава-го: http://localhost:4173/shirakawa-go/
 - 3D-тортик: http://localhost:4173/cake/
 - Словограф: http://localhost:4173/anagrams/
 - Словесный маршрут: http://localhost:4173/word-route/
 - Словесный квадрат: http://localhost:4173/word-grid/
 - Граф лесенок Interoves: http://localhost:4173/ladder-graph/
 - Япония на карте: http://localhost:4173/wren-japan/
+
+## Сиракава-го
+
+Публичный экспорт проекта SHIRAKAWA хранится в `site/shirakawa-go/`. Пересборка выполняется в исходном проекте командой `./tools/geo_public.ps1`. Копируйте только содержимое `build/public/shirakawa-go/`, проверяйте версии изменённых ресурсов и ссылки на источники. Рабочие GIS-слои, ортофото и файлы Blender остаются в исходном проекте. Откройте страницу через HTTP. Клавиша G запускает прогулку, M открывает карту, 1–7 выбирают остановку.
 
 ## Марракеш
 

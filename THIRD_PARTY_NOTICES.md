@@ -23,3 +23,9 @@ The cake page bundles [SuperSplat Viewer 1.44.0](https://github.com/playcanvas/s
 - Английская детальная карта использует подложку GSI `pale2` и английские названия из слоя `experimental_multil`. Сайт размещает подписи поверх подложки в Leaflet. [Многоязычная карта Geospatial Information Authority of Japan](https://www.gsi.go.jp/kokusaikoryu/kokusaikoryu-e31032.html).
 - Иллюстрация на обложке создана специально для проекта с помощью ImageGen.
 - Слой территорий [areas.geojson](site/wren-japan/data/areas.geojson) распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Он включает упрощённые контуры © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) и редакционные приближения. Исходные идентификаторы картографических контуров указаны в свойстве `osm`.
+
+## Shirakawa-go
+
+- Three.js r180 is bundled locally with its [MIT license](site/shirakawa-go/LICENSE.txt).
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [projected route, footprints, fields, ponds and roads](site/shirakawa-go/osm.json) are offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Snapshot 2026-12-14. SHIRAKAWA clipped and projected the features, computed the route and estimated road widths and roofs.
+- 出典：[国土地理院最適化ベクトルタイル](https://github.com/gsi-cyberjapan/optimal_bvmap) and [地理院タイル](https://maps.gsi.go.jp/help/use.html). SHIRAKAWA processed the terrain and vector layers for this illustrative model and its cover, including interpolated heights, estimated water levels and a smoothed hillside road. [GSI terms](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html).
