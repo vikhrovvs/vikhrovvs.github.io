@@ -257,20 +257,22 @@ export function landscape(T,world,D){
  const straw=[0x88603a,0x644029,0x9b7045,0x59351d,0x75502e]
  let skipGarden=false
  const batches=new Map(),colors=new Map()
- function tri(key,c,p,q,r){
+ function tri(key,c,p,q,r,hard29=false){
    if(skipGarden||D.skipEave)return
    if(!batches.has(key))batches.set(key,{v:[],c:[]})
    const b=batches.get(key)
+   if(key==='paving')(b.hard29??=[]).push(+hard29)
    if(!colors.has(c))colors.set(c,new T.Color(c).toArray())
    const color=colors.get(c)
    b.v.push(...p,...q,...r);b.c.push(...color,...color,...color)
  }
- function quad(k,c,a,b,d,e){tri(k,c,a,b,d);tri(k,c,d,e,a)}
+ function quad(k,c,a,b,d,e,hard29=false){tri(k,c,a,b,d,hard29);tri(k,c,d,e,a,hard29)}
  function flush(){
    for(const [key,b] of batches){
      const g=new T.BufferGeometry()
      g.setAttribute('position',new T.Float32BufferAttribute(b.v,3))
      g.setAttribute('color',new T.Float32BufferAttribute(b.c,3))
+     if(b.hard29)g.userData.hard29=Uint8Array.from(b.hard29)
      g.computeVertexNormals()
      if(['powder','drift','mantle'].includes(key)){
        // Average duplicated triangle corners without joining neighbouring objects.
@@ -404,6 +406,7 @@ export function landscape(T,world,D){
    const retired=road.id===236248804||road.id===236248800
    if(retired&&!D.collect129)continue
    const pts=road.p,n=pts.length,width=road.width
+   const hard29=!['footway','path','steps'].includes(road.kind)
    const za=ground(...pts[0]),zb=ground(...pts.at(-1))
    function sample(i,w,h){
      const p=pts[i],v=unit(vec(pts[max(0,i-1)],pts[min(n-1,i+1)]))
@@ -420,12 +423,12 @@ export function landscape(T,world,D){
      }
      if(!road.bridge)for(const e of [0,edges.length-1]){
        const a=point(i-1,e),b=point(i,e)
-       quad(retired?'retired129':'paving',0x9aa3a7,a,b,add(b,up,-.42),add(a,up,-.42))
+       quad(retired?'retired129':'paving',0x9aa3a7,a,b,add(b,up,-.42),add(a,up,-.42),hard29)
      }
      for(let k=1;k<edges.length;k++){
        const side=abs(edges[k]+edges[k-1])/2
        const color=side>.45?0xb7c0c5:big&&side>.16&&side<.23?0x515457:roadway
-       quad(retired?'retired129':'paving',road.id===984794589?0xabb7bd:color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k))
+       quad(retired?'retired129':'paving',road.id===984794589?0xabb7bd:color,point(i-1,k-1),point(i,k-1),point(i,k),point(i-1,k),hard29)
      }
    }
  }
@@ -741,7 +744,8 @@ export function landscape(T,world,D){
  const yards=courts127(api)
  flush()
  const lane129=road129(api,materials)
- return {...env,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
+ const wetStreet=street130(api),panels130=screens130(api)
+ return {...env,street130:wetStreet,screens130:panels130,lane129,removed,profiles,sheets,addresses,repairs,yards,street,gables,lanes,joins,museumLamp:api.museumLamp,deck,widthAt,bridgePoint:B,doorCount:api.doors.length}
 }
 
 // R1.7. Coordinates in each facade frame are along wall, outward, up (metres).
@@ -4602,4 +4606,300 @@ export function road129(api,materials){
  const snow=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  materials.lane129=snow
  return {step,surface:add('lane129',P,C,F,snow),clods:add('grit129',A,B,I,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))}
+}
+
+// R1.30. Local survey frame (ENU m). Keep the exact paving triangle order:
+// R2.9 samples the same triangles that receive the road material.
+export function street130(api){
+ const {world,T,D,ground,unit,vec,block,quad,rod,lump,flush}=api
+ const {min,max,abs,hypot,sin,cos,floor}=Math
+ const smooth=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
+ const main=world.getObjectByName('paving').geometry
+ const v=main.attributes.position.array
+ const uv=new Float32Array(v.length)
+ const original=D.master128?v.slice():null
+ const bridge=D.roads.find(f=>f.id===1260591570)
+ const a=bridge.p[0],b=bridge.p.at(-1),[dx,dy]=unit(vec(a,b)),L=hypot(...vec(a,b))
+ const za=ground(...a),zb=ground(...b)
+ const P=(u,r,h)=>[a[0]+u*dx-r*dy,a[1]+u*dy+r*dx,za+(zb-za)*u/L+.124+h]
+ const before=[],after=[],ranges=[]
+ const sectors=new Set([1260591571,1260591570,26828143,26828145,1268046903])
+ const edgeRows=[-.5,-.455,-.39,-.32,-.23,-.16,-.1,0,.1,.16,.23,.32,.39,.455,.5]
+ let cursor=0
+ for(const f of D.roads){
+   if([26828141,236248800,236248804].includes(f.id))continue
+   const sides=f.bridge?0:2,rows=f.width>3.5?14:4
+   const n=f.p.length,first=cursor
+   let length=0
+   for(let j=1;j<n;j++){
+     const p=f.p[j-1],q=f.p[j],len=hypot(...vec(p,q))
+     // Tuck the side street and footpath under the through road at their
+     // shared junction to avoid a bright exposed skirt over the approach.
+     const spur=f.id===236408805
+     if(spur&&j===1||f.id===27006189&&j===n-1){
+       for(let r=0;r<rows+sides;r++)for(let k=0;k<6;k++){
+         const end=k===1||k===2||k===3
+         if(end!==spur)v[cursor+18*r+3*k+2]-=.074
+       }
+     }
+     const enabled=spur||sectors.has(f.id)&&p[1]>-675&&p[1]<-445&&
+       (f.id!==1268046903||p[1]>-475)
+     if(enabled){
+       const left=f.id===1260591571&&j===n-1,right=f.id===26828143&&j===1
+       for(let r=0;r<rows+sides;r++)for(let k=0;k<6;k++){
+         const i=cursor+18*r+3*k,end=k===1||k===2||k===3
+         const origin=end?q:p,lat=hypot(v[i]-origin[0],v[i+1]-origin[1])
+         if(lat>f.width/2+.065)throw Error('Road frame mismatch '+f.id+' '+j+' '+lat)
+         const e=r<sides?(r===0?0:14):r-sides+Number(k>=2&&k<=4)
+         const w=edgeRows[e],distance=length+(end?len:0)
+         if((left&&end)||(right&&!end)||f.id===bridge.id&&((j===1&&!end)||(j===n-1&&end))){
+           // One section at each abutment, shared by road and bridge.
+           const t=left||f.id===bridge.id&&!end?0:L
+           const z=.022*(1-2*abs(w))-(abs(w)>=.16&&abs(w)<=.23?.012:0)
+           const bottom=r<sides&&k>=2&&k<=4
+           const point=P(t,w*f.width,z-(bottom?.42:0))
+           if(!bottom)before.push(abs(point[2]-v[i+2]))
+           v.set(point,i)
+           if(!bottom)after.push(abs(point[2]-v[i+2]))
+         }
+         if(r<sides)continue
+         const side=w<0?-1:1
+         uv[i]=w===0?0:lat*side
+         uv[i+1]=distance
+         uv[i+2]=1+max(0,f.width/2-lat)
+       }
+     }
+     length+=len
+     cursor+=18*(sides+rows)
+   }
+   if(sectors.has(f.id)||f.id===236408805)ranges.push({id:f.id,first:first/9,last:cursor/9})
+ }
+ if(cursor!==v.length)throw Error('Road triangle count '+cursor+' '+v.length)
+ main.setAttribute('rut130',new T.BufferAttribute(uv,3))
+ main.computeVertexNormals()
+ main.attributes.position.needsUpdate=true
+ if(original)main.userData.source130=original
+ const details={ranges,deckLength:L,maxBefore:max(...before),maxAfter:max(...after),grilles:0,stones:0}
+ let seed=301214
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const pick=a=>a[floor(rand()*a.length)]
+ // Small cast-iron drainage inserts just inside the two existing curbs.
+ // Their style and positions are interpretations, not a measured fitting.
+ for(const side of [-1,1]){
+   const F=(u,w,h)=>P(u,side*(1.55+w),h)
+   for(const at of [.61,L-.61]){
+     const B=(col,l,r,d,e,h,t)=>block('iron130',col,F,at+l,at+r,d,e,h,t)
+     B(0x1d2121,-.372,.372,-.132,.132,.002,.011)
+     for(const sign of [-1,1]){
+       B(0x544e44,-.37,.37,sign*.124-.011,sign*.124+.011,.008,.024)
+       B(0x5c554c,sign*.351-.019,sign*.351+.019,-.124,.124,.009,.025)
+       for(const y of [-.091,.091]){
+         rod('iron130',0x867b65,F(at+sign*.351,y,.024),F(at+sign*.351,y,.031),.009,6)
+       }
+     }
+     for(let j=-10;j<=10;j++){
+       const t=.032*j
+       B(pick([0x535655,0x444749,0x454947,0x615849]),t-.007,t+.007,-.116,.116,.01,.024)
+     }
+     B(0x404341,-.339,.339,-.01,.01,.011,.022)
+     for(let j=0;j<21;j++){
+       const x=at+rand()*.65-.32,y=.118-rand()**3*.17
+       const r=.004+.022*rand()**3
+       lump('salt130',pick([0x756c57,0x9b978c,0xc0c4bd,0x494538]),F(x,y,.021),r,r*.71,r*.41,6)
+     }
+     details.grilles++
+   }
+   // Vertical seams and anchor plates on the outside of the concrete upstand.
+   for(const u of [.15,L*.33,L*.67,L-.15]){
+     block('iron130',0x59574e,P,u-.043,u+.043,side*1.864-.005,side*1.864+.005,-.113,.168)
+     for(const h of [-.068,.114])rod('iron130',0x878273,P(u,side*1.866,h),P(u,side*1.881,h),.014,6)
+   }
+   for(let i=0;i<136;i++){
+     const u=rand()*L,w=1.69-rand()**3*.29,r=.009+rand()**3*.061
+     if((abs(u-.61)<.39||abs(u-L+.61)<.39)&&w<1.68)continue
+     lump('salt130',pick([0x666763,0x777362,0xa7a69c,0xe0e5e3]),P(u,side*w,.008),r,r*.74,r*.49,6)
+   }
+ }
+ // Rubble projecting from the mapped channel. Pick station samples, honour
+ // the saved cross-road clearance, leave both crossing decks untouched.
+ const reach=D.channels.find(c=>c.way===58631058),S=reach.stations
+ const density=D.compact?2:D.master128?7:4
+ for(let i=1;i<S.length-2;i++){
+   const p=S[i],q=S[i+1]
+   if(hypot(p[0]-45.62,p[1]+591.585)>11)continue
+   const [u,w]=unit(vec(p.slice(0,2),q.slice(0,2)))
+   for(const sign of [-1,1]){
+     if(min(p[sign<0?2:3],q[sign<0?2:3])<.52)continue
+     for(let j=0;j<7;j++){
+       const t=(j+.2+.5*rand())/7
+       const inset=rand(),r=(j===0?.146:.028)+.089*rand()
+       const d=sign*(reach.width_m/2-.23*inset)
+       const x=p[0]+(q[0]-p[0])*t-d*w,y=p[1]+(q[1]-p[1])*t+d*u
+       const z=ground(x,y)+.073
+       const tone=pick([0x46423a,0x53514c,0x393e3d,0x4c4945,0x665f53])
+       const cap=rand(),stretch=.8+.42*rand()
+       if(j>=density||abs((x-a[0])*dy-(y-a[1])*dx)<1.99)continue
+       lump('rock130',tone,[x,y,z],r*stretch,r*.78,r*.78,8)
+       if(cap>.58&&r>.08)lump('rime130',0xc7d2d7,[x,y,z+r*.61],r*.78,r*.6,r*.35,8)
+       details.stones++
+     }
+   }
+ }
+ flush()
+ return details
+}
+
+// R1.30. Yuki-gakoi studies, ENU m. Interpretations of F01 (winter
+// panels) and F12 (woven mat and tied rails). Retain the old framed bays.
+export function screens130(api){
+ const {D,screens,roofs,rod,quad,tri,flush}=api
+ const {sin,cos,PI,round,max,min}=Math
+ const full=D.master128,compact=D.compact
+ const report={classification:'interpretation',seed:1301214,panels:[],reeds:0,knots:0}
+ const wood='timber130',reed='reed130',cord='cord130',metal='metal130',snow='snow130'
+ const bark=[0x61503a,0x735637,0x906946,0x746048,0x897150]
+ const straw=[0xc59865,0xa47c52,0xc3a372,0xb18a5c,0x8e704c,0xe0b989,0xbba071]
+ const split=[0x574833,0x5d4931,0x674e38,0x605139]
+ const ice=[0xd4e1ea,0xe1eaf2,0xe3eff7,0xdbe7f0]
+ for(const {h,s,Q,u,bay} of screens){
+   // The old west wall at Kuri was removed by strip126. Do not dress it.
+   const temple=h.id===236248630&&s===1
+   const lane=h.id===586010780&&s===-1
+   const field=h.id===236408781&&s===-1
+   if(!temple&&!lane&&!field)continue
+   const {P}=roofs.find(o=>o.h.id===h.id)
+   const normal=P(s,0,0).map((v,i)=>v-P(0,0,0)[i])
+   // Local x along the bay, z above its foot and d outward from the panel.
+   const F=(x,z,d)=>Q(u+x,z/1.68).map((v,i)=>v+d*normal[i])
+   const width=bay-.18
+   let seed=(h.id^report.seed^round(1000*u))>>>0
+   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+   const jig=n=>n*(rand()*2-1),choose=a=>a[Math.floor(rand()*a.length)]
+   const bar=(kind,col,a,b,r,n=5,end=r)=>rod(kind,col,F(...a),F(...b),r,n,end)
+   const face=(kind,col,a,b,c,d)=>s>0?quad(kind,col,a,b,c,d):quad(kind,col,d,c,b,a)
+   const top=lane?1.567:field&&u>0?1.431:temple&&u<0?.739:1.101
+   const phase=rand()*6.28,flax=lane?0x455448:field?0x394b45:0x57533b
+   const support=choose(bark)
+   report.panels.push({id:h.id,side:s,bay:u,width:bay,centre:F(bay/2,.84,0),wovenHeight:top})
+   // A narrow opaque mat in front of the existing pale ribbed guard.
+   // Split stalks darken at their wet toes, alternating across the stitch.
+   const count=round(width/(full?.008:compact?.027:.014))
+   face(reed,0x665238,F(.09,.01,.017),F(bay-.09,.01,.017),
+       F(bay-.09,top-.026,.017),F(.09,top-.026,.017))
+   for(let j=0;j<count;j++){
+     const x=.09+(j+.5)*width/count
+     const w=width/count*.49,r=w*(.53+.35*rand())
+     const dx=jig(.015),c=choose(straw),c2=choose(split)
+     const tip=top+jig(.026)+.011*sin(9*x+phase)
+     const base=.006+jig(.014),splash=.078+.026*sin(14*x)+jig(.045)
+     const offset=.024+jig(.004)+.0023*sin(47*x)
+     let prev
+     for(const z of [base,splash,tip]){
+       const X=x+dx*z/top+.004*sin(3*x+z*2)
+       const row=[F(X-w,z,offset),F(X,z,offset+r),F(X+w,z,offset)]
+       if(prev){
+         const colour=z===splash?c2:c
+         if(compact)face(reed,colour,prev[0],prev[2],row[2],row[0])
+         else for(let k=0;k<2;k++)face(reed,colour,prev[k],prev[k+1],row[k+1],row[k])
+       }
+       prev=row
+     }
+     if(!compact&&j%3===0)bar(reed,c,[x+dx,tip-.059,offset],[x+dx+jig(.008),tip+.018,offset+.006],.003,4,.0016)
+   }
+   report.reeds+=count
+   // Fine transverse bindings with visible over-under loops.
+   for(let z=.137;z<top-.041;z+=.214){
+     const n=compact?17:full?74:36
+     let prev
+     for(let j=0;j<=n;j++){
+       const x=.091+width*j/n,p=[x,z+.004*sin(12*x+phase),j%2?.037:.031]
+       if(prev)bar(cord,0x745a3e,prev,p,.0028,4)
+       prev=p
+     }
+   }
+   // The upper part remains exposed on the short mats. Fine surface ribs
+   // retain the cadence of the eight old metal dividers and F01 blue-grey.
+   if(!compact){
+     for(let j=0;j<8;j++){
+       const n=full?10:5
+       for(let k=1;k<n;k++){
+         const x=bay*(j+k/n)/8
+         const z=top+.045
+         bar(metal,0xa3b1b2,[x,z,.001],[x,1.66,.001],.0018,4)
+       }
+     }
+   }
+   const posts=[.046,bay-.046]
+   // Kuri already has posts at both edges from thatch.guard.
+   if(!temple)for(const x of posts){
+     bar(wood,support,[x,-.29,.061],[x,1.728,.061],.042,8,.032)
+     for(const z of [.21,.78,1.3,1.654])bar(wood,0x4c3b28,[x,z,.061],[x,z+.013,.061],.043,8)
+   }
+   function knot(x,z,sign){
+     // Cross-lashing over a projecting split bamboo rail with tucked ends.
+     for(const direction of [-1,1])for(const offset of [-.008,.006]){
+       const nodes=[[-.049,-.067,.06],[-.045,-.038,.12],[-.024,-.017,.144],
+                    [.027,.019,.146],[.045,.04,.119],[.051,.065,.067]]
+       let last
+       for(const [a,b,d] of nodes){
+         const p=[x+direction*a+offset,z+b,d+.004*direction]
+         if(last)bar(cord,flax,last,p,.0064,compact?4:6)
+         last=p
+       }
+     }
+     const tip=[x+.025*sign,z-.034,.156]
+     bar(cord,0x35463b,[x-.02*sign,z-.016,.151],tip,.0135,7)
+     for(const a of [-1,1]){
+       const p=[x+.034*sign,z-.073,.166+.008*a]
+       bar(cord,flax,tip,p,.006,5)
+       bar(cord,flax,p,[x+.026*sign+.014*a,z-.11,.166+.008*a],.005,5,.003)
+     }
+     report.knots++
+   }
+   function cap(l,r,z,depth,thick){
+     const n=max(8,round((r-l)/(full?.017:compact?.082:.037)))
+     let prev
+     for(let j=0;j<=n;j++){
+       const t=j/n,x=l+(r-l)*t
+       const edge=min(1,.2+min(t,1-t)*10)
+       const h=thick*edge*(.95+.19*sin(16*x+phase)+.102*cos(39*x)+jig(.11))
+       const w=.041*edge*(1+.085*sin(23*x+phase)+jig(.07))
+       const row=[[-.96,-.49],[-.96,.28],[-.64,.8],[-.23,1],[.29,.94],[.78,.74],[1,.23],[.97,-.51]]
+          .map(([a,b])=>F(x,z+.022+h*b,depth+w*a))
+       if(prev)for(let k=0;k<row.length-1;k++){
+         face(snow,k===6?ice[0]:ice[2],prev[k],row[k],row[k+1],prev[k+1])
+       }
+       if(j===0||j===n){
+         const center=F(x,z+.022,depth)
+         for(let k=0;k<row.length-1;k++){
+           const p=row[k],q=row[k+1]
+           tri(snow,ice[1],center,...(j===0?[p,q]:[q,p]))
+         }
+       }
+       prev=row
+     }
+   }
+   for(const z of [.2856,1.092,1.68]){
+     const d=.111
+     bar(wood,z>1.5?support:0x8b784e,[-.032,z,d],[bay+.032,z,d],.033,compact?7:10,.029)
+     // Pinched nodes on the split cane and visible hollow ends.
+     for(let j=.24;j<bay-.11;j+=.382){
+       bar(wood,0x615036,[j,z,d],[j+.012,z,d],.035,9)
+       bar(wood,0xa89568,[j+.012,z,d],[j+.018,z,d],.034,9)
+     }
+     for(const sign of [-1,1]){
+       const x=sign<0?-.032:bay+.032
+       bar(wood,0xb99c69,[x,z,d],[x+.002*sign,z,d],.03,9)
+       bar(wood,0x3f3326,[x+.002*sign,z,d],[x+.003*sign,z,d],.021,9)
+       knot(sign<0?posts[0]:posts[1],z,sign)
+     }
+     if(z<.4||z>1.5)cap(.009,bay-.035,z,d,z<.4?.048:.026)
+     else{
+       cap(.04,bay*.37,z,d,.023)
+       cap(bay*.59,bay*.94,z,d,.036)
+     }
+   }
+ }
+ flush()
+ return report
 }

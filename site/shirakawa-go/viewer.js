@@ -1030,7 +1030,7 @@ async function load(path) {
 }
 async function main(){
  const [T,{landscape,wear125},osm,terrain]=await Promise.all([
-   import('./three.module.min.js'),import('./mesh.js?v=129'),
+   import('./three.module.min.js'),import('./mesh.js?v=130'),
    load('./osm.json?v=118'),load('./landscape.json?v=110')
  ])
  const D={...terrain,...osm}
@@ -1637,9 +1637,9 @@ addThatch(T,world,D,ground)
    const mat=materials[key]
    mat.customProgramCacheKey=()=> 'ogimachi-113-'+key
    mat.onBeforeCompile=shader=>{
-     const vary='varying vec3 roadPoint;\n'
-     shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',
-       '#include <begin_vertex>\n roadPoint=position;')
+     const vary='varying vec3 roadPoint;\n'+(key==='paving'?'varying vec3 vRut;\n':'')
+     shader.vertexShader=(key==='paving'?'attribute vec3 rut130;\n':'')+vary+shader.vertexShader.replace('#include <begin_vertex>',
+       '#include <begin_vertex>\n roadPoint=position;'+(key==='paving'?'vRut=rut130;':''))
      shader.fragmentShader=vary+`
        float roadHash(vec2 q){
          vec3 t=fract(vec3(q.xyx)*vec3(.1031,.103,.0973));
@@ -1676,6 +1676,26 @@ addThatch(T,world,D,ground)
          float asphalt=1.-smoothstep(.15,.26,diffuseColor.g);
          float water=smoothstep(.33,.73,.52*puddle+.48*drag);
          diffuseColor.rgb*=mix(1.,.86-.43*water+.17*grain,asphalt);
+         if (vRut.z>.5) {
+           vec2 lane=vRut.xy;
+           float drift=.58*(roadNoise(lane*vec2(.07,.145))-.5);
+           float notch=abs(abs(lane.x+drift)-.81);
+           float smear=roadNoise(lane*vec2(25.,1.16));
+           float detail=1.-smoothstep(.42,1.8,length(fwidth(lane))*65.);
+           float scrape=mix(.5,roadNoise(lane*vec2(65.,3.12)),detail);
+           float track=(1.-smoothstep(.035,.125+.312*smear,notch))*(.44+.56*scrape);
+           float grit=roadNoise(roadPoint.xy*6.4);
+           float wetArea=.72*puddle+.28*grit;
+           float film=clamp(.87*smoothstep(.33,.75,wetArea)+.87*track,0.,1.);
+           float cut=.03+.53*smoothstep(.32,.68,wetArea);
+           float rim=(1.-smoothstep(0.,cut,vRut.z-1.))*(.16+.75*grit);
+           vec3 tar=mix(vec3(.123,.125,.129),vec3(.039,.051,.058),film);
+           vec3 dirt=mix(vec3(.15,.128,.10),vec3(.60,.62,.62),.5+grain);
+           float grazing=1.-abs(normalize(cameraPosition-roadPoint).z);
+           diffuseColor.rgb=mix(tar,dirt,rim)*(.83+.57*grain*detail+.32*grit);
+           diffuseColor.rgb+=vec3(.055,.067,.078)*film*film*(.2+.8*grazing);
+         }
+
        `:`
          vec2 st=vec2(dot(roadPoint.xy,vec2(.31,1.)),roadPoint.z);
          float strata=roadNoise(st*vec2(1.7,22.));
@@ -1720,7 +1740,7 @@ addThatch(T,world,D,ground)
     if(shotHome){shotHome=null;camera.fov=51;camera.updateProjectionMatrix()}
  }
  home()
- let shortWalk=false
+ let shortWalk=false,reverse130=false
  let route=D.route,lengths=[0],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
  for(let i=1;i<route.length;i++)lengths.push(lengths.at(-1)+dist(route[i],route[i-1]))
  let total=lengths.at(-1)
@@ -1735,9 +1755,19 @@ addThatch(T,world,D,ground)
  function roadZ(s){
    const p=at(s)
    if(shortWalk)return p[2]
+   // The road mesh follows a straight deck across the stream, above the DEM.
+   if(s>=418.477&&s<=424.486){
+      const t=(s-418.477)/6.009
+      return (1-t)*ground(43.816,-593.988)+t*ground(47.424,-589.182)+.14
+   }
    return s<D.marks[1]?deck(s/D.marks[1]):ground(...p)+.14
  }
  function bearing(s){
+   if(reverse130){
+     const a=at(s+3),b=at(s-5)
+     const t=Math.max(0,Math.min(1,(D.marks[2]+9-s)/9))
+     return Math.atan2((1-t)*(b[0]-a[0])+t*(41.126-a[0]),(1-t)*(b[1]-a[1])+t*(-659.038-a[1]))
+   }
    const a=at(s-(shortWalk?.9:3)),b=at(s+(shortWalk?2.45:5))
    return Math.atan2(b[0]-a[0],b[1]-a[1])
  }
@@ -1790,7 +1820,8 @@ backToStreet.hidden=true
 $('position').after(backToStreet)
 function chooseLine(id){
   const next=walks[id]||null
-  if(branch===next)return
+  if(branch===next&&!reverse130)return
+  reverse130=false
   branch=next;shortWalk=!!branch
   const line=branch||mainLine
   route=line.route;lengths=line.lengths;total=line.total
@@ -1823,7 +1854,8 @@ function porchHeight(d){
 }
 
  function update(){
-    dirty=true;$('progress').value=distance;$('position').textContent=shortWalk?metres(distance)+' / '+metres(total)+' м':Math.round(distance)+' / 1 608 м'
+    dirty=true;$('progress').value=reverse130?D.spur.museum.station-distance:distance
+    $('position').textContent=reverse130?'К храму · '+Math.round(distance-D.marks[2])+' м':shortWalk?metres(distance)+' / '+metres(total)+' м':Math.round(distance)+' / 1 608 м'
     for(let i=0;i<buttons.length;i++)buttons[i].classList.toggle('on',selected===i)
  }
  function stop(){audioScene.jump();playing=false;$('go').textContent='▶　Идти'}
@@ -1850,9 +1882,10 @@ function porchHeight(d){
  }
  function togglePlay(){
     if(playing){stop();return}
+    if(reverse130&&distance<=D.marks[2]+.01)distance=D.spur.museum.station
     if(distance>=total-.01){if(shortWalk)distance=0;else go(0)}
     if(mode!=='walk')switchMode('walk')
-    yaw=0;pitch=branch===walks.museum?.065:shortWalk?-.09:.018;playing=true;selected=-1;$('go').textContent='Ⅱ　Стоп';update()
+    yaw=0;pitch=reverse130?-.11:branch===walks.museum?.065:shortWalk?-.09:.018;playing=true;selected=-1;$('go').textContent='Ⅱ　Стоп';update()
  }
  for(const id of ['aerial','walk','plan'])$(id).onclick=()=>switchMode(id)
  $('info').onclick=()=>{if(mode==='plan')$('layers').hidden=!$('layers').hidden;else $('guide').hidden=!$('guide').hidden}
@@ -1860,7 +1893,7 @@ function porchHeight(d){
  $('go').onclick=togglePlay;$('speed').onclick=()=>{rate=rate===1?3:rate===3?8:1;$('speed').textContent=rate+'×'}
  $('sun').oninput=lighting
  $('progress').max=total
- $('progress').oninput=()=>{distance=+$('progress').value;selected=-1;stop();yaw=0;pitch=.025
+ $('progress').oninput=()=>{distance=reverse130?Math.max(D.marks[2],D.spur.museum.station-Number($('progress').value)):+$('progress').value;selected=-1;stop();yaw=0;pitch=reverse130?-.11:.025
    const xy=at(distance);focus=[...xy,ground(...xy)];home();if(mode==='plan')center=xy.slice();update()}
  function render(){
     audioScene.pose()
@@ -1876,10 +1909,10 @@ function porchHeight(d){
        const h=shortWalk?porchHeight(distance):(roadZ(distance-.6)+roadZ(distance)*2+roadZ(distance+.6))/4
        camera.position.set(x,y,h+(shortWalk?1.60:1.62))
        if(footView27){
-         const behind=Math.max(0,distance-.77),p=at(behind)
+         const behind=Math.max(0,distance+(reverse130?.77:-.77)),p=at(behind)
          camera.position.set(p[0],p[1],roadZ(behind)+.94)
        }
-       const tilt=shortWalk?0:Math.max(-.37,Math.min(.37,Math.atan2(roadZ(distance+7)-h,7)))
+       const tilt=shortWalk?0:Math.max(-.37,Math.min(.37,Math.atan2(roadZ(distance+(reverse130?-7:7))-h,7)))
        const theta=Math.min(1.48,Math.max(-1.48,pitch+tilt-(footView27?1.09:0)))
        camera.lookAt(camera.position.x+Math.sin(a),camera.position.y+Math.cos(a),camera.position.z+Math.tan(theta))
     }
@@ -2024,7 +2057,11 @@ function porchHeight(d){
  function advance(ds){
     const oldStation=distance
     selected=-1
-    distance=Math.max(0,Math.min(total,distance+ds));if(distance>=total&&shortWalk){stop();yaw=0;pitch=-.08}else if(distance>=total){stop();yaw=Math.atan2(-142,-470)-bearing(distance);pitch=-.19}
+    if(reverse130){
+      distance=Math.min(D.spur.museum.station,Math.max(D.marks[2],distance-ds))
+      if(distance<=D.marks[2]||distance>=D.spur.museum.station)stop()
+    }else distance=Math.max(0,Math.min(total,distance+ds))
+    if(distance>=total&&shortWalk){stop();yaw=0;pitch=-.08}else if(distance>=total){stop();yaw=Math.atan2(-142,-470)-bearing(distance);pitch=-.19}
     if(branch===walks.museum&&oldStation<.55&&distance>=.55)avalanche.play()
     audioScene.move(contacts27(oldStation,distance))
     update()
@@ -2128,6 +2165,15 @@ function makeTracks27(T,world,D,ground,stamps){
      const kind=kinds[mesh.name]
      if(!kind||!mesh.isMesh)continue
      if(kind==='snow')materialPair(mesh.material)
+     // Paving batches share one shader, including aprons outside the
+     // R1.30 wet-road frame. A zero depth channel switches the frame off.
+     if(mesh.name==='paving'&&!mesh.geometry.hasAttribute('rut130')){
+       const count=mesh.geometry.attributes.position.count
+       mesh.geometry.setAttribute('rut130',new T.BufferAttribute(new Float32Array(3*count),3))
+     }
+     const hard29=mesh.geometry.userData.hard29
+     if(mesh.name==='paving'&&hard29?.length!==mesh.geometry.attributes.position.count/3)
+       throw Error('Missing road surface mask')
      const {position,color}=mesh.geometry.attributes,idx=mesh.geometry.index?.array
      const v=position.array
      for(let j=0;j<(idx?idx.length:position.count);j+=3){
@@ -2139,9 +2185,9 @@ function makeTracks27(T,world,D,ground,stamps){
        const lowX=floor(x+min(0,a,c)),highX=floor(x+max(0,a,c))
        const lowY=floor(y+min(0,b,d)),highY=floor(y+max(0,b,d))
        if((highX-lowX+1)*(highY-lowY+1)>4096)continue
-       const type=mesh.name==='paving'&&color.array[i+1]<.25?'asphalt':kind
+       const type=hard29?.[j/3]?'asphalt':kind
        const f={x,y,z,ax:d/det,ay:-c/det,bx:-b/det,by:a/det,dz:v[k+2]-z,ez:v[l+2]-z,
-         type,material:mesh.material,rgb:color?.array,index:i,j:k,k:l}
+         type,material:mesh.material,rgb:color?.array,rut:mesh.geometry.attributes.rut130?.array,index:i,j:k,k:l}
        for(let p=lowX;p<=highX;p++)for(let q=lowY;q<=highY;q++){
          const key=id(p,q)
          let bin=bins.get(key)
@@ -2154,18 +2200,19 @@ function makeTracks27(T,world,D,ground,stamps){
  function support(x,y,check=true){
    const bin=bins.get(id(floor(x),floor(y)))
    if(!bin)return null
-   let top=-Infinity,best,obstacle=-Infinity,block
+   let top=-Infinity,best,obstacle=-Infinity,block,pavement=-Infinity
    for(const f of bin){
      const dx=x-f.x,dy=y-f.y,u=f.ax*dx+f.ay*dy,v=f.bx*dx+f.by*dy
      if(u< -1e-6||v< -1e-6||u+v>1.000001)continue
      const z=f.z+u*f.dz+v*f.ez
+     if(f.type==='asphalt')pavement=max(pavement,z)
      if(f.type==='snow'||f.type==='asphalt'){
        if(z>top){top=z;best=f}
      }else if(z>obstacle){obstacle=z;block=f}
    }
    if(check&&block&&obstacle>top-.09)return {type:block.type,z:obstacle}
    if(!best)return null
-   return {type:best.type,z:top,face:best}
+   return {type:best.type,z:top,face:best,thickness:top-pavement}
  }
  function exposed(x,y){
    const u=world.getObjectByName('flurry')?.material.uniforms
@@ -2201,13 +2248,17 @@ function makeTracks27(T,world,D,ground,stamps){
      const p=floor(u),q=floor(v)
      if(p<0||p>=f.nx-1||q<0||q>=f.ny-1)continue
      const off=q*f.nx+p
-     const sample=a=>mm*mix(mix(a[off],a[off+1],u-p),
+     const raw=a=>mm*mix(mix(a[off],a[off+1],u-p),
        mix(a[off+f.nx],a[off+f.nx+1],u-p),v-q)
+     // The shell may be only millimetres thick where the walk meets
+     // the road. Clip every kernel to the hard substrate at that node.
+     const support29=support(i*pitch,j*pitch)
+     if(support29?.type!=='snow')continue
+     const sample=a=>max(-1000*support29.thickness,raw(a))
      const single=sample(f.first),repeat=sample(f.repeat)
      const first15=sample(f.first15),first60=sample(f.first60)
      const repeat15=sample(f.repeat15),repeat60=sample(f.repeat60)
      if(max(abs(single),abs(repeat),abs(first15),abs(first60),abs(repeat15),abs(repeat60))<.055)continue
-     if(support(i*pitch,j*pitch)?.type!=='snow')continue
      const tx=floor(i/N),ty=floor(j/N),key=id(tx,ty)
      let t=tiles.get(key)
      if(!t){
@@ -2238,29 +2289,63 @@ function makeTracks27(T,world,D,ground,stamps){
    version++
    return {low,high,count,compression:already/max(1,fresh)}
  }
+ // R2.9. Sample a footprint in the same local axes as stamp(). A subsampled
+ // R2.6 indentation field is a load proxy, not a measured pressure map.
+ const pads29=stamps.feet.map(f=>{
+   const samples=[]
+   for(let j=0;j<f.ny;j+=2)for(let i=0;i<f.nx;i+=2){
+     const depth=-f.first[j*f.nx+i]*stamps.unit_mm
+     if(depth<=4)continue
+     const w=(f.x0_mm+i*stamps.pitch_mm)/1000,h=(f.y0_mm+j*stamps.pitch_mm)/1000
+     samples.push({w,h,depth,zone:h<-.052?'heel':h<.045?'mid':'toe'})
+   }
+   return samples
+ })
  function contact(line,d,at,side,sign,material){
    const [x,y]=at(d),a=at(d-.18),b=at(d+.18)
    const len=hypot(b[0]-a[0],b[1]-a[1])
    if(!len)return
    const e=sign*(b[0]-a[0])/len,n=sign*(b[1]-a[1])/len
    const E=x+.0485*side*n,Y=y-.0485*side*e
-   let imprint=null
-   if(material==='snow'){
+   let imprint=null,contact29=null,mix29=null
+   // The deck, Wada stone apron and wooden steps retain their surveyed
+   // contact intervals. The snow, plough residue and wet roads use geometry.
+   // The through route on the cleared road is dry by construction. A
+   // crossing side path drawn a few mm above it must not deposit a print.
+   if(material==='snow'||material==='slush'||(line!=='main'&&material==='asphalt')){
      install()
-     for(const [w,h] of [[0,0],[0,.15],[0,-.14],[-.056,.04],[.056,.04],[-.048,-.1],[.048,-.1]]){
+     const weights={},zones={heel:{},mid:{},toe:{}}
+     for(const {w,h,depth,zone} of pads29[side<0?0:1]){
        const hit=support(E+n*w+e*h,Y-e*w+n*h)
-       if(hit?.type!=='snow'){
-         material=hit?.type==='water'?'slush':hit?.type||'sett'
-         break
-       }
+       let k=hit?.type??(material==='snow'?'sett':material)
+       if(k==='water'||(k==='asphalt'&&material==='slush'))k='slush'
+       weights[k]=(weights[k]||0)+depth
+       zones[zone][k]=(zones[zone][k]||0)+depth
      }
-     if(material==='snow')imprint=stamp(E,Y,e,n,side)
+     function normalize(values){
+       const total=Object.values(values).reduce((a,b)=>a+b,0)
+       for(const k in values)values[k]/=total
+       return values
+     }
+     const keys=Object.keys(weights)
+     normalize(weights)
+     for(const zone of Object.values(zones))normalize(zone)
+     contact29=zones
+     material=keys.reduce((a,b)=>weights[a]>=weights[b]?a:b)
+     if(keys.length>1)mix29=weights
+     if(weights.snow){
+       const print=stamp(E,Y,e,n,side)
+       if(print.count)imprint=print
+     }
    }
    const compression=imprint?.compression||0
    const variant=(++sequence*5+floor(d*17))%8
-   const weight=(.94+.08*Math.sin(7.21*sequence))*({bridge:.82,snow:.80,wood:.86}[material]||1)*(1-.19*compression)
+   const gain=m=>({bridge:.82,snow:.80,wood:.86}[m]||1)*(m==='snow'?1-.19*compression:1)
+   const amplitude=mix29?Object.keys(mix29).reduce((a,m)=>a+mix29[m]*gain(m),0):gain(material)
+   const weight=(.94+.08*Math.sin(7.21*sequence))*amplitude
    const step={material,side,variant,weight,compression}
-   return {line,d,E,Y,e,n,step,imprint}
+   if(mix29)step.mix29=mix29
+   return {line,d,E,Y,e,n,step,imprint,contact29}
  }
  let reference=0
  for(let i=1;i<=165;i++){
@@ -2275,7 +2360,7 @@ function makeTracks27(T,world,D,ground,stamps){
    function interval(start,end,origin,stride,serial){
      const lo=max(start,min(a,b)),hi=min(end,max(a,b))
      if(lo>hi)return
-     const first=ceil((lo-origin)/stride),final=floor((hi-origin)/stride)
+     const first=ceil((lo-origin-1e-9)/stride),final=floor((hi-origin+1e-9)/stride)
      for(let k=first;k<=final;k++){
        const d=origin+k*stride
        if(d<=0||d<start||d>=end||sign*(d-a)<=1e-9||sign*(b-d)<-1e-9)continue
@@ -2300,6 +2385,7 @@ function makeTracks27(T,world,D,ground,stamps){
    const pos=new Float32Array(3*n),rgb=new Float32Array(3*n),height=new Float32Array(n)
    const indices=new Uint16Array(6*N*N),valid=new Uint8Array(n)
    let ptr=0,material=null
+   const faces29=new Array(n),materials29=new Set(),ruts29=new Float32Array(3*n)
    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
      const x=(t.x*N+i)*pitch,y=(t.y*N+j)*pitch,k=j*L+i
      pos[3*k]=x;pos[3*k+1]=y
@@ -2307,10 +2393,14 @@ function makeTracks27(T,world,D,ground,stamps){
      if(!hit)continue
      valid[k]=1
      const f=hit.face
-     if(!material||i===12&&j===12)material=patchMaterials.get(f.material)
+     faces29[k]=material=patchMaterials.get(f.material)
+     materials29.add(material)
      height[k]=hit.z
      const dx=x-f.x,dy=y-f.y,u=f.ax*dx+f.ay*dy,v=f.bx*dx+f.by*dy
-     for(let c=0;c<3;c++)rgb[3*k+c]=(1-u-v)*f.rgb[f.index+c]+u*f.rgb[f.j+c]+v*f.rgb[f.k+c]
+     for(let c=0;c<3;c++){
+       rgb[3*k+c]=(1-u-v)*f.rgb[f.index+c]+u*f.rgb[f.j+c]+v*f.rgb[f.k+c]
+       if(f.rut)ruts29[3*k+c]=(1-u-v)*f.rut[f.index+c]+u*f.rut[f.j+c]+v*f.rut[f.k+c]
+     }
    }
    if(!material)return null
    // A tile can straddle the end of the apron. Retain the supported part
@@ -2320,7 +2410,8 @@ function makeTracks27(T,world,D,ground,stamps){
      if(!(valid[k]||valid[k+1]||valid[k+L]||valid[k+L+1]))continue
      const source=valid[k]?k:valid[k+1]?k+1:valid[k+L]?k+L:k+L+1
      for(const q of [k,k+1,k+L,k+L+1])if(!valid[q]){
-       height[q]=height[source]
+       height[q]=height[source];faces29[q]=faces29[source]
+       for(let ch=0;ch<3;ch++)ruts29[3*q+ch]=ruts29[3*source+ch]
        for(let ch=0;ch<3;ch++)rgb[3*q+ch]=rgb[3*source+ch]
      }
      indices[ptr++]=k;indices[ptr++]=k+1;indices[ptr++]=k+L
@@ -2338,6 +2429,24 @@ function makeTracks27(T,world,D,ground,stamps){
    g.setAttribute('position',new T.BufferAttribute(pos,3))
    g.setAttribute('color',new T.BufferAttribute(rgb.slice(),3))
    g.setAttribute('normal',new T.BufferAttribute(new Float32Array(3*n),3))
+   g.setAttribute('rut130',new T.BufferAttribute(ruts29,3))
+   if(materials29.size>1){
+     const groups=new Map(Array.from(materials29,m=>[m,[]]))
+     for(let k=0;k<ptr;k+=3){
+       const a=indices[k],b=indices[k+1],c=indices[k+2]
+       const owner=faces29[b]===faces29[c]?faces29[b]:faces29[a]
+       groups.get(owner).push(a,b,c)
+     }
+     material=[]
+     let start=0
+     for(const [shader,triangles] of groups){
+       if(!triangles.length)continue
+       indices.set(triangles,start)
+       g.addGroup(start,triangles.length,material.length)
+       material.push(shader)
+       start+=triangles.length
+     }
+   }
    g.setIndex(new T.BufferAttribute(indices.subarray(0,ptr),1))
    const m=new T.Mesh(g,material)
    m.name='footprint27';m.receiveShadow=true
@@ -2857,7 +2966,7 @@ const sound = (()=>{
     }
     await context.resume()
     if(!output){
-      const url=URL.createObjectURL(new Blob(["// R1.11 \u2022 stereo synthesis. No wall clock, I/O or Web Audio dependency.\n// The same sample kernel runs in the offline master and the derivative worklet.\nconst mix = Object.freeze({\n  seed:161214, wind:.039, river:.064, stream:.098, boots:.52, room:.12,\n  glideMs:85, master:.92, ceiling:.86\n})\n\n// Unity-RMS band from a difference of correlated low passes driven by U[-1,1].\nfunction band(rate, low, high) {\n  const a=1-Math.exp(-2*Math.PI*low/rate), b=1-Math.exp(-2*Math.PI*high/rate)\n  const scale=Math.sqrt(3/(a/(2-a)+b/(2-b)-2*a*b/(a+b-a*b)))\n  let slow=0, fast=0\n  return v=>{\n    slow+=a*(v-slow)\n    fast+=b*(v-fast)\n    return (fast-slow)*scale\n  }\n}\n\nfunction randomStream(seed) {\n  let n=seed|0\n  return ()=>{\n    n^=n<<13; n^=n>>>17; n^=n<<5\n    return (n>>>0)/2147483648-1\n  }\n}\n\n// C1 interpolation between successive gusts, never a repeated loop.\nfunction swell(rate, seconds, random) {\n  let a=random(), b=random(), f=0, df=1/(rate*seconds)\n  return ()=>{\n    if((f+=df)>=1){ f-=1; a=b; b=random(); df=1/(rate*seconds*(1+.44*random())) }\n    return a+(b-a)*f*f*(3-2*f)\n  }\n}\n\nfunction ripple(rate, random) {\n  let remaining=0,t=0,hz=0,duration=0,phase=0,amplitude=0\n  return agitation=>{\n    if(--remaining<=0){\n      const size=(random()+1)*.5\n      hz=(370+2450*size*size)/rate\n      duration=rate*(.054-.036*size)\n      amplitude=(.15+.85*random()**4)*(.82-.3*size)\n      remaining=rate*(.011+.14*random()**2)/(1+.39*agitation)\n      t=phase=0\n    }\n    if(t>=1)return 0\n    t+=1/duration\n    phase+=hz*(1+.19*t)\n    return amplitude*Math.sin(2*Math.PI*phase)*(1-t)**3*Math.min(1,t*20)\n  }\n}\n\n// Broad, partly coherent air and river. The stream is a narrower, separate source.\nfunction ambience(rate, seed) {\n  const random=randomStream(seed)\n  const trunk=band(rate,45,230), needles=band(rate,520,2400)\n  const roll=band(rate,76,390), rush=band(rate,510,3100)\n  const flicker=swell(rate,.57,random)\n  return (gale, wind, river, flow)=>{\n    const flutter=flicker()\n    const air=trunk(random())*(.62+.23*gale+.07*flutter)\n      +needles(random())*(.115+.084*gale+.032*flutter)*(.25+.75*wind)\n    const current=roll(random())*(.52+.08*flow)\n      +rush(random())*(.33+.046*flutter+.037*flow)\n    return mix.wind*wind*air+mix.river*river*current\n  }\n}\n\nfunction brook(rate,seed) {\n  const random=randomStream(seed), gurgle=band(rate,190,840), splash=band(rate,930,5000)\n  const surface=swell(rate,.16,random), glint=swell(rate,.049,random)\n  const bubbles=Array.from({length:5},()=>ripple(rate,random))\n  return flow=>{\n    const eddy=surface(), flash=glint()\n    let v=gurgle(random())*(.315+.095*eddy+.04*flow)+splash(random())*(.185+.073*flash+.062*flow)\n    for(let i=0;i<bubbles.length;i++)v+=2.08*bubbles[i](eddy)\n    return v\n  }\n}\n\n// A fractional interaural delay and a gentle far-ear high cut. Stereo approximation.\nfunction ear(rate, sign) {\n  const history=new Float32Array(Math.ceil(.001*rate)+3)\n  const cutoff=1-Math.exp(-2*Math.PI*1750/rate)\n  let cursor=0, lp=0\n  return (sample,pan)=>{\n    const side=sign*pan, far=Math.max(0,-side)\n    const lag=.00057*rate*far, delay=Math.floor(lag)\n    history[cursor]=sample\n    const j=(cursor+history.length-delay)%history.length\n    const delayed=history[j]+(lag-delay)*(history[(j+history.length-1)%history.length]-history[j])\n    cursor=(cursor+1)%history.length\n    lp+=cutoff*(delayed-lp)\n    return (delayed+.76*far*(lp-delayed))*Math.sqrt(1+.80*side)\n  }\n}\n\nfunction createMixer(rate, bank, seed=mix.seed) {\n  const left=ambience(rate,seed+164), right=ambience(rate,seed+321), common=ambience(rate,seed)\n  const rnd=randomStream(seed+599), slow=swell(rate,4.2,rnd), fast=swell(rate,1.19,rnd)\n  const surge=swell(rate,.81,rnd), current=swell(rate,.36,rnd)\n  const streams=[brook(rate,seed+1225),brook(rate,seed+4254)]\n  const ears=Array.from({length:4},(_,i)=>ear(rate,i%2?1:-1))\n  const stepVoices=Array.from({length:5},()=>({clip:null}))\n  const taps=new Float32Array(Math.round(rate*.047))\n  const early=Math.round(rate*.018)\n  const slew=1-Math.exp(-1000/(mix.glideMs*rate))\n  let target={wind:0,river:0,level:0,wet:[0,0],pan:[0,0]}\n  let wind=0,river=0,gain=0,l=0,r=0,px=0,py=0,cursor=0,voice=0\n  function control(state) {\n    target=state\n    if(state.step){\n      const {material,variant,side,weight}=state.step\n      const slot=stepVoices[voice++%stepVoices.length]\n      slot.clip=bank[material][variant]\n      slot.index=0;slot.side=side;slot.weight=weight;slot.damp=state.step.compression||0;slot.low=0\n    }\n  }\n  function render(L,R) {\n    for(let i=0;i<L.length;i++){\n      wind+=slew*(target.wind-wind)\n      river+=slew*(target.river-river)\n      l+=slew*(target.wet[0]-l); r+=slew*(target.wet[1]-r)\n      px+=slew*(target.pan[0]-px); py+=slew*(target.pan[1]-py)\n      gain+=slew*3*(target.level-gain)\n      const gale=.75*slow()+.49*fast(), flow=surge(), eddy=current()\n      const bed=common(gale,wind,river,flow)*.69\n      const a=streams[0](eddy)*l*mix.stream,b=streams[1](eddy)*r*mix.stream\n      let sum=0,diff=0\n      for(let j=0;j<stepVoices.length;j++){\n        const s=stepVoices[j]\n        if(!s.clip)continue\n        const raw=s.clip[s.index++];s.low+=.19*(raw-s.low);const v=(raw+.61*s.damp*(s.low-raw))*s.weight*mix.boots\n        if(s.index>=s.clip.length)s.clip=null\n        sum+=v;diff+=v*s.side*.115\n      }\n      const echo=mix.room*(1-.82*wind)\n      const tap1=taps[(cursor+early)%taps.length],tap2=taps[cursor]\n      taps[cursor]=sum;cursor=(cursor+1)%taps.length\n      const mid=bed+sum\n      const x=mid+.72*left(gale,wind,river,flow)+ears[0](a,px)+ears[2](b,py)-diff+echo*(tap1+.48*tap2)\n      const y=mid+.72*right(gale,wind,river,flow)+ears[1](a,px)+ears[3](b,py)+diff+echo*(tap2+.48*tap1)\n      L[i]=mix.ceiling*Math.tanh(gain*mix.master*x/mix.ceiling)\n      R[i]=mix.ceiling*Math.tanh(gain*mix.master*y/mix.ceiling)\n    }\n  }\n  return {control,render}\n}\nclass Ogimachi extends AudioWorkletProcessor {\n  constructor(options){\n    super()\n    this.dsp=createMixer(sampleRate,options.processorOptions.bank)\n    this.port.onmessage=e=>this.dsp.control(e.data)\n    this.reported=false\n  }\n  process(inputs,outputs){\n    const [left,right]=outputs[0]\n    this.dsp.render(left,right)\n    if(!this.reported&&Math.abs(left[0])+Math.abs(right[0])>.001){\n      this.reported=true\n      this.port.postMessage('signal')\n    }\n    return true\n  }\n}\nregisterProcessor('ogimachi',Ogimachi)\n"],{type:'text/javascript'}))
+      const url=URL.createObjectURL(new Blob(["// R1.11 \u2022 stereo synthesis. No wall clock, I/O or Web Audio dependency.\n// The same sample kernel runs in the offline master and the derivative worklet.\nconst mix = Object.freeze({\n  seed:161214, wind:.039, river:.064, stream:.098, boots:.52, room:.12,\n  glideMs:85, master:.92, ceiling:.86\n})\n\n// Unity-RMS band from a difference of correlated low passes driven by U[-1,1].\nfunction band(rate, low, high) {\n  const a=1-Math.exp(-2*Math.PI*low/rate), b=1-Math.exp(-2*Math.PI*high/rate)\n  const scale=Math.sqrt(3/(a/(2-a)+b/(2-b)-2*a*b/(a+b-a*b)))\n  let slow=0, fast=0\n  return v=>{\n    slow+=a*(v-slow)\n    fast+=b*(v-fast)\n    return (fast-slow)*scale\n  }\n}\n\nfunction randomStream(seed) {\n  let n=seed|0\n  return ()=>{\n    n^=n<<13; n^=n>>>17; n^=n<<5\n    return (n>>>0)/2147483648-1\n  }\n}\n\n// C1 interpolation between successive gusts, never a repeated loop.\nfunction swell(rate, seconds, random) {\n  let a=random(), b=random(), f=0, df=1/(rate*seconds)\n  return ()=>{\n    if((f+=df)>=1){ f-=1; a=b; b=random(); df=1/(rate*seconds*(1+.44*random())) }\n    return a+(b-a)*f*f*(3-2*f)\n  }\n}\n\nfunction ripple(rate, random) {\n  let remaining=0,t=0,hz=0,duration=0,phase=0,amplitude=0\n  return agitation=>{\n    if(--remaining<=0){\n      const size=(random()+1)*.5\n      hz=(370+2450*size*size)/rate\n      duration=rate*(.054-.036*size)\n      amplitude=(.15+.85*random()**4)*(.82-.3*size)\n      remaining=rate*(.011+.14*random()**2)/(1+.39*agitation)\n      t=phase=0\n    }\n    if(t>=1)return 0\n    t+=1/duration\n    phase+=hz*(1+.19*t)\n    return amplitude*Math.sin(2*Math.PI*phase)*(1-t)**3*Math.min(1,t*20)\n  }\n}\n\n// Broad, partly coherent air and river. The stream is a narrower, separate source.\nfunction ambience(rate, seed) {\n  const random=randomStream(seed)\n  const trunk=band(rate,45,230), needles=band(rate,520,2400)\n  const roll=band(rate,76,390), rush=band(rate,510,3100)\n  const flicker=swell(rate,.57,random)\n  return (gale, wind, river, flow)=>{\n    const flutter=flicker()\n    const air=trunk(random())*(.62+.23*gale+.07*flutter)\n      +needles(random())*(.115+.084*gale+.032*flutter)*(.25+.75*wind)\n    const current=roll(random())*(.52+.08*flow)\n      +rush(random())*(.33+.046*flutter+.037*flow)\n    return mix.wind*wind*air+mix.river*river*current\n  }\n}\n\nfunction brook(rate,seed) {\n  const random=randomStream(seed), gurgle=band(rate,190,840), splash=band(rate,930,5000)\n  const surface=swell(rate,.16,random), glint=swell(rate,.049,random)\n  const bubbles=Array.from({length:5},()=>ripple(rate,random))\n  return flow=>{\n    const eddy=surface(), flash=glint()\n    let v=gurgle(random())*(.315+.095*eddy+.04*flow)+splash(random())*(.185+.073*flash+.062*flow)\n    for(let i=0;i<bubbles.length;i++)v+=2.08*bubbles[i](eddy)\n    return v\n  }\n}\n\n// A fractional interaural delay and a gentle far-ear high cut. Stereo approximation.\nfunction ear(rate, sign) {\n  const history=new Float32Array(Math.ceil(.001*rate)+3)\n  const cutoff=1-Math.exp(-2*Math.PI*1750/rate)\n  let cursor=0, lp=0\n  return (sample,pan)=>{\n    const side=sign*pan, far=Math.max(0,-side)\n    const lag=.00057*rate*far, delay=Math.floor(lag)\n    history[cursor]=sample\n    const j=(cursor+history.length-delay)%history.length\n    const delayed=history[j]+(lag-delay)*(history[(j+history.length-1)%history.length]-history[j])\n    cursor=(cursor+1)%history.length\n    lp+=cutoff*(delayed-lp)\n    return (delayed+.76*far*(lp-delayed))*Math.sqrt(1+.80*side)\n  }\n}\n\nfunction createMixer(rate, bank, seed=mix.seed) {\n  const left=ambience(rate,seed+164), right=ambience(rate,seed+321), common=ambience(rate,seed)\n  const rnd=randomStream(seed+599), slow=swell(rate,4.2,rnd), fast=swell(rate,1.19,rnd)\n  const surge=swell(rate,.81,rnd), current=swell(rate,.36,rnd)\n  const streams=[brook(rate,seed+1225),brook(rate,seed+4254)]\n  const ears=Array.from({length:4},(_,i)=>ear(rate,i%2?1:-1))\n  const names29=Object.keys(bank)\n  const stepVoices=Array.from({length:5},()=>({\n    clip:null,count:0,parts:names29.map(()=>({clip:null,gain:0,snow:false}))\n  }))\n  const taps=new Float32Array(Math.round(rate*.047))\n  const early=Math.round(rate*.018)\n  const slew=1-Math.exp(-1000/(mix.glideMs*rate))\n  let target={wind:0,river:0,level:0,wet:[0,0],pan:[0,0]}\n  let wind=0,river=0,gain=0,l=0,r=0,px=0,py=0,cursor=0,voice=0\n  function control(state) {\n    target=state\n    if(state.step){\n      const {material,variant,side,weight}=state.step\n      const slot=stepVoices[voice++%stepVoices.length]\n      slot.clip=bank[material][variant]\n      slot.count=0\n      const weights=state.step.mix29\n      if(weights){\n        let total=0\n        for(const name of names29){\n          const w=weights[name]\n          if(!Number.isFinite(w)||w<=0)continue\n          const part=slot.parts[slot.count++]\n          part.clip=bank[name][variant]\n          part.gain=w\n          part.snow=name==='snow'\n          total+=w\n        }\n        for(let i=0;i<slot.count;i++)slot.parts[i].gain/=total\n      }\n      slot.index=0;slot.side=side;slot.weight=weight;slot.damp=state.step.compression||0;slot.low=0\n    }\n  }\n  function render(L,R) {\n    for(let i=0;i<L.length;i++){\n      wind+=slew*(target.wind-wind)\n      river+=slew*(target.river-river)\n      l+=slew*(target.wet[0]-l); r+=slew*(target.wet[1]-r)\n      px+=slew*(target.pan[0]-px); py+=slew*(target.pan[1]-py)\n      gain+=slew*3*(target.level-gain)\n      const gale=.75*slow()+.49*fast(), flow=surge(), eddy=current()\n      const bed=common(gale,wind,river,flow)*.69\n      const a=streams[0](eddy)*l*mix.stream,b=streams[1](eddy)*r*mix.stream\n      let sum=0,diff=0\n      for(let j=0;j<stepVoices.length;j++){\n        const s=stepVoices[j]\n        if(!s.clip)continue\n        let v\n        if(s.count>1){\n          // Synthetic snow compression only filters the snowy contribution.\n          let sample=0\n          for(let k=0;k<s.count;k++){\n            const part=s.parts[k]\n            let raw=part.clip[s.index]\n            if(part.snow){\n              s.low+=.19*(raw-s.low)\n              raw+=.61*s.damp*(s.low-raw)\n            }\n            sample+=raw*part.gain\n          }\n          s.index++\n          v=sample*s.weight*mix.boots\n        }else{\n          const raw=s.clip[s.index++];s.low+=.19*(raw-s.low)\n          v=(raw+.61*s.damp*(s.low-raw))*s.weight*mix.boots\n        }\n        if(s.index>=s.clip.length)s.clip=null\n        sum+=v;diff+=v*s.side*.115\n      }\n      const echo=mix.room*(1-.82*wind)\n      const tap1=taps[(cursor+early)%taps.length],tap2=taps[cursor]\n      taps[cursor]=sum;cursor=(cursor+1)%taps.length\n      const mid=bed+sum\n      const x=mid+.72*left(gale,wind,river,flow)+ears[0](a,px)+ears[2](b,py)-diff+echo*(tap1+.48*tap2)\n      const y=mid+.72*right(gale,wind,river,flow)+ears[1](a,px)+ears[3](b,py)+diff+echo*(tap2+.48*tap1)\n      L[i]=mix.ceiling*Math.tanh(gain*mix.master*x/mix.ceiling)\n      R[i]=mix.ceiling*Math.tanh(gain*mix.master*y/mix.ceiling)\n    }\n  }\n  return {control,render}\n}\nclass Ogimachi extends AudioWorkletProcessor {\n  constructor(options){\n    super()\n    this.dsp=createMixer(sampleRate,options.processorOptions.bank)\n    this.port.onmessage=e=>this.dsp.control(e.data)\n    this.reported=false\n  }\n  process(inputs,outputs){\n    const [left,right]=outputs[0]\n    this.dsp.render(left,right)\n    if(!this.reported&&Math.abs(left[0])+Math.abs(right[0])>.001){\n      this.reported=true\n      this.port.postMessage('signal')\n    }\n    return true\n  }\n}\nregisterProcessor('ogimachi',Ogimachi)\n"],{type:'text/javascript'}))
       try{await context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
       const bank={}
       for(const m of surfaces){
@@ -3262,7 +3371,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
 })()
 
  onresize=resize;resize();resetMap();lighting();switchMode('aerial')
- const waterViews={...{"turn": [[106.7055, -230.5889, -6.4532], [111.2925, -230.8019, -7.3226], 23], "back": [[111.622, -227.2672, -6.5256], [110.9918, -231.1275, -7.5372], 23], "edge": [[109.4042, -230.9284, -7.6075], [111.286, -230.8716, -7.8202], 31], "approach": [[73.5379, -230.2184, -5.9138], [76.5918, -226.8087, -7.2275], 26], "thaw": [[79.5485, -227.1806, -6.9233], [76.9589, -226.8547, -7.6244], 32], "lane": [[90.4331, -228.5468, -6.3435], [109.2851, -230.9134, -7.9305], 33], "bend": [[100.3552, -222.89239999999998, -2.1551], [111.3714, -229.9556, -7.7724], 29]},...{"snow-ridge": [[32.2, -314.3, 6.65], [43, -303, 1.18], 39], "snow-wing": [[34.55, -301.27, -0.8], [39.78, -295.2, -3.04], 36], "snow-lip": [[89.52, -584.45, 2.4], [94, -577, 1.55], 44]},...{"yard": [[43.671, -329.182, -4.89], [49.45, -328.1, -5.27], 23], "shed": [[47.411, -315.657, -5.02], [55.483, -314.225, -5.584], 50], "row": [[68, -330, 16], [42, -309, -0.5], 30], "fields": [[19, -298, 10], [43, -306, -0.6], 27], "annex": [[81, -589, 5.75], [99, -577, 2.4], 30], "kuri": [[30.8, -646, 0.12], [35.42, -653.52, 0.04], 24], "kuri-door": [[28.76, -648.645, -0.92], [36.098, -651.838, -0.07], 23], "wada-north": [[130, -191, -5.34], [134, -218, -1.7], 35], "wada-ridge": [[120, -204, 2.43], [134, -218, 0.01], 42], "courtyard": [[44.606, -325.801, -4.906], [50.3, -326.8, -5.22], 29], "storehouse": [[47.411, -315.657, -5.02], [55.42, -317.2, -5.13], 33], "vessels": [[-83.202, -614.24, -2.381], [-79.6, -610.1, -3], 27], "cedar-close": [[1.17, -460.69, -4.31], [-0.83, -459.45, -4.45], 43], "shoji": [[48.66, -326.95, -5.08], [51.8, -328.51, -3.96], 38], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25]},...{"loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "ladder": [[29.83, -427.98, -3.7], [26.88, -438.94, -1.19], 24], "mats": [[85.29, -191.03, -5.95], [89.87, -176.17, -3.14], 25], "shutters": [[57.95, -255.83, -4.96], [51.33, -265.42, -2.31], 25], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "joinery": [[46.476, -319.038, -4.98], [42.132, -309.314, -3.77], 26], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "sidewall": [[215.226, -259.159, -3.29], [224.598, -264.999, -1.82], 26], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "ladder-side": [[21.83, -423.08, 0.32], [25.68, -438.41, -0.88], 22]},
+ const waterViews={...{"temple-way": [[28.8079, -643.6164, -1.0782], [24.4949, -653.7356, -0.9108], 26], "drain": [[47.5524, -589.011, -1.4039], [42.6305, -592.4496, -2.6269], 23], "asphalt": [[26.4013, -469.0697, -4.1526], [36.8343, -472.556, -5.2136], 29], "museum-road": [[5.6646, -458.6744, -4.0224], [10.2781, -463.6808, -4.5905], 23], "tracks-road": [[88.0787, -557.598, -2.4353], [87.0767, -562.4128, -2.9034], 35], "runoff": [[45.55, -590.1, -1.96], [43.11, -590.12, -3.04], 25], "stream-road": [[42.3, -584.45, 1.31], [46.3, -592.11, -2.61], 30], "yukigakoi": [[52.2813, -659.7775, -0.1767], [49.5381, -659.5661, -0.9248], 27], "binding": [[50.7622, -659.7603, -0.183], [49.5381, -659.5661, -0.9248], 34], "reed-screen": [[67.2475, -563.5084, -1.0155], [69.6745, -562.2124, -1.7115], 27]},...{"turn": [[106.7055, -230.5889, -6.4532], [111.2925, -230.8019, -7.3226], 23], "back": [[111.622, -227.2672, -6.5256], [110.9918, -231.1275, -7.5372], 23], "edge": [[109.4042, -230.9284, -7.6075], [111.286, -230.8716, -7.8202], 31], "approach": [[73.5379, -230.2184, -5.9138], [76.5918, -226.8087, -7.2275], 26], "thaw": [[79.5485, -227.1806, -6.9233], [76.9589, -226.8547, -7.6244], 32], "lane": [[90.4331, -228.5468, -6.3435], [109.2851, -230.9134, -7.9305], 33], "bend": [[100.3552, -222.89239999999998, -2.1551], [111.3714, -229.9556, -7.7724], 29]},...{"snow-ridge": [[32.2, -314.3, 6.65], [43, -303, 1.18], 39], "snow-wing": [[34.55, -301.27, -0.8], [39.78, -295.2, -3.04], 36], "snow-lip": [[89.52, -584.45, 2.4], [94, -577, 1.55], 44]},...{"yard": [[43.671, -329.182, -4.89], [49.45, -328.1, -5.27], 23], "shed": [[47.411, -315.657, -5.02], [55.483, -314.225, -5.584], 50], "row": [[68, -330, 16], [42, -309, -0.5], 30], "fields": [[19, -298, 10], [43, -306, -0.6], 27], "annex": [[81, -589, 5.75], [99, -577, 2.4], 30], "kuri": [[30.8, -646, 0.12], [35.42, -653.52, 0.04], 24], "kuri-door": [[28.76, -648.645, -0.92], [36.098, -651.838, -0.07], 23], "wada-north": [[130, -191, -5.34], [134, -218, -1.7], 35], "wada-ridge": [[120, -204, 2.43], [134, -218, 0.01], 42], "courtyard": [[44.606, -325.801, -4.906], [50.3, -326.8, -5.22], 29], "storehouse": [[47.411, -315.657, -5.02], [55.42, -317.2, -5.13], 33], "vessels": [[-83.202, -614.24, -2.381], [-79.6, -610.1, -3], 27], "cedar-close": [[1.17, -460.69, -4.31], [-0.83, -459.45, -4.45], 43], "shoji": [[48.66, -326.95, -5.08], [51.8, -328.51, -3.96], 38], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25]},...{"loom": [[94.83, -594.54, -0.49], [99.87, -582.51, 2.61], 24], "ladder": [[29.83, -427.98, -3.7], [26.88, -438.94, -1.19], 24], "mats": [[85.29, -191.03, -5.95], [89.87, -176.17, -3.14], 25], "shutters": [[57.95, -255.83, -4.96], [51.33, -265.42, -2.31], 25], "temple": [[60.25, -632.8, -0.29], [45.7, -648.51, 3.95], 25], "plaster": [[-109.674, -604.25, -2.01], [-110.197, -593.151, -0.49], 25], "bays": [[-83.202, -614.24, -2.38], [-77.64, -601.755, -1.24], 26], "joinery": [[46.476, -319.038, -4.98], [42.132, -309.314, -3.77], 26], "street-house": [[44.606, -325.801, -4.91], [56.419, -329.53, -3.67], 27], "sidewall": [[215.226, -259.159, -3.29], [224.598, -264.999, -1.82], 26], "museum-wall": [[2.26, -459.32, -3.86], [-1.55, -457.46, -3.78], 35], "above-lane": [[43, -353, 14], [46, -305, -2], 36], "ladder-side": [[21.83, -423.08, 0.32], [25.68, -438.41, -0.88], 22]},
     'roof-slide':[[4.56906,-459.65997,-1.71573],[-.63099,-459.36539,-3.13573],16.8],
     'after-slide':[[1.97894,-459.58143,-3.96573],[.30331,-459.72243,-5.26573],32],
     'path':[[122.6922,-236.2818,-6.1484],[124.7,-231.73,-6.61],22],
@@ -3279,12 +3388,12 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  }
  function waterView(name){
     const [eye,target,lens]=waterViews[name]
-    const villageStops={...{"turn": 4, "back": 4, "edge": 4, "approach": 4, "thaw": 4, "lane": 4, "bend": 4},...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
+    const villageStops={...{"temple-way": 1, "drain": 1, "asphalt": 2, "museum-road": 3, "tracks-road": 2, "runoff": 1, "stream-road": 1, "yukigakoi": 1, "binding": 1, "reed-screen": 2},...{"turn": 4, "back": 4, "edge": 4, "approach": 4, "thaw": 4, "lane": 4, "bend": 4},...{"snow-ridge": 3, "snow-wing": 3, "snow-lip": 3},"yard": 3, "shed": 3, "row": 3, "fields": 3, "annex": 3, "kuri": 1, "kuri-door": 1, "wada-north": 4, "wada-ridge": 4, "courtyard": 3, "storehouse": 3, "vessels": 3, "cedar-close": 3, "shoji": 3, "temple": 1, "museum-wall": 3, "bays": 3, "above-lane": 3, "loom": 3, "street-house": 3, "plaster": 3}
     go(villageStops[name]??(name==='river'?0:4))
     focus=target.slice()
     const [x,y,z]=eye.map((v,i)=>v-focus[i])
     orbit=Math.atan2(x,y);elev=Math.atan2(z,Math.hypot(x,y));zoom=Math.hypot(x,y,z)
-    shotHome=[eye,target,name==='edge'||name==='thaw'];flight.shot(...shotHome)
+    shotHome=[eye,target,name==='edge'||name==='thaw'||["temple-way", "drain", "asphalt", "museum-road", "tracks-road", "runoff", "stream-road", "yukigakoi", "binding", "reed-screen"].includes(name)];flight.shot(...shotHome)
     camera.fov=name==='canopy'?70:360/Math.PI*Math.atan(18/(lens*Math.max(1,camera.aspect)))
     camera.updateProjectionMatrix()
     if(mode!=='aerial')switchMode('aerial')
@@ -3318,6 +3427,19 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  if(view==='plan')switchMode('plan')
  if(view==='bridge'){go(0);switchMode('walk')}
  if(view==='street'){go(3);switchMode('walk')}
+ if(view==='to-temple'||view==='cross-walk'||view==='sole'){
+    const sole=view==='sole'
+    go(sole?4:3)
+    if(!sole){
+       reverse130=true
+       $('progress').max=D.spur.museum.station-D.marks[2]
+       $('progress').setAttribute('aria-label','От музея к храму Myōzen-ji')
+    }
+    distance=sole?903.78:view==='cross-walk'?428:D.spur.museum.station
+    selected=-1;pitch=sole?0:-.11;yaw=0
+    $('sun').value=100;$('snowfall').value=0
+    lighting();switchMode('walk');$('guide').hidden=true
+ }
  if(view==='lane-walk'||view==='turn-walk'){
     go(4);distance=view==='lane-walk'?897.3:932.4;selected=-1;pitch=-.19;yaw=0
     $('sun').value=100;$('snowfall').value=0
@@ -3326,6 +3448,7 @@ function flurry(T,world,D,{ground,deck,lamp,entryLamp}){
  if(view==='wada'){go(4);switchMode('walk')}
  if(view==='lookout'){go(6);switchMode('walk')}
  tracks27.prepare()
+ if(view==='sole'){footView27=true;contacts27(900,distance);dirty=true}
  if(['tracks','tracks-repeat','tracks-covered','street-tracks','turn-tracks'].includes(view)){
     const street=view==='street-tracks',turn=view==='turn-tracks'
     chooseLine(street?'museum':turn?false:'porch')
