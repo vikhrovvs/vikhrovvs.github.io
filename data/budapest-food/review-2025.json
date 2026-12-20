@@ -1,0 +1,35 @@
+{
+  "channel": "foodbudapest",
+  "year": 2025,
+  "messages": 3,
+  "first": "2025-07-18",
+  "through": "2025-07-23",
+  "withoutText": [
+    [
+      962,
+      "2025-07-18"
+    ]
+  ],
+  "posts": [
+    {
+      "id": 961,
+      "date": "2025-07-18",
+      "fingerprint": "1634e4a93d69a599829ade00af3c696efb418ffe812ae9187131d0258ece61a2",
+      "places": {
+        "961": "review",
+        "961b": "mention"
+      }
+    },
+    {
+      "id": 963,
+      "date": "2025-07-23",
+      "fingerprint": "9f9da4f2c925c7ee8c9be5d5efb67f577aa803b30b26c26cc21251bbdc5dc62e",
+      "places": {
+        "963": "mention"
+      },
+      "excluded": [
+        "963b"
+      ]
+    }
+  ]
+}

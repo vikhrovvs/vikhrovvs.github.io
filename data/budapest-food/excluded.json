@@ -1,0 +1,222 @@
+[
+  {
+    "id": "69",
+    "status": "closed",
+    "name": "Sansz Cafe",
+    "address": "1066 Budapest, Teréz körút 42",
+    "posts": [
+      69,
+      248,
+      532
+    ],
+    "reason": "Wanderlog и венгерский Ittjártam отмечают кафе как закрытое.",
+    "source": "https://wanderlog.com/place/details/3438352/sansz-cafe",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "115",
+    "status": "closed",
+    "name": "Czakó Kert",
+    "address": "1016 Budapest, Czakó utca 15",
+    "posts": [
+      115,
+      388,
+      738
+    ],
+    "reason": "В апреле 2025 года на месте Czakó Kert открылся ODA с новой концепцией и владельцем.",
+    "source": "https://welovebudapest.com/hely/oda/",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "119",
+    "status": "pending",
+    "name": "Maxim kifőzde",
+    "address": "1066 Budapest, Ó utca 13",
+    "posts": [
+      119
+    ],
+    "reason": "По этому адресу работает Ódejó Reggeliző & Ételbár, в Foodora есть отзыв от 22 октября 2026 года. Связь со столовой Maxim не подтверждена.",
+    "source": "https://www.foodora.hu/en/restaurant/oj9p/odejo-reggelizo-and-etelbar",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "237",
+    "status": "pending",
+    "name": "Strudel Hugó",
+    "address": "1072 Budapest, Kertész utca 22",
+    "posts": [
+      237
+    ],
+    "reason": "Wanderlog указывает постоянное закрытие, Nyitva.hu публикует расписание. Свежего первичного подтверждения не найдено.",
+    "source": "https://wanderlog.com/place/details/467881",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "301",
+    "status": "closed",
+    "name": "Tölcsibe Wesselényi",
+    "address": "1077 Budapest, Wesselényi utca 23",
+    "posts": [
+      301
+    ],
+    "reason": "Restaurant Guru помечает филиал на Wesselényi utca как закрытый навсегда.",
+    "source": "https://restaurantguru.com/Tolcsibe-Budapest",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "334",
+    "status": "pending",
+    "name": "Hotel President · Breakfast Munch",
+    "address": "1054 Budapest, Hold utca 5",
+    "posts": [
+      334
+    ],
+    "reason": "Карточка Munch указывает, что набор недоступен. Новых дат выдачи не найдено.",
+    "source": "https://shop.munch.eco/product/hotel-president-reggeli-munch-eu1",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "370",
+    "status": "closed",
+    "name": "Simon's Burger / Deák Square",
+    "address": "1052 Budapest, Fehér Hajó utca 8–10",
+    "posts": [
+      370
+    ],
+    "reason": "Restaurant Guru помечает точку как закрытую. Сеть убрала её из списка действующих филиалов, Wolt показывает Buddy’s Burger по тому же адресу.",
+    "source": "https://restaurantguru.com/SIMONS-BURGER-DEAK-SQUARE-Budapest",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "370b",
+    "status": "closed",
+    "name": "Simon’s Burger – Astoria",
+    "address": "1052 Budapest, Vitkovics Mihály utca 8",
+    "posts": [
+      370
+    ],
+    "reason": "Wanderlog и Restaurant Guru отмечают постоянное закрытие. В текущем списке сети этой точки нет.",
+    "source": "https://wanderlog.com/place/details/6114775/simons-burger-astoria",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "562",
+    "status": "closed",
+    "name": "Ruszwurm Cukrászda",
+    "address": "1014 Budapest, Szentháromság utca 7",
+    "posts": [
+      562
+    ],
+    "reason": "Кондитерская закрылась 6 августа 2025 года после перехода помещения муниципалитету Будавара. Открытие не подтверждено.",
+    "source": "https://1.kerulet.ittlakunk.hu/holmi/vendeglatas/ruszwurm-cukraszda-bezart",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "701",
+    "status": "closed",
+    "name": "Pancake Burger",
+    "address": "1063 Budapest, Bajnok utca 2/B",
+    "posts": [
+      701
+    ],
+    "reason": "Restaurant Guru и Wanderlog отмечают заведение как закрытое навсегда.",
+    "source": "https://restaurantguru.com/Bajnok-Palacsinta-Egyesulet-Budapest",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "712",
+    "status": "closed",
+    "name": "Chez Unkija",
+    "address": "1068 Budapest, Dózsa György út 88",
+    "posts": [
+      712
+    ],
+    "reason": "Restaurant Guru и Wanderlog помечают ресторан закрытым. По этому адресу работает Khraw Pak Thai.",
+    "source": "https://restaurantguru.com/Chez-Unkija-Budapest",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "730",
+    "status": "closed",
+    "name": "Sejribizli",
+    "address": "1055 Budapest, Falk Miksa utca 5",
+    "posts": [
+      730
+    ],
+    "reason": "We Love Budapest отмечает заведение как закрытое.",
+    "source": "https://welovebudapest.com/hely/sejribizli/",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "759",
+    "status": "closed",
+    "name": "Roger’s Brunch – Grill – Bar",
+    "address": "1061 Budapest, Paulay Ede utca 2",
+    "posts": [
+      759
+    ],
+    "reason": "Wanderlog и Tripadvisor отмечают этот ресторан как закрытый.",
+    "source": "https://wanderlog.com/place/details/8448751/rogers-brunch-grill-bar",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "956",
+    "status": "closed",
+    "name": "Paint It Black",
+    "address": "1062 Budapest, Bajza utca 36",
+    "posts": [
+      956
+    ],
+    "reason": "Wanderlog и Tripadvisor отмечают бар как закрытый.",
+    "source": "https://wanderlog.com/place/details/12537151/paint-it-black",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "963b",
+    "status": "closed",
+    "name": "IDE Pizza Arany",
+    "address": "1051 Budapest, Arany János utca 30",
+    "posts": [
+      963
+    ],
+    "reason": "We Love Budapest подтверждает закрытие. Продолжает работать отдельная точка на Pozsonyi út.",
+    "source": "https://welovebudapest.com/hely/ide-arany/",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "1138b",
+    "status": "closed",
+    "name": "Ribster · Oktogon",
+    "address": "1067 Budapest, Oktogon tér 3",
+    "posts": [
+      1138
+    ],
+    "reason": "Сеть подтвердила окончательное закрытие с 29 марта 2026 года.",
+    "source": "https://ribster.hu/kapcsolat/",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "370c",
+    "status": "pending",
+    "name": "Simon’s Burger · Bazilika",
+    "address": "1051 Budapest, Október 6. utca 19",
+    "posts": [
+      370
+    ],
+    "reason": "В посте временно закрыт. В текущем списке сети адреса нет, повторное открытие не подтверждено.",
+    "source": "https://www.simonsburger.hu/locations",
+    "checkedAt": "2026-12-20"
+  },
+  {
+    "id": "489",
+    "status": "pending",
+    "name": "Hilton Garden Inn · Breakfast Munch",
+    "address": "1065 Budapest, Lázár utca 11–13",
+    "posts": [
+      489
+    ],
+    "reason": "Отель предлагает завтраки гостям, но выдачу наборов через Munch из обзора подтвердить не удалось.",
+    "source": "https://www.hilton.com/en/hotels/budccgi-hilton-garden-inn-budapest-city-centre/dining/",
+    "checkedAt": "2026-12-20"
+  }
+]

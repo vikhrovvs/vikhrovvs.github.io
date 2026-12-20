@@ -1,0 +1,4182 @@
+[
+  {
+    "id": "1138",
+    "name": "Ribster · Westend",
+    "address": "1062 Budapest, Váci út 1–3, Westend",
+    "district": 6,
+    "lat": 47.5141838,
+    "lon": 19.0593075,
+    "geo": "https://maps.app.goo.gl/FyWhhsCNJ9suGpp39",
+    "category": "restaurant",
+    "note": "Американский ресторан с красными диванами и крупными порциями. Автор любит рёбра и особенно хвалит куриную грудку в глазури из виски с пюре с чеддером.",
+    "source": "https://ribster.hu/kapcsolat/",
+    "check": "Сеть подтверждает адрес в Westend. Второй ресторан на Oktogon окончательно закрылся в марте 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://ribster.hu/",
+    "cuisines": [
+      "американская"
+    ],
+    "cid": "9097680954473253056",
+    "aliases": [
+      "Рибстер",
+      "TGI Fridays"
+    ],
+    "tags": [
+      "рёбра",
+      "курица",
+      "виски"
+    ],
+    "first": "2026-12-16",
+    "last": "2026-12-16",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1138,
+        "date": "2026-12-16",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1124",
+    "name": "Läget Pékség – Astoria",
+    "address": "1053 Budapest, Ferenczy István utca 28",
+    "district": 5,
+    "lat": 47.4929461,
+    "lon": 19.0602011,
+    "geo": "https://www.openstreetmap.org/node/3275579895",
+    "category": "bakery",
+    "note": "В новом филиале у Astoria автор хвалит фильтр-кофе, морковный торт и суп дня. Булочки с кориандром выглядели не самыми свежими, а минималистичный зал показался неуютным.",
+    "source": "https://streetkitchen.hu/cikkek/laget-pekseg-cukraszat-peksutik",
+    "check": "Street Kitchen в декабре 2026 года подтвердил открытие новой пекарни у Astoria по этому адресу.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.laget.hu/",
+    "cid": "1997534496051658428",
+    "aliases": [
+      "Laget / V район, у Astoria",
+      "Лагет"
+    ],
+    "tags": [
+      "кофе",
+      "завтраки",
+      "выпечка",
+      "булочки",
+      "десерты"
+    ],
+    "first": "2026-12-01",
+    "last": "2026-12-10",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1124,
+        "date": "2026-12-10",
+        "kind": "review"
+      },
+      {
+        "id": 1084,
+        "date": "2026-12-01",
+        "kind": "news"
+      }
+    ]
+  },
+  {
+    "id": "1124b",
+    "name": "Läget Pékség – Bajcsy-Zsilinszky út",
+    "address": "1065 Budapest, Bajcsy-Zsilinszky út 49",
+    "district": 6,
+    "lat": 47.5075189,
+    "lon": 19.0553026,
+    "geo": "https://www.openstreetmap.org/node/12193905979",
+    "category": "bakery",
+    "note": "В первой пекарне Läget можно присесть за уличный столик на оживлённом проспекте. В обзоре двух адресов автор выделяет фильтр-кофе, морковный торт и суп дня.",
+    "source": "https://www.laget.hu/",
+    "check": "На официальном сайте подтверждён филиал на Bajcsy-Zsilinszky út 49.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.laget.hu/",
+    "cid": "14480346110376696414",
+    "aliases": [
+      "Laget / Bajcsy-Zsilinszky út",
+      "Лагет"
+    ],
+    "tags": [
+      "кофе",
+      "завтраки",
+      "выпечка",
+      "булочки",
+      "десерты"
+    ],
+    "first": "2026-08-04",
+    "last": "2026-12-10",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1124,
+        "date": "2026-12-10",
+        "kind": "mention"
+      },
+      {
+        "id": 1036,
+        "date": "2026-11-03",
+        "kind": "news"
+      },
+      {
+        "id": 1017,
+        "date": "2026-10-09",
+        "kind": "news"
+      },
+      {
+        "id": 990,
+        "date": "2026-08-28",
+        "kind": "news"
+      },
+      {
+        "id": 969,
+        "date": "2026-08-04",
+        "kind": "news"
+      }
+    ]
+  },
+  {
+    "id": "1117",
+    "name": "HACHI-KO Sake & Ramen Bar",
+    "address": "1075 Budapest, Madách Imre út 3",
+    "district": 7,
+    "lat": 47.4977293,
+    "lon": 19.0576544,
+    "geo": "https://www.openstreetmap.org/node/13362622265",
+    "category": "restaurant",
+    "note": "Камерная раменная с маленькими столиками. Автору особенно понравился бульон шио с курицей. К мисо-рамену можно выбрать дополнительные топпинги, столик лучше бронировать.",
+    "source": "https://hungaryunlocked.com/hachi-ko-ramen-budapest/",
+    "check": "В октябре 2026 года Hungary Unlocked сверил часы и меню. В обзоре указан адрес у Madách tér.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/hachiko_budapest/",
+    "cuisines": [
+      "японская"
+    ],
+    "cid": "18101895924426989933",
+    "aliases": [
+      "Hachi-Ko",
+      "Хатико",
+      "Hachiko"
+    ],
+    "tags": [
+      "рамен"
+    ],
+    "first": "2026-12-08",
+    "last": "2026-12-08",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1117,
+        "date": "2026-12-08",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1106",
+    "name": "Málna The Pastry Shop",
+    "address": "1051 Budapest, Hercegprímás utca 17",
+    "district": 5,
+    "lat": 47.5027626,
+    "lon": 19.0527771,
+    "geo": "https://maps.app.goo.gl/Wo5swabzbHuKcdT66",
+    "category": "bakery",
+    "note": "На дегустации по приглашению кондитерской автор выделил десерт в форме малины и десерт с маракуйей. Здесь сочетают французские техники и венгерскую классику, к сладкому предлагают шампанское.",
+    "source": "https://www.malnathepastryshop.hu/",
+    "check": "Официальный сайт подтверждает новый адрес после переезда из Обуды.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.malnathepastryshop.hu/",
+    "cuisines": [
+      "французская",
+      "венгерская"
+    ],
+    "cid": "16142016505686928022",
+    "aliases": [
+      "Málna The Pastry Shop / Hercegprímás utca 17",
+      "Малина"
+    ],
+    "tags": [
+      "десерты"
+    ],
+    "first": "2026-12-07",
+    "last": "2026-12-07",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1106,
+        "date": "2026-12-07",
+        "kind": "invited"
+      }
+    ]
+  },
+  {
+    "id": "1099",
+    "name": "Café Zsivágó",
+    "address": "1061 Budapest, Paulay Ede utca 55",
+    "district": 6,
+    "lat": 47.5030936,
+    "lon": 19.0617216,
+    "geo": "https://www.openstreetmap.org/node/3619120333",
+    "category": "cafe",
+    "note": "Уютное кафе с кофе, вином и коктейлями. Автор советует горячий шоколад с ватрушкой с творогом и предлагает попросить подать ватрушку без разогрева.",
+    "source": "https://restaurantguru.com/Cafe-Zsivago-Budapest",
+    "check": "Restaurant Guru указывает адрес, расписание и отзывы кафе на Paulay Ede utca 55.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/cafezsivago/",
+    "cid": "368724934370934894",
+    "aliases": [
+      "Живаго",
+      "Zhivago"
+    ],
+    "tags": [
+      "кофе",
+      "горячий шоколад",
+      "ватрушка"
+    ],
+    "first": "2026-12-04",
+    "last": "2026-12-04",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1099,
+        "date": "2026-12-04",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1097",
+    "name": "Arquitecto Pitpit",
+    "address": "1088 Budapest, Ötpacsirta utca 2",
+    "district": 8,
+    "lat": 47.4901824,
+    "lon": 19.064468,
+    "geo": "https://maps.app.goo.gl/UFfVoCGU3TTJW8jAA",
+    "category": "restaurant",
+    "note": "Испанские тапасы в бывшем доме Союза архитекторов с террасой во дворе под плющом. В меню креветки с чесноком и чили, каталонское рагу cap i pota и баскский чизкейк, в баре испанские вермуты.",
+    "source": "https://www.pitpit.hu/en/reservation",
+    "check": "Официальный сайт публикует меню и бронирование на Ötpacsirta utca 2.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.pitpit.hu/en",
+    "cuisines": [
+      "испанская"
+    ],
+    "cid": "17486245151484706898",
+    "first": "2026-12-03",
+    "last": "2026-12-03",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1097,
+        "date": "2026-12-03",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1045",
+    "name": "Etno Bistro",
+    "address": "1146 Budapest, Dózsa György út 35",
+    "district": 14,
+    "lat": 47.512251,
+    "lon": 19.0808594,
+    "geo": "https://maps.app.goo.gl/qX8uYpFa3vvocRSaA",
+    "category": "restaurant",
+    "note": "Бистро в Этнографическом музее для горячего обеда после прогулки по Варошлигету. В будничном меню встречаются ризибизи, фёзелек и творожные клёцки. Из выходного меню автор попробовал пиццу и остался доволен.",
+    "source": "https://www.neprajz.hu/latogatasok/nyitvatartas.html",
+    "check": "Музей публикует часы работы Etno Bistro у входа со стороны площади Героев.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://www.facebook.com/etno.bistro",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "15234150187002943438",
+    "tags": [
+      "пицца"
+    ],
+    "aliases": [
+      "Этно Бистро"
+    ],
+    "first": "2026-11-10",
+    "last": "2026-11-10",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1045,
+        "date": "2026-11-10",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1040",
+    "name": "SUSI by Cork – Óbuda",
+    "address": "1036 Budapest, Lajos utca 93–99",
+    "district": 3,
+    "lat": 47.5328548,
+    "lon": 19.0411013,
+    "geo": "https://www.openstreetmap.org/node/3744275226",
+    "category": "restaurant",
+    "note": "На открытии второго SUSI by Cork в Обуде автор пробовал несколько блюд и остался доволен. Другой филиал, в Marina Part, в посте упомянут лишь в анонсе.",
+    "source": "https://ukrainians.hu/en/p/susi-by-cork-obuda-lajos-utca/",
+    "check": "Вторая точка открылась летом 2026 года. Адрес и режим подтверждает Ukrainian Budapest, бронирование есть в DiningCity.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/susi_budapest/",
+    "cuisines": [
+      "японская"
+    ],
+    "aliases": [
+      "SUSI by Cork / Óbuda"
+    ],
+    "tags": [
+      "суши"
+    ],
+    "first": "2026-11-06",
+    "last": "2026-11-06",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1040,
+        "date": "2026-11-06",
+        "kind": "mention"
+      }
+    ]
+  },
+  {
+    "id": "476b",
+    "name": "VAJ Rákóczi",
+    "address": "1085 Budapest, József körút 30–32",
+    "district": 8,
+    "lat": 47.4931304,
+    "lon": 19.0714122,
+    "geo": "https://www.openstreetmap.org/node/1563441713",
+    "category": "bakery",
+    "note": "Хрустящие круассаны с щедрой начинкой. У фисташкового начинка ближе по текстуре к джему.",
+    "source": "https://www.vajbirodalom.hu/rakoczi",
+    "check": "Официальная страница филиала Rákóczi подтверждает адрес и ежедневную работу.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.vajbirodalom.hu/rakoczi",
+    "cid": "12560374883974787831",
+    "aliases": [
+      "Vaj",
+      "Вай"
+    ],
+    "tags": [
+      "круассан"
+    ],
+    "first": "2023-05-29",
+    "last": "2026-11-03",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1036,
+        "date": "2026-11-03",
+        "kind": "news"
+      },
+      {
+        "id": 476,
+        "date": "2023-05-29",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "919",
+    "name": "Grumpy Budapest",
+    "address": "1072 Budapest, Klauzál utca 34",
+    "district": 7,
+    "lat": 47.4992314,
+    "lon": 19.0649472,
+    "geo": "https://www.openstreetmap.org/node/6638654369",
+    "category": "brunch",
+    "note": "Автор вернулась бы за венгерскими творожными клёцками, похожими на сырники. В порции пять штук и много нежного сладкого крема. Эльзасский тарт фламбе тоже понравился, но меньше.",
+    "source": "https://grumpybudapest.hu/contact/",
+    "check": "Официальная контактная страница подтверждает адрес и расписание.",
+    "checkedAt": "2026-12-20",
+    "website": "https://grumpybudapest.hu/",
+    "cid": "13271565570813746103",
+    "aliases": [
+      "Grumpy Food Bar Coffee"
+    ],
+    "first": "2024-05-28",
+    "last": "2026-11-02",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1035,
+        "date": "2026-11-02",
+        "kind": "mention"
+      },
+      {
+        "id": 919,
+        "date": "2024-05-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1035",
+    "name": "Dorado Café",
+    "address": "1072 Budapest, Klauzál utca 35",
+    "district": 7,
+    "lat": 47.4993691,
+    "lon": 19.0650232,
+    "geo": "https://maps.app.goo.gl/UZNLeDDFbKhBXhPi9",
+    "category": "cafe",
+    "note": "Кофейня рядом с Klauzál tér. Автор хвалит кофе и описывает сытный за счёт хлеба завтрак с яйцами пашот в густом чесночном йогурте.",
+    "source": "https://www.filternotes.com/budapest/dorado-cafe",
+    "check": "Гид проверил кофейню на Klauzál utca 35 в ноябре и обновил карточку 5 декабря 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/dorado_cafe/",
+    "cid": "5800502766563965784",
+    "aliases": [
+      "Dorado"
+    ],
+    "tags": [
+      "завтраки",
+      "кофе"
+    ],
+    "first": "2026-11-02",
+    "last": "2026-11-02",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1035,
+        "date": "2026-11-02",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "723",
+    "name": "Caphe by Hai Nam",
+    "address": "1114 Budapest, Bartók Béla út 35",
+    "district": 11,
+    "lat": 47.4791373,
+    "lon": 19.0500852,
+    "geo": "https://www.openstreetmap.org/node/8152392061",
+    "category": "cafe",
+    "note": "В бань ми All In на хрустящей булочке два вида мяса, омлет и овощи. В следующем обзоре автор хвалит бань ми с курицей и бао-бургер на паровой булочке. Кофе можно попробовать по-вьетнамски, с фином и льдом.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/caphe-by-hai-nam",
+    "check": "У кафе есть карточка доставки с меню и адресом на Bartók Béla út.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "вьетнамская"
+    ],
+    "cid": "4680285991925850645",
+    "aliases": [
+      "Cà phê"
+    ],
+    "tags": [
+      "кофе"
+    ],
+    "first": "2023-11-23",
+    "last": "2026-10-29",
+    "reviews": 2,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1030,
+        "date": "2026-10-29",
+        "kind": "review"
+      },
+      {
+        "id": 723,
+        "date": "2023-11-23",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "986",
+    "name": "Mikrokosmos fagyizó",
+    "address": "1114 Budapest, Bartók Béla út 35",
+    "district": 11,
+    "lat": 47.4792269,
+    "lon": 19.0502226,
+    "geo": "https://www.openstreetmap.org/node/7001601460",
+    "category": "cafe",
+    "note": "Мороженое на проспекте Бартока Белы. В обзоре отмечены бергамот и чёрная смородина, есть варианты без сахара и без глютена.",
+    "source": "https://mikrokosmos.hu/hu",
+    "check": "Кафе открывается на сезон. Даты работы и текущие вкусы стоит уточнить перед прогулкой.",
+    "checkedAt": "2026-12-20",
+    "seasonal": true,
+    "website": "https://mikrokosmos.hu/hu",
+    "cid": "14412029938050849630",
+    "tags": [
+      "мороженое"
+    ],
+    "first": "2026-08-26",
+    "last": "2026-10-29",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1030,
+        "date": "2026-10-29",
+        "kind": "mention"
+      },
+      {
+        "id": 986,
+        "date": "2026-08-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1021",
+    "name": "Cabrio",
+    "address": "1052 Budapest, Vitkovics Mihály utca 3–5",
+    "district": 5,
+    "lat": 47.494809,
+    "lon": 19.0565058,
+    "geo": "https://maps.app.goo.gl/h4VNprg2547bvHgt7",
+    "category": "bar",
+    "note": "Винный бар и бистро с натуральными винами и сезонными небольшими блюдами. Автор заказал цезарь с радиккьо, пармезаном и анчоусами и куриные бёдра с острой хариссой. Меню меняется.",
+    "source": "https://guide.michelin.com/hu/en/central-hungary/budapest/restaurant/cabrio",
+    "check": "Гид Michelin подтверждает адрес и отмечает Cabrio как Bib Gourmand.",
+    "checkedAt": "2026-12-20",
+    "website": "https://cabriobudapest.hu/",
+    "cid": "17947436892141608730",
+    "tags": [
+      "вино"
+    ],
+    "first": "2026-10-26",
+    "last": "2026-10-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1021,
+        "date": "2026-10-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "601",
+    "name": "Forever Young. Вечно молодой",
+    "address": "1092 Budapest, Lónyay utca 23",
+    "district": 9,
+    "lat": 47.4849437,
+    "lon": 19.061824,
+    "geo": "https://maps.app.goo.gl/xnrJdVuckDem2YP3A",
+    "category": "cafe",
+    "note": "Сюда возвращались за мягким, в меру сладким «Наполеоном». Из домашней еды в обзорах отмечены пельмени, вареники и оливье. Шницель из бедра показался жирноватым. В кафе проводят квизы.",
+    "source": "https://www.meetup.com/budapest-psychology-community/events/317835817/",
+    "check": "В заведении по этому адресу объявлено мероприятие на 20 декабря 2026 года. Адрес совпадает с указанным в канале заведения.",
+    "checkedAt": "2026-12-20",
+    "website": "https://t.me/ForeverYoungBudapest",
+    "cuisines": [
+      "восточноевропейская"
+    ],
+    "cid": "9720504853789679008",
+    "aliases": [
+      "Forever Young",
+      "Вечно молодой"
+    ],
+    "tags": [
+      "пельмени"
+    ],
+    "first": "2023-09-04",
+    "last": "2026-10-05",
+    "reviews": 2,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1010,
+        "date": "2026-10-05",
+        "kind": "review"
+      },
+      {
+        "id": 878,
+        "date": "2024-03-21",
+        "kind": "mention"
+      },
+      {
+        "id": 601,
+        "date": "2023-09-04",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1007",
+    "name": "kv the coffee shop",
+    "address": "1088 Budapest, Vas utca 12",
+    "district": 8,
+    "lat": 47.4938584,
+    "lon": 19.0666785,
+    "geo": "https://www.openstreetmap.org/node/13168975663",
+    "category": "cafe",
+    "note": "Кофейня с сочным куриным рапом в стиле шаурмы, свежими овощами и умеренно пряным соусом. Автор также хвалит чеддер-бейгл и кофе.",
+    "source": "https://workandsip.com/budapest/kv-the-coffee-shop",
+    "check": "Каталог Work&Sip указывает адрес, расписание и официальную страницу кофейни.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/kv_thecoffeeshop/",
+    "cid": "16097908718428715035",
+    "aliases": [
+      "KV / VIII район"
+    ],
+    "tags": [
+      "кофе"
+    ],
+    "first": "2026-09-28",
+    "last": "2026-09-28",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1007,
+        "date": "2026-09-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "1004",
+    "name": "Gasztro Ház / Erzsébet körút",
+    "address": "1073 Budapest, Erzsébet körút 15",
+    "district": 7,
+    "lat": 47.4991831,
+    "lon": 19.0700354,
+    "geo": "https://www.openstreetmap.org/node/14006986164",
+    "category": "street",
+    "note": "Точка с лангошем и домашними на вкус куриными пельменями с маслом и сметаной. Также есть вареники, чебуреки и сырники, внутри тесно, снаружи стоят столики.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/gasztro-haz",
+    "check": "Ресторан зарегистрирован по этому адресу, у Wolt есть действующее меню.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "венгерская",
+      "восточноевропейская"
+    ],
+    "cid": "13110946429691457161",
+    "aliases": [
+      "Gasztro Haz Langos Budapest / Erzsébet körút"
+    ],
+    "tags": [
+      "лангош",
+      "пельмени"
+    ],
+    "first": "2026-09-24",
+    "last": "2026-09-24",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 1004,
+        "date": "2026-09-24",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "999",
+    "name": "Fleischer Restobar",
+    "address": "1065 Budapest, Nagymező utca 7",
+    "district": 6,
+    "lat": 47.5028587,
+    "lon": 19.0614508,
+    "geo": "https://maps.app.goo.gl/dbDmgs4pzHoC71Jk6",
+    "category": "restaurant",
+    "note": "Тартар с трюфельным майонезом на картофельном дранике и хороший выбор вина по бокалам, включая каву и креман. Подходит для бокала или ужина, есть дневное меню.",
+    "source": "https://www.fleischerrestobar.com/en/aboutus",
+    "check": "Официальный сайт подтверждает адрес и публикует контакты для бронирования.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.fleischerrestobar.com/en",
+    "cid": "8182654210097779502",
+    "tags": [
+      "вино"
+    ],
+    "first": "2026-08-10",
+    "last": "2026-09-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 999,
+        "date": "2026-09-21",
+        "kind": "review"
+      },
+      {
+        "id": 975,
+        "date": "2026-08-10",
+        "kind": "news"
+      }
+    ]
+  },
+  {
+    "id": "992",
+    "name": "GALAMB Vendéglátás",
+    "address": "1053 Budapest, Henszlmann Imre utca 9",
+    "district": 5,
+    "lat": 47.4918535,
+    "lon": 19.0603346,
+    "geo": "https://www.openstreetmap.org/node/10094997332",
+    "category": "restaurant",
+    "note": "Тихие столики на улице для кавы и закусок. Автор советует в жару страчателлу с ледяной крошкой из квашеных огурцов и укропом, а в свиной грудинке предупреждает об ощутимом жире.",
+    "source": "https://www.galambvendeglatas.hu/",
+    "check": "На официальном сайте размещены адрес, меню и бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.galambvendeglatas.hu/",
+    "cid": "14063276651634097053",
+    "aliases": [
+      "GALAMB"
+    ],
+    "tags": [
+      "вино"
+    ],
+    "first": "2026-09-09",
+    "last": "2026-09-09",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 992,
+        "date": "2026-09-09",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "991",
+    "name": "Matinée Coffeeshop",
+    "address": "1068 Budapest, Benczúr utca 2",
+    "district": 6,
+    "lat": 47.5092124,
+    "lon": 19.0707404,
+    "geo": "https://www.openstreetmap.org/node/3408686380",
+    "category": "cafe",
+    "note": "Одна из любимых кофеен автора за атмосферу и чизкейки. Качество кофе, по его наблюдениям, меняется.",
+    "source": "https://restaurantguru.com/Matinee-Budapest",
+    "check": "Карточка заведения на Benczúr utca содержит расписание и отзывы.",
+    "checkedAt": "2026-12-20",
+    "tags": [
+      "кофе"
+    ],
+    "first": "2026-09-04",
+    "last": "2026-09-04",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 991,
+        "date": "2026-09-04",
+        "kind": "review"
+      }
+    ],
+    "googlePlaceId": "ChIJvcZr7nDcQUcRiI8KfxjYy3Q"
+  },
+  {
+    "id": "991b",
+    "name": "Cube Coffee Bar",
+    "address": "1067 Budapest, Hunyadi tér 8",
+    "district": 6,
+    "lat": 47.5059237,
+    "lon": 19.0678293,
+    "geo": "https://www.openstreetmap.org/node/4836756822",
+    "category": "cafe",
+    "note": "Автор ценит стабильно хороший кофе и любит сидеть на жёлтых стульях на улице.",
+    "source": "https://cubecoffeebar.com/contact-us/",
+    "check": "Официальная страница указывает адрес напротив рынка Hunyadi tér.",
+    "checkedAt": "2026-12-20",
+    "website": "https://cubecoffeebar.com/",
+    "tags": [
+      "кофе"
+    ],
+    "first": "2026-09-04",
+    "last": "2026-09-04",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 991,
+        "date": "2026-09-04",
+        "kind": "review"
+      }
+    ],
+    "googlePlaceId": "ChIJE0d-0W_cQUcR26j0H2pi71M"
+  },
+  {
+    "id": "991c",
+    "name": "Coffeetuned",
+    "address": "1066 Budapest, Jókai utca 24",
+    "district": 6,
+    "lat": 47.507635,
+    "lon": 19.0585044,
+    "geo": "https://www.openstreetmap.org/node/7215628788",
+    "category": "cafe",
+    "note": "Автору нравятся атмосфера, выбор позиций в меню и возможность поговорить по-русски.",
+    "source": "https://extract.coffee/cafe/coffeetuned-budapest",
+    "check": "Профильный справочник подтверждает точку на Jókai utca 24, расписание сверено с Instagram кофейни в ноябре 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/coffeetuned/",
+    "first": "2026-09-04",
+    "last": "2026-09-04",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 991,
+        "date": "2026-09-04",
+        "kind": "review"
+      }
+    ],
+    "googlePlaceId": "ChIJoeCMX57dQUcRR6gUYzneb-A"
+  },
+  {
+    "id": "976",
+    "name": "GrillMánia Buda",
+    "address": "1111 Budapest, Bartók Béla út 6",
+    "district": 11,
+    "lat": 47.4826199,
+    "lon": 19.0529976,
+    "geo": "https://maps.app.goo.gl/7MPBeN19GtY4PYG57",
+    "category": "restaurant",
+    "note": "Балканский гриль с шашлыком, стейками и шопским салатом. Любимое блюдо автора — филе куриного бедра с картофелем фри. У рибая иногда ошибаются со степенью прожарки.",
+    "source": "https://grillmania.hu/buda/",
+    "check": "У будинского филиала есть официальная страница с адресом и бронированием.",
+    "checkedAt": "2026-12-20",
+    "website": "https://grillmania.hu/buda/",
+    "cuisines": [
+      "балканская"
+    ],
+    "cid": "13083070124389068214",
+    "aliases": [
+      "Grillmánia / Буда"
+    ],
+    "first": "2026-08-11",
+    "last": "2026-08-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 986,
+        "date": "2026-08-26",
+        "kind": "mention"
+      },
+      {
+        "id": 981,
+        "date": "2026-08-14",
+        "kind": "mention"
+      },
+      {
+        "id": 976,
+        "date": "2026-08-11",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "981",
+    "name": "Yugo Resto-Bar",
+    "address": "1088 Budapest, Bródy Sándor utca 13",
+    "district": 8,
+    "lat": 47.4926367,
+    "lon": 19.0658632,
+    "geo": "https://maps.app.goo.gl/UptPhmUGQ83xbxon8",
+    "category": "restaurant",
+    "note": "Дневное меню с наваристым пряным гуляшом и плескавицей с картошкой, луком и айваром. Есть терраса, сервисный сбор начисляется сверх цены меню.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/yugo-resto-bar-pest",
+    "check": "Wolt подтверждает адрес и меню филиала в Пеште.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "балканская"
+    ],
+    "cid": "14363745688652184919",
+    "first": "2026-08-14",
+    "last": "2026-08-14",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 981,
+        "date": "2026-08-14",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "971",
+    "name": "Fuego",
+    "address": "1075 Budapest, Kazinczy utca 3/B",
+    "district": 7,
+    "lat": 47.4962951,
+    "lon": 19.0640761,
+    "geo": "https://www.openstreetmap.org/node/4040565094",
+    "category": "restaurant",
+    "note": "Автор советует целую курицу на гриле с сочным мясом, хрустящей кожицей и специями. В качестве дополнения рекомендует айоли, также есть картофель и салаты.",
+    "source": "https://www.fuegobp.hu/en/contact",
+    "check": "У ресторана действуют сайт, меню и бронирование по адресу на Kazinczy utca.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.fuegobp.hu/",
+    "first": "2026-08-06",
+    "last": "2026-08-06",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 971,
+        "date": "2026-08-06",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "963",
+    "name": "IDE Pizza Pozsonyi",
+    "address": "1137 Budapest, Pozsonyi út 22",
+    "district": 13,
+    "lat": 47.5165181,
+    "lon": 19.0501234,
+    "geo": "https://www.openstreetmap.org/node/7215120385",
+    "category": "street",
+    "note": "Римскую пиццу IDE с хрустящей корочкой, воздушной серединой и щедрой начинкой удобно брать по кусочку с собой. После закрытия старой точки автор направляет за ней на Pozsonyi út.",
+    "source": "https://www.gault-millau.hu/hu/ide-pizza-pozsonyi",
+    "check": "В путеводителе Gault&Millau точка на Pozsonyi út называется IDE Pizza. Старый адрес на Arany János utca закрыт.",
+    "checkedAt": "2026-12-20",
+    "website": "https://linktr.ee/idepizza",
+    "cuisines": [
+      "итальянская"
+    ],
+    "aliases": [
+      "IDE Pizza"
+    ],
+    "tags": [
+      "пицца"
+    ],
+    "first": "2025-07-23",
+    "last": "2025-07-23",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 963,
+        "date": "2025-07-23",
+        "kind": "mention"
+      }
+    ]
+  },
+  {
+    "id": "961",
+    "name": "Habozó",
+    "address": "1137 Budapest, Pozsonyi út 11",
+    "district": 13,
+    "lat": 47.5150046,
+    "lon": 19.0493833,
+    "geo": "https://maps.app.goo.gl/vAMZA4dwPyPtXQ7L8",
+    "category": "bar",
+    "note": "Винный магазин со столиками и игристым по бокалам. От просекко и венгерского пежгё до менее привычных вариантов из Словении. Автор также отмечает радушие владельцев.",
+    "source": "https://www.bars10.com/HU/Budapest/190360117490486/Haboz%C3%B3",
+    "check": "В ноябре 2026 года бар публиковал приглашение посетить точку по этому адресу.",
+    "checkedAt": "2026-12-20",
+    "cid": "8139466118240620556",
+    "tags": [
+      "вино"
+    ],
+    "first": "2025-07-18",
+    "last": "2025-07-18",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 961,
+        "date": "2025-07-18",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "961b",
+    "name": "Pizzi Pozsonyi",
+    "address": "1137 Budapest, Pozsonyi út 11",
+    "district": 13,
+    "lat": 47.5149417,
+    "lon": 19.0493435,
+    "geo": "https://www.openstreetmap.org/node/8905106983",
+    "category": "street",
+    "note": "Автор советует взять кусок горячей пиццы к бокалу игристого в соседнем Habozó.",
+    "source": "https://pizzi.hu/",
+    "check": "На сайте подтверждён филиал Pizzi по адресу соседнего Habozó. В GastroGuide филиал упомянут в декабре 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://pizzi.hu/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "aliases": [
+      "Pizzi"
+    ],
+    "tags": [
+      "вино",
+      "пицца"
+    ],
+    "first": "2025-07-18",
+    "last": "2025-07-18",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 961,
+        "date": "2025-07-18",
+        "kind": "mention"
+      }
+    ]
+  },
+  {
+    "id": "941",
+    "name": "Komachi Bistro",
+    "address": "1073 Budapest, Kertész utca 33",
+    "district": 7,
+    "lat": 47.5014263,
+    "lon": 19.0659886,
+    "geo": "https://www.openstreetmap.org/node/1919595433",
+    "category": "restaurant",
+    "note": "В наборе Komachi Szett подают тонкацу карри, рамен и салат. Основные порции ощутимо больше, чем можно ожидать от обозначения «мини». Автору понравилось, как постепенно раскрывался вкус.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/komachi-bistro",
+    "check": "Карточка Wolt содержит точный адрес с индексом 1073 и меню.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.facebook.com/komachibistro/",
+    "cuisines": [
+      "японская"
+    ],
+    "cid": "2359434971711928575",
+    "aliases": [
+      "Комачи"
+    ],
+    "tags": [
+      "рамен"
+    ],
+    "first": "2024-07-01",
+    "last": "2024-07-01",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 941,
+        "date": "2024-07-01",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "927",
+    "name": "LuLu Budapest",
+    "address": "1027 Budapest, Csalogány utca 55",
+    "district": 2,
+    "lat": 47.5082228,
+    "lon": 19.028035,
+    "geo": "https://www.openstreetmap.org/node/11521736609",
+    "category": "brunch",
+    "note": "Лёгкий зелёный смузи-боул с воздушным муссом из авокадо, шпината и спирулины и домашней гранолой. Автор хвалит гранолу и быстрое обслуживание, отмечает террасу.",
+    "source": "https://www.lulubudapest.hu/",
+    "check": "Официальный сайт и Wolt подтверждают адрес и действующий бранч.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.lulubudapest.hu/",
+    "cid": "14472021360343389299",
+    "first": "2024-06-11",
+    "last": "2024-06-11",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 927,
+        "date": "2024-06-11",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "911",
+    "name": "Hentes falatozója",
+    "address": "1068 Budapest, Szondi utca 94",
+    "district": 6,
+    "lat": 47.5152455,
+    "lon": 19.0727865,
+    "geo": "https://www.openstreetmap.org/node/9174473418",
+    "category": "street",
+    "note": "Столовая рядом с площадью Героев с готовой венгерской едой. Автор выделяет щедрую порцию паровых нокедли с нежным тушёным мясом и советует колбаску с булочкой, горчицей и соленьями для быстрого перекуса.",
+    "source": "https://hentesfalatozo.hu/kapcsolat/",
+    "check": "На официальном сайте указаны Szondi utca 94 и расписание работы.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://hentesfalatozo.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "5271842504712865028",
+    "aliases": [
+      "Hentes falatozója / Butcher's diner"
+    ],
+    "first": "2024-05-22",
+    "last": "2024-05-22",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 911,
+        "date": "2024-05-22",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "776",
+    "name": "KPUB",
+    "address": "1074 Budapest, Dohány utca 28",
+    "district": 7,
+    "lat": 47.4958621,
+    "lon": 19.0639147,
+    "geo": "https://www.openstreetmap.org/node/11977889363",
+    "category": "street",
+    "note": "Шумное кафе для компании с хорошим пибимпапом, говяжьим фаршем и ароматным соусом. Токпокки показались слишком сладкими, панчанов нет.",
+    "source": "https://hungaryunlocked.com/korean-food-budapest/",
+    "check": "В свежем обзоре корейских заведений подтверждены адрес и меню. Есть карточка доставки на Wolt.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "6532781831712167271",
+    "first": "2024-01-18",
+    "last": "2024-05-20",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 903,
+        "date": "2024-05-20",
+        "kind": "mention"
+      },
+      {
+        "id": 776,
+        "date": "2024-01-18",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "903",
+    "name": "서울포차 Seoul Pocha",
+    "address": "1072 Budapest, Akácfa utca 20",
+    "district": 7,
+    "lat": 47.4986367,
+    "lon": 19.0673071,
+    "geo": "https://www.openstreetmap.org/node/14216149644",
+    "category": "restaurant",
+    "note": "Автор рекомендует щедрую порцию токпокки с острым несладким соусом и мясной кимчи-ччигэ, который доваривают на плитке прямо за столом. Пибимпап с тартаром тоже понравился, хотя рис был прохладным.",
+    "source": "https://azsiaikalauz.hu/etterem/seoul-pocha/",
+    "check": "Профильный венгерский каталог подтверждает адрес, Restaurant Guru указывает часы вечерней работы.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "12118486467729728484",
+    "first": "2024-05-20",
+    "last": "2024-05-20",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 903,
+        "date": "2024-05-20",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "420",
+    "name": "Hari Kebab / István utca",
+    "address": "1078 Budapest, István utca 6",
+    "district": 7,
+    "lat": 47.5041632,
+    "lon": 19.0799996,
+    "geo": "https://www.openstreetmap.org/node/4847952626",
+    "category": "street",
+    "note": "Куриный донер с овощами, фетой, баклажанами и хрустящим луком. Соуса кладут щедро. Прессованная говядина автору не понравилась. В опросе подписчиков эта точка заняла первое место.",
+    "source": "https://harikebab.hu/_ettermek/hari-istvan-utca/",
+    "check": "Сайт сети выделяет этот филиал отдельной страницей с адресом и режимом работы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://harikebab.hu/",
+    "cuisines": [
+      "турецкая"
+    ],
+    "cid": "2017148304387179673",
+    "aliases": [
+      "Hari Kebab"
+    ],
+    "first": "2023-05-10",
+    "last": "2024-05-06",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 897,
+        "date": "2024-05-06",
+        "kind": "mention"
+      },
+      {
+        "id": 849,
+        "date": "2024-03-13",
+        "kind": "review"
+      },
+      {
+        "id": 420,
+        "date": "2023-05-10",
+        "kind": "poll"
+      }
+    ]
+  },
+  {
+    "id": "897",
+    "name": "Eggdrop Project",
+    "address": "1052 Budapest, Fehér Hajó utca 5",
+    "district": 5,
+    "lat": 47.4961619,
+    "lon": 19.0535251,
+    "geo": "https://www.openstreetmap.org/node/13121077201",
+    "category": "brunch",
+    "note": "Сытные сэндвичи на мягкой, слегка хрустящей бриоши. Вариант с бульгоги автор хвалит за сочное ароматное мясо, Avo Lover за соусы и авокадо.",
+    "source": "https://eggdropproject.hu/",
+    "check": "Официальный сайт подтверждает текущий адрес Fehér Hajó utca 5. В исходной публикации указан прежний адрес в Onyx Hotel.",
+    "checkedAt": "2026-12-20",
+    "website": "https://eggdropproject.hu/",
+    "cuisines": [
+      "корейская"
+    ],
+    "tags": [
+      "сэндвич"
+    ],
+    "first": "2024-05-06",
+    "last": "2024-05-06",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 897,
+        "date": "2024-05-06",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "888",
+    "name": "Cooked By You",
+    "address": "1066 Budapest, Jókai utca 23",
+    "district": 6,
+    "lat": 47.5083737,
+    "lon": 19.0585263,
+    "geo": "https://www.openstreetmap.org/node/7072411921",
+    "category": "street",
+    "note": "В раменной самообслуживания вы выбираете лапшу и топпинги, а аппарат отмерит воду и засечёт время варки. Автор отмечает широкий выбор рамена и вкусный бабл-ти.",
+    "source": "https://www.foodora.hu/en/restaurant/e1ai/cooked-by-you",
+    "check": "Foodora публикует меню и режим доставки на Jókai utca 23. Отметка у входа в здание с двойным адресом Jókai utca 23 и Teréz körút 50.",
+    "checkedAt": "2026-12-20",
+    "precision": "building",
+    "website": "https://www.instagram.com/cookedbyu/",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "1191835602457802061",
+    "tags": [
+      "рамен"
+    ],
+    "first": "2024-04-28",
+    "last": "2024-04-28",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 888,
+        "date": "2024-04-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "878",
+    "name": "La Sera Cafe",
+    "address": "1062 Budapest, Andrássy út 76",
+    "district": 6,
+    "lat": 47.5083914,
+    "lon": 19.0676115,
+    "geo": "https://www.openstreetmap.org/node/3448674393",
+    "category": "cafe",
+    "note": "На проспекте Андраши автор советует турецкие лепёшки гёзлеме. Их готовят утром и разогревают при заказе. Есть пахлава, в кафе обслуживают на русском.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/la-sera-cafe",
+    "check": "У Wolt действует меню по адресу, свежая карточка Restaurant Guru подтверждает кофейню.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "турецкая"
+    ],
+    "cid": "8833940478339400077",
+    "first": "2024-03-21",
+    "last": "2024-03-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 878,
+        "date": "2024-03-21",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "868",
+    "name": "Costes Downtown",
+    "address": "1051 Budapest, Vigyázó Ferenc utca 5",
+    "district": 5,
+    "lat": 47.501022,
+    "lon": 19.0483225,
+    "geo": "https://www.openstreetmap.org/node/4050192367",
+    "category": "restaurant",
+    "note": "Дегустационное меню с подробным рассказом о подаче. Автор выделяет севиче и стейк Angus с сочетанием соусов, а картофельные клёцки дёдёлле предлагает пропустить.",
+    "source": "https://www.sevenrooms.com/experiences/costesdowntown/tasting-menu-4854647979999232?tracking=popup",
+    "check": "Система бронирования подтверждает дегустационное меню в ресторане по этому адресу.",
+    "checkedAt": "2026-12-20",
+    "website": "https://costesdowntown.hu/",
+    "cuisines": [
+      "фьюжн"
+    ],
+    "cid": "15171952553111102578",
+    "first": "2024-03-19",
+    "last": "2024-03-19",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 868,
+        "date": "2024-03-19",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "260",
+    "name": "Deszka Budapest",
+    "address": "1053 Budapest, Veres Pálné utca 31",
+    "district": 5,
+    "lat": 47.4888521,
+    "lon": 19.0578663,
+    "geo": "https://www.openstreetmap.org/node/10064097053",
+    "category": "brunch",
+    "note": "Яйца бенедикт на сырной булочке с воздушным соусом и ветчиной отдельно. Автору понравился мягкий латте. Кафе маленькое, при полной посадке тише на втором этаже.",
+    "source": "https://www.findglocal.com/HU/Budapest/109847938430211/Deszka-Budapest",
+    "check": "У точки на Veres Pálné utca есть анонс ужина на 23 ноября 2026 года. Сообщение о закрытии We Love Budapest относится к Deszka Presszó на Sas utca.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/deszkabp/",
+    "cid": "6044637254940180204",
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2023-03-06",
+    "last": "2024-03-16",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 858,
+        "date": "2024-03-16",
+        "kind": "mention"
+      },
+      {
+        "id": 260,
+        "date": "2023-03-06",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "858",
+    "name": "DoubleShot Brunch & Coffee",
+    "address": "1053 Budapest, Veres Pálné utca 33",
+    "district": 5,
+    "lat": 47.4886365,
+    "lon": 19.0580546,
+    "geo": "https://directindex.org/r/doubleshot.hu",
+    "category": "brunch",
+    "note": "Большие порции классического бенедикта с удачным голландезом и тоста с ароматными грибами. Автор советует апельсиновый фреш, лимонад показался безвкусным.",
+    "source": "https://doubleshot.hu/",
+    "check": "На официальном сайте указан филиал на Veres Pálné utca и контакты для бронирования.",
+    "checkedAt": "2026-12-20",
+    "website": "https://doubleshot.hu/",
+    "cid": "7585182531347336322",
+    "aliases": [
+      "DoubleShot Coffee&Brunch"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2024-03-16",
+    "last": "2024-03-16",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 858,
+        "date": "2024-03-16",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "752",
+    "name": "Édesmindegy Desszertbár",
+    "address": "1137 Budapest, Pozsonyi út 16",
+    "district": 13,
+    "lat": 47.5156999,
+    "lon": 19.0495112,
+    "geo": "https://www.openstreetmap.org/node/4509556023",
+    "category": "bakery",
+    "note": "Паровые булочки gőzgombóc с большим количеством заварного крема. Автору особенно понравился крем в рождественском варианте с яблоком, солёной карамелью и корицей. Столик лучше бронировать.",
+    "source": "https://edesmindegy.hu/",
+    "check": "Официальный сайт указывает адрес десертного бара и режим работы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://edesmindegy.hu/",
+    "cid": "822674120333110891",
+    "aliases": [
+      "Édesmindegy"
+    ],
+    "first": "2023-12-21",
+    "last": "2024-02-28",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 821,
+        "date": "2024-02-28",
+        "kind": "mention"
+      },
+      {
+        "id": 752,
+        "date": "2023-12-21",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "821",
+    "name": "Szaletly Vendéglő és Kert",
+    "address": "1146 Budapest, Stefánia út 93",
+    "district": 14,
+    "lat": 47.5088567,
+    "lon": 19.0948273,
+    "geo": "https://www.openstreetmap.org/node/1774678471",
+    "category": "restaurant",
+    "note": "Современная венгерская кухня рядом с парком Лигет. Автор особенно рекомендует грибно-картофельные клёцки со шпинатным песто и муссом из белых грибов, томлёную свинину и воздушную паровую булочку с ванильным кремом.",
+    "source": "https://szaletly.hu/kapcsolat",
+    "check": "Официальный сайт подтверждает адрес в Zugló, контакты и бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://szaletly.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "17162366775470784500",
+    "aliases": [
+      "Szaletly",
+      "Салетли"
+    ],
+    "first": "2024-02-28",
+    "last": "2024-02-28",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 821,
+        "date": "2024-02-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "814",
+    "name": "Fellini Római Kultúrbisztró",
+    "address": "1039 Budapest, Kossuth Lajos üdülőpart 5",
+    "district": 3,
+    "lat": 47.5770148,
+    "lon": 19.0659789,
+    "geo": "https://www.openstreetmap.org/node/4287648578",
+    "category": "bar",
+    "note": "Тихий бар с декором старого передвижного цирка, лежаками и кино на свежем воздухе в тёплый сезон. Автору понравился капучино, кухню в день визита попробовать не удалось.",
+    "source": "https://3.kerulet.ittlakunk.hu/holmi/vendeglatas/fellini-romai-kulturbisztro",
+    "check": "Районный справочник подтверждает летний режим работы и адрес на берегу Дуная. Time Out включил бар в подборку летних кинотеатров 2026 года.",
+    "checkedAt": "2026-12-20",
+    "seasonal": true,
+    "website": "https://www.facebook.com/FelliniRomaiKulturbisztro/",
+    "cid": "2888367052130763669",
+    "aliases": [
+      "Fellini Culture Pub"
+    ],
+    "first": "2024-02-10",
+    "last": "2024-02-10",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 814,
+        "date": "2024-02-10",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "801",
+    "name": "Dehraduna Dumplings",
+    "address": "1077 Budapest, Wesselényi utca 54",
+    "district": 7,
+    "lat": 47.5015992,
+    "lon": 19.0701433,
+    "geo": "https://www.openstreetmap.org/way/258731375",
+    "category": "street",
+    "note": "Дамплинги на пару и жареные, в том числе с паниром, курицей и свининой. Автору понравились ассорти Fried Platter средней обжарки и Gravy в кунжутно-имбирном соусе. Острые соусы действительно острые.",
+    "source": "https://www.foodora.hu/restaurant/fybs/dehraduna-dumplings",
+    "check": "Карточка Foodora содержит меню, расписание и отзывы 2026 года по адресу Wesselényi utca 54. Координаты относятся к зданию по указанному адресу.",
+    "checkedAt": "2026-12-20",
+    "precision": "building",
+    "price": "budget",
+    "website": "https://www.instagram.com/dd_dumplings/",
+    "cuisines": [
+      "индо-китайская"
+    ],
+    "cid": "15462197620058217396",
+    "first": "2024-02-05",
+    "last": "2024-02-05",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 801,
+        "date": "2024-02-05",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "795",
+    "name": "Meron / Arany János",
+    "address": "1051 Budapest, Podmaniczky Frigyes tér 3",
+    "district": 5,
+    "lat": 47.5029031,
+    "lon": 19.0539371,
+    "geo": "https://www.openstreetmap.org/node/11835959453",
+    "category": "brunch",
+    "note": "Большая порция бенедикта на запечённом батате с удачными яйцами пашот. Автор оценила завтрак на 8,5 из 10, хотя ждала его 40 минут и отметила духоту в зале.",
+    "source": "https://restaurantguru.com/Meron-Budapest-Budapest",
+    "check": "Карточка точки на Podmaniczky Frigyes tér 3 обновлена в ноябре 2026 года, филиал есть на официальном сайте.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.meron.coffee/budapest/",
+    "cid": "10489644318328430837",
+    "aliases": [
+      "Meron"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2024-01-26",
+    "last": "2024-01-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 795,
+        "date": "2024-01-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "784",
+    "name": "Vapiano Budapest Westend",
+    "address": "1062 Budapest, Váci út 1–3",
+    "district": 6,
+    "lat": 47.5135754,
+    "lon": 19.0588627,
+    "geo": "https://www.openstreetmap.org/node/12535851232",
+    "category": "restaurant",
+    "note": "Автор выделяет ароматную пасту с грибами в нежном соусе. Пицца показалась обычной, прошлые визиты были менее удачными.",
+    "source": "https://vapiano.hu/en/restaurant/vapiano-budapest-westend/",
+    "check": "На сайте сети подтверждён филиал в Westend, опубликованы часы работы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://vapiano.hu/en/restaurant/vapiano-budapest-westend/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "6847628201662262915",
+    "aliases": [
+      "Vapiano Westend"
+    ],
+    "tags": [
+      "пицца"
+    ],
+    "first": "2024-01-23",
+    "last": "2024-01-23",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 784,
+        "date": "2024-01-23",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "768",
+    "name": "Gastronomia da Nandin",
+    "address": "1071 Budapest, Damjanich utca 45",
+    "district": 7,
+    "lat": 47.5087972,
+    "lon": 19.0813981,
+    "geo": "https://www.openstreetmap.org/node/3516226546",
+    "category": "shop",
+    "note": "Итальянские сыры и прошутто на развес, из которых можно собрать антипасти к бокалу вина. Есть места на втором этаже и на улице. Автор советует сверять вес нарезки с заказом.",
+    "source": "https://www.findglocal.com/HU/Budapest/1617017341933362/Gastronomia-da-Nandin-1859",
+    "check": "В публикациях магазина за 2026 год указан Damjanich utca 45, тот же адрес публикует действующий каталог Restaurant Guru.",
+    "checkedAt": "2026-12-20",
+    "precision": "building",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "13977916008353627769",
+    "tags": [
+      "вино"
+    ],
+    "first": "2024-01-11",
+    "last": "2024-01-11",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 768,
+        "date": "2024-01-11",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "243",
+    "name": "WAFU Ramen Izakaya",
+    "address": "1075 Budapest, Kazinczy utca 3",
+    "district": 7,
+    "lat": 47.4961569,
+    "lon": 19.064139,
+    "geo": "https://www.openstreetmap.org/node/7728654585",
+    "category": "restaurant",
+    "note": "Любимая раменная автора с наваристыми spicy miso и дан-дан. Порции крупные, без брони обычно очередь. Курица карааге показалась заурядной.",
+    "source": "https://www.wafujp.com/work",
+    "check": "На официальном сайте WAFU Ramen Izakaya на Kazinczy utca 3 указан отдельной точкой. Независимая карточка Corner обновлена 19 декабря 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.wafujp.com/work",
+    "cuisines": [
+      "японская"
+    ],
+    "cid": "17499293771703093000",
+    "aliases": [
+      "Wafu",
+      "Вафу"
+    ],
+    "tags": [
+      "рамен",
+      "раменная",
+      "лапша"
+    ],
+    "first": "2023-01-19",
+    "last": "2023-12-08",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 741,
+        "date": "2023-12-08",
+        "kind": "mention"
+      },
+      {
+        "id": 243,
+        "date": "2023-01-19",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "741",
+    "name": "Ton-Ichi Ramen",
+    "address": "1051 Budapest, Október 6. utca 21",
+    "district": 5,
+    "lat": 47.50248,
+    "lon": 19.0507391,
+    "geo": "https://www.openstreetmap.org/node/2702294690",
+    "category": "restaurant",
+    "note": "Тонкоцу, рамен с чёрным чесноком и сёю с очень наваристым жирным бульоном, большим количеством лапши и добавок. Порции крупные, на вечер автор советует бронировать столик.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/ton-ichi",
+    "check": "Wolt указывает адрес, меню и часы доставки, Time Out подтверждает этот же ресторан.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "японская"
+    ],
+    "cid": "17241052429053836752",
+    "tags": [
+      "рамен"
+    ],
+    "first": "2023-12-08",
+    "last": "2023-12-08",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 741,
+        "date": "2023-12-08",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "692",
+    "name": "Madame Pho",
+    "address": "1082 Budapest, Corvin sétány 5",
+    "district": 8,
+    "lat": 47.4856595,
+    "lon": 19.0772201,
+    "geo": "https://www.openstreetmap.org/node/3444792689",
+    "category": "restaurant",
+    "note": "Особенно хорош холодный вьетнамский кофе со сгущёнкой, карамельными нотами и горчинкой. Спринг-роллы большие и горячие, а фо с курицей и креветки показались автору обычными.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/madame-pho",
+    "check": "Wolt указывает адрес на Corvin sétány и публикует меню доставки.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "вьетнамская"
+    ],
+    "cid": "5223267950286646423",
+    "aliases": [
+      "Madame Pho / Corvin"
+    ],
+    "tags": [
+      "кофе"
+    ],
+    "first": "2023-11-09",
+    "last": "2023-11-23",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 723,
+        "date": "2023-11-23",
+        "kind": "mention"
+      },
+      {
+        "id": 692,
+        "date": "2023-11-09",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "267",
+    "name": "Mongolian Yurt Étterem",
+    "address": "1085 Budapest, József körút 63",
+    "district": 8,
+    "lat": 47.4885214,
+    "lon": 19.0702518,
+    "geo": "https://www.openstreetmap.org/node/2322910593",
+    "category": "restaurant",
+    "note": "За буузами с тонким тестом и мясным бульоном, сочными хушуурами и супом банштай шол с пельменями. В первом обзоре автор советует делить большую порцию цуйвана с овощами на двоих.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/mongolian-yurt-etterem",
+    "check": "Wolt публикует меню и адрес ресторана на József körút.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "монгольская"
+    ],
+    "cid": "11636982849348508660",
+    "aliases": [
+      "Mongolian Yurt Restaurant"
+    ],
+    "tags": [
+      "пельмени",
+      "супы"
+    ],
+    "first": "2023-03-09",
+    "last": "2023-11-06",
+    "reviews": 2,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 681,
+        "date": "2023-11-06",
+        "kind": "review"
+      },
+      {
+        "id": 267,
+        "date": "2023-03-09",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "648",
+    "name": "Gundel Cafe Patisserie Restaurant",
+    "address": "1146 Budapest, Gundel Károly út 4",
+    "district": 14,
+    "lat": 47.5174338,
+    "lon": 19.0771048,
+    "geo": "https://www.openstreetmap.org/way/25227262",
+    "category": "restaurant",
+    "note": "Классический венгерский ресторан со скрипачами и историческим интерьером. Автор выделяет гусиную печень, куриную грудку и творожный десерт Ракоци.",
+    "source": "https://gundel.hu/en/table-reservation/",
+    "check": "Официальная страница бронирования подтверждает адрес ресторана и сезонную работу сада.",
+    "checkedAt": "2026-12-20",
+    "website": "https://gundel.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "11589235355405947662",
+    "aliases": [
+      "Гундель"
+    ],
+    "tags": [
+      "десерты"
+    ],
+    "first": "2023-10-11",
+    "last": "2023-10-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 671,
+        "date": "2023-10-26",
+        "kind": "mention"
+      },
+      {
+        "id": 648,
+        "date": "2023-10-11",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "666",
+    "name": "Fågel & Artizán • To Go",
+    "address": "1054 Budapest, Hold utca 3",
+    "district": 5,
+    "lat": 47.5038502,
+    "lon": 19.0528655,
+    "geo": "https://www.openstreetmap.org/node/10017007846",
+    "category": "brunch",
+    "note": "Завтрак с кашей-конструктором и готовыми сочетаниями дня. Автору понравилась воздушная тыквенная каша с орехами, пряным соусом и кокосовыми сливками, а также капучино.",
+    "source": "https://artizan.hu/lokaciok/fagel-by-artizan/",
+    "check": "В 2026 году точка перешла на формат To Go с кашами и деликатесами под новым названием.",
+    "checkedAt": "2026-12-20",
+    "website": "https://artizan.hu/lokaciok/fagel-by-artizan/",
+    "cid": "12564302099139442260",
+    "aliases": [
+      "Fågel by Artizán"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2023-10-24",
+    "last": "2023-10-24",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 666,
+        "date": "2023-10-24",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "658",
+    "name": "HANASUSHI",
+    "address": "1065 Budapest, Nagymező utca 28",
+    "district": 6,
+    "lat": 47.5040743,
+    "lon": 19.0592336,
+    "geo": "https://www.openstreetmap.org/node/11101391768",
+    "category": "restaurant",
+    "note": "Суши и роллы с качественным лососем, по оценке автора. Филадельфию здесь делают с авокадо и креветками, остальные роллы получили умеренную оценку.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/hanasushii",
+    "check": "Wolt публикует меню и режим доставки. Дом 28 также подтверждён карточкой Tripadvisor.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "паназиатская"
+    ],
+    "cid": "11116846298942580231",
+    "first": "2023-10-17",
+    "last": "2023-10-17",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 658,
+        "date": "2023-10-17",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "413",
+    "name": "Circo Pizza",
+    "address": "1065 Budapest, Hajós utca 21",
+    "district": 6,
+    "lat": 47.5036348,
+    "lon": 19.0579482,
+    "geo": "https://www.openstreetmap.org/node/11380026469",
+    "category": "restaurant",
+    "note": "Неаполитанская пицца с воздушным тестом, хрустящим бортом и обильной начинкой. Капричозу быстро принесли, одной хватило на двоих.",
+    "source": "https://reservours.com/circopizza/tablereservation/en",
+    "check": "Доступна фирменная форма бронирования Circo Pizza.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "1337332530579134240",
+    "tags": [
+      "пицца"
+    ],
+    "first": "2023-05-08",
+    "last": "2023-09-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 643,
+        "date": "2023-09-21",
+        "kind": "mention"
+      },
+      {
+        "id": 413,
+        "date": "2023-05-08",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "643",
+    "name": "MANU+",
+    "address": "1053 Budapest, Vámház körút 8",
+    "district": 5,
+    "lat": 47.4879566,
+    "lon": 19.0589481,
+    "geo": "https://www.openstreetmap.org/node/3337029883",
+    "category": "restaurant",
+    "note": "Автор рекомендует пиццу с мортаделлой и фисташками. Пышное тесто с хрустящей корочкой, сочная начинка и широкий выбор белых пицц. Вечерняя очередь движется быстро.",
+    "source": "https://welovebudapest.com/hely/manu/",
+    "check": "We Love Budapest подтверждает переезд с Múzeum körút на Vámház körút в феврале 2024 года. Новый адрес указан и на официальном сайте.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://pizzamanufaktura.hu/contact.html",
+    "cuisines": [
+      "итальянская"
+    ],
+    "tags": [
+      "пицца"
+    ],
+    "first": "2023-09-21",
+    "last": "2023-09-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 643,
+        "date": "2023-09-21",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "643c",
+    "name": "Belli di Mamma",
+    "address": "1072 Budapest, Akácfa utca 45",
+    "district": 7,
+    "lat": 47.5001941,
+    "lon": 19.0657507,
+    "geo": "https://www.openstreetmap.org/node/7215181786",
+    "category": "restaurant",
+    "note": "В сравнении неаполитанской пиццы автору больше понравился насыщенный вкус в Belli di Mamma, чем в MANU+. За него в день обзора приходилось платить заметно больше.",
+    "source": "https://www.bellidimamma.hu/home/index.html",
+    "check": "На официальном сайте опубликованы адрес, меню и бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.bellidimamma.hu/home/index.html",
+    "cuisines": [
+      "итальянская"
+    ],
+    "tags": [
+      "пицца"
+    ],
+    "first": "2023-09-21",
+    "last": "2023-09-21",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 643,
+        "date": "2023-09-21",
+        "kind": "mention"
+      }
+    ]
+  },
+  {
+    "id": "643d",
+    "name": "IGEN Pizza",
+    "address": "1027 Budapest, Margit körút 60",
+    "district": 2,
+    "lat": 47.5101075,
+    "lon": 19.0300545,
+    "geo": "https://www.openstreetmap.org/node/2393715884",
+    "category": "restaurant",
+    "note": "Автор советует IGEN тем, кто готов доплатить за более насыщенный вкус пиццы. В подборке её сравнивают с более доступной MANU+.",
+    "source": "https://www.igenpizza.hu/",
+    "check": "На сайте пиццерии есть меню, адрес и часы именно на Margit körút.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.igenpizza.hu/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "aliases": [
+      "Igen"
+    ],
+    "tags": [
+      "пицца"
+    ],
+    "first": "2023-09-21",
+    "last": "2023-09-21",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 643,
+        "date": "2023-09-21",
+        "kind": "mention"
+      }
+    ]
+  },
+  {
+    "id": "626",
+    "name": "The Magic 2",
+    "address": "1065 Budapest, Nagymező utca 45",
+    "district": 6,
+    "lat": 47.5062735,
+    "lon": 19.056403,
+    "geo": "https://www.openstreetmap.org/node/12058793011",
+    "category": "brunch",
+    "note": "Сытные бранчи весь день в интерьере с волшебными портретами, мётлами и дымящимися котлами. Автор отмечает в первую очередь атмосферу, а из блюд пробовала Book of Charms и яйца бенедикт.",
+    "source": "https://themagic2.hu/kapcsolat/",
+    "check": "Сайт второй точки и сервис бронирования подтверждают действующий филиал.",
+    "checkedAt": "2026-12-20",
+    "website": "https://themagic2.hu/en/",
+    "cid": "8644394117110154740",
+    "aliases": [
+      "The Magic Budapest 2 / Nagymező utca"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2023-09-13",
+    "last": "2023-09-13",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 626,
+        "date": "2023-09-13",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "611",
+    "name": "Blueberry Brunch",
+    "address": "1051 Budapest, Hercegprímás utca 17",
+    "district": 5,
+    "lat": 47.5024942,
+    "lon": 19.052867,
+    "geo": "https://www.openstreetmap.org/node/5599339388",
+    "category": "brunch",
+    "note": "Автор вернулась бы за большим хашбрауном с яйцом, гуакамоле и густым соусом чеддер. Фирменный черничный милкшейк показался водянистым.",
+    "source": "https://www.blueberrybrunch.com/contact/",
+    "check": "Официальный сайт подтверждает адрес. В декабре 2026 года кафе публиковало праздничный график и текущие предложения по этому адресу.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.blueberrybrunch.com/",
+    "cid": "10685140036010228897",
+    "first": "2023-09-06",
+    "last": "2023-09-06",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 611,
+        "date": "2023-09-06",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "593",
+    "name": "Recept Bistro – Leveses Tomi",
+    "address": "1134 Budapest, Váci út 9–15, Lehel Csarnok, галерея 626",
+    "district": 13,
+    "lat": 47.5184603,
+    "lon": 19.06137,
+    "geo": "https://www.openstreetmap.org/way/130102072",
+    "category": "cafe",
+    "note": "Небольшое кафе на втором этаже рынка Lehel с супами и комплексными обедами. Автор рекомендует сливочный куриный суп и предупреждает, что даже маленький комплект с пастой довольно сытный.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/recept-bistro",
+    "check": "Wolt публикует меню и режим доставки. Метка указывает на рынок Lehel Csarnok. Ищите бистро на галерее, павильон 626.",
+    "checkedAt": "2026-12-20",
+    "precision": "building",
+    "price": "budget",
+    "website": "https://m.facebook.com/receptbistro/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "14519522816273709922",
+    "aliases": [
+      "Recept Bistro - Leveses Tomi"
+    ],
+    "tags": [
+      "супы"
+    ],
+    "first": "2023-08-30",
+    "last": "2023-08-30",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 593,
+        "date": "2023-08-30",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "589",
+    "name": "Ristorante Millennium da Pippo",
+    "address": "1062 Budapest, Andrássy út 76",
+    "district": 6,
+    "lat": 47.5084589,
+    "lon": 19.0677073,
+    "geo": "https://www.openstreetmap.org/node/2306459147",
+    "category": "restaurant",
+    "note": "Автор особенно рекомендует равиоли со шпинатом и ветчиной в сливочном соусе, также хвалит ризотто с морепродуктами. Можно прийти с питомцем, обслуживание неспешное, порции показались небольшими.",
+    "source": "https://millenniumdapippo.eatbu.com/?lang=en",
+    "check": "На странице ресторана опубликованы меню, адрес и часы работы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://millenniumdapippo.eatbu.com/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "8469363856966281958",
+    "first": "2023-08-28",
+    "last": "2023-08-28",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 589,
+        "date": "2023-08-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "584",
+    "name": "Kék Rózsa Étterem",
+    "address": "1077 Budapest, Wesselényi utca 9",
+    "district": 7,
+    "lat": 47.4968062,
+    "lon": 19.0615733,
+    "geo": "https://www.openstreetmap.org/node/417031695",
+    "category": "restaurant",
+    "note": "Простая полудомашняя кухня и очень большие порции. Автору понравились гуляш и жареный камамбер с тушёными яблоками, черникой и бататом фри.",
+    "source": "https://www.foodyas.com/HU/Erzs%C3%A9betv%C3%A1ros/957839034291336/K%C3%A9k-R%C3%B3zsa-%C3%A9tterem",
+    "check": "На странице ресторана по этому адресу опубликовано обеденное меню на сентябрь 2026 года.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "13941887188759920657",
+    "aliases": [
+      "The Blue Rose Restaurant",
+      "Голубая роза"
+    ],
+    "first": "2023-08-23",
+    "last": "2023-08-23",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 584,
+        "date": "2023-08-23",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "579",
+    "name": "만나식당 Manna Korean Restaurant",
+    "address": "1072 Budapest, Akácfa utca 7",
+    "district": 7,
+    "lat": 47.497769,
+    "lon": 19.0689089,
+    "geo": "https://www.openstreetmap.org/node/417031655",
+    "category": "restaurant",
+    "note": "Автор особенно рекомендует чачжанмён с пастой из чёрных бобов. У Chadul Dwejanjigae понравился наваристый бульон, мнения о супе разошлись. Столик лучше бронировать.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/manna-korean-restaurant",
+    "check": "На Wolt есть действующее меню на Akácfa utca 7, Tripadvisor содержит отзыв за декабрь 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.facebook.com/budapestmannarestaurant/",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "18184192915313151565",
+    "aliases": [
+      "Manna Korean Restaurant"
+    ],
+    "tags": [
+      "супы"
+    ],
+    "first": "2023-08-21",
+    "last": "2023-08-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 579,
+        "date": "2023-08-21",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "131",
+    "name": "Twentysix Budapest",
+    "address": "1061 Budapest, Király utca 26",
+    "district": 6,
+    "lat": 47.4995723,
+    "lon": 19.0587661,
+    "geo": "https://www.openstreetmap.org/node/7204308919",
+    "category": "restaurant",
+    "note": "Зимой здесь завтракают среди пальм. Автор хвалит кашу из авокадо с киноа и сливочным соусом, а из вечернего меню — креветки с острым чесночным соусом и домашним хлебом. Вечером шумно.",
+    "source": "https://twentysixbudapest.com/contact/",
+    "check": "Официальные часы зала Garden и бронирование по этому адресу.",
+    "checkedAt": "2026-12-20",
+    "website": "https://twentysixbudapest.com/",
+    "cuisines": [
+      "фьюжн"
+    ],
+    "cid": "14432874241959596150",
+    "aliases": [
+      "Twenty Six",
+      "26 Budapest"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2022-11-18",
+    "last": "2023-08-17",
+    "reviews": 2,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 574,
+        "date": "2023-08-17",
+        "kind": "review"
+      },
+      {
+        "id": 313,
+        "date": "2023-03-29",
+        "kind": "mention"
+      },
+      {
+        "id": 131,
+        "date": "2022-11-18",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "565",
+    "name": "Edison & Jupiter",
+    "address": "1051 Budapest, Dorottya utca 1",
+    "district": 5,
+    "lat": 47.4970105,
+    "lon": 19.0498503,
+    "geo": "https://www.openstreetmap.org/node/5405191343",
+    "category": "brunch",
+    "note": "Автор хвалит бриошь с фуа-гра, латте и бузинный лимонад. Бриошь с камамбером показалась суховатой. В кафе спокойная атмосфера для работы за столиком.",
+    "source": "https://www.edisonjupiter.com/contact",
+    "check": "Официальная страница подтверждает адрес и предлагает бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.edisonjupiter.com/",
+    "cid": "11881681777286714698",
+    "aliases": [
+      "Edison&Jupiter"
+    ],
+    "first": "2023-08-14",
+    "last": "2023-08-14",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 565,
+        "date": "2023-08-14",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "557",
+    "name": "Punjab Tandoori",
+    "address": "1133 Budapest, Pannónia utca 3",
+    "district": 13,
+    "lat": 47.51322,
+    "lon": 19.05161,
+    "geo": "https://aroundus.com/p/172458034-pandzsab-tandoori",
+    "category": "restaurant",
+    "note": "Автор особенно рекомендует курицу Shahi в сладковатом пряном соусе из кешью, также оценила Saagwala со шпинатом. Порции большие, рис можно взять один на двоих.",
+    "source": "https://punjabtandoori.eu/contact",
+    "check": "Официальный сайт и справочник AroundUs указывают дом 3 на Pannónia utca, за театром Vígszínház.",
+    "checkedAt": "2026-12-20",
+    "website": "https://punjabtandoori.eu/",
+    "cuisines": [
+      "индийская"
+    ],
+    "cid": "13923335516796185556",
+    "aliases": [
+      "Pándzsáb Tandoori Indiai Étterem"
+    ],
+    "first": "2023-07-24",
+    "last": "2023-07-24",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 557,
+        "date": "2023-07-24",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "215",
+    "name": "Lángos Land",
+    "address": "1024 Budapest, Lövőház utca 12",
+    "district": 2,
+    "lat": 47.5086396,
+    "lon": 19.0242233,
+    "geo": "https://www.openstreetmap.org/node/10118786818",
+    "category": "street",
+    "note": "Киоск на рынке у Mammut. Воздушный лангош с хрустящей корочкой жарят при заказе и щедро добавляют начинку. Одной порции может хватить на двоих.",
+    "source": "https://restaurantguru.com/Langos-Bufe-Budapest",
+    "check": "Карточка точки на рынке Fény содержит расписание и осенние отзывы 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://langos-land.eatbu.com/?lang=hu",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "16335344581143071661",
+    "aliases": [
+      "Лангош Ленд"
+    ],
+    "tags": [
+      "лангош"
+    ],
+    "first": "2022-12-28",
+    "last": "2023-07-20",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 553,
+        "date": "2023-07-20",
+        "kind": "mention"
+      },
+      {
+        "id": 215,
+        "date": "2022-12-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "553",
+    "name": "Lángosom – Wesselényi",
+    "address": "1077 Budapest, Wesselényi utca 35",
+    "district": 7,
+    "lat": 47.4993071,
+    "lon": 19.0669947,
+    "geo": "https://www.openstreetmap.org/node/9629135217",
+    "category": "street",
+    "note": "Любимый лангош автора на своём берегу Дуная. Автор оценил свежесть лепёшки и размер порции, отметил поздние часы работы на момент визита.",
+    "source": "https://langosom.hu/langosom-wesselenyi-utca/",
+    "check": "На официальной странице филиала указаны адрес и ссылки на заказ.",
+    "checkedAt": "2026-12-20",
+    "website": "https://langosom.hu/langosom-wesselenyi-utca/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "4081826586866000949",
+    "aliases": [
+      "Langosom"
+    ],
+    "tags": [
+      "лангош"
+    ],
+    "first": "2023-07-20",
+    "last": "2023-07-20",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 553,
+        "date": "2023-07-20",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "548",
+    "name": "Komédiás Étterem és Kávéház",
+    "address": "1065 Budapest, Nagymező utca 26",
+    "district": 6,
+    "lat": 47.503753,
+    "lon": 19.0595639,
+    "geo": "https://www.openstreetmap.org/node/11101391770",
+    "category": "restaurant",
+    "note": "Автор выделяет гуляш, мягкую тушёную говядину с нокедли и курицу сувид с гратеном. Вечером здесь слышал фортепиано и скрипку. Коктейли показались водянистыми.",
+    "source": "https://komediasrestaurant.hu/",
+    "check": "На официальном сайте размещены меню, адрес и контакты.",
+    "checkedAt": "2026-12-20",
+    "website": "https://komediasrestaurant.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "1598926038802011610",
+    "aliases": [
+      "Komédiás Kávéház"
+    ],
+    "first": "2023-07-18",
+    "last": "2023-07-18",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 548,
+        "date": "2023-07-18",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "536",
+    "name": "2 Spaghi Fresh Pasta Bar",
+    "address": "1072 Budapest, Dob utca 16, Gozsdu Udvar, корпус 5",
+    "district": 7,
+    "lat": 47.498162,
+    "lon": 19.059753,
+    "geo": "https://www.openstreetmap.org/node/2497286768",
+    "category": "restaurant",
+    "note": "Свежая паста в Gozsdu Udvar, форму и соус выбирают отдельно. Автору понравились карбонара и сливочный соус с белыми грибами, одной порции вполне хватает на двоих.",
+    "source": "https://www.gault-millau.hu/en/2-spaghi-fresh-pasta-bar-en",
+    "check": "Gault&Millau и Wolt подтверждают вход со стороны Dob utca 16, OSM указывает другой вход в тот же Gozsdu Udvar.",
+    "checkedAt": "2026-12-20",
+    "website": "https://2spaghi.hu/en/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "13168314379307300797",
+    "aliases": [
+      "2 Spaghi - Fresh Pasta Bar"
+    ],
+    "first": "2023-07-10",
+    "last": "2023-07-10",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 536,
+        "date": "2023-07-10",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "524",
+    "name": "Tinu’s Indiai étkezde",
+    "address": "1062 Budapest, Lehel utca 5",
+    "district": 6,
+    "lat": 47.5176771,
+    "lon": 19.0638257,
+    "geo": "https://www.openstreetmap.org/node/7133123723",
+    "category": "restaurant",
+    "note": "Непритязательная столовая с классическими карри, тикка масала, тандури и пападамом. Автор одобрила обед с курицей и бараниной и насыщенный манго-ласси.",
+    "source": "https://www.foodyas.com/HU/Budapest/319169228629744/Tinu%27s-Indiai-Gyors%C3%A9tterem",
+    "check": "Зеркало страницы заведения публикует адрес Lehel utca 5 и объявление ресторана о работе в октябре 2026 года.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "индийская"
+    ],
+    "cid": "12040935308127852540",
+    "aliases": [
+      "Tinu's Indiai étkezde"
+    ],
+    "first": "2023-07-04",
+    "last": "2023-07-04",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 524,
+        "date": "2023-07-04",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "516",
+    "name": "Eat Me Budapest",
+    "address": "1054 Budapest, Báthory utca 7",
+    "district": 5,
+    "lat": 47.5058626,
+    "lon": 19.050593,
+    "geo": "https://www.openstreetmap.org/node/276422351",
+    "category": "street",
+    "note": "Врапы в лаваше с копчёной свининой, курицей и хумусом или карри и манго. Автор особенно оценил мягкую свинину и лёгкий соус.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/eat-me-budapest",
+    "check": "На Wolt опубликованы расписание доставки и меню по адресу на Báthory utca.",
+    "checkedAt": "2026-12-20",
+    "website": "https://eatmebudapest.hu/",
+    "cid": "252231998943262301",
+    "aliases": [
+      "EAT ME"
+    ],
+    "first": "2023-06-29",
+    "last": "2023-06-29",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 516,
+        "date": "2023-06-29",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "507",
+    "name": "Dolcissima",
+    "address": "1023 Budapest, Frankel Leó út 21",
+    "district": 2,
+    "lat": 47.5166569,
+    "lon": 19.0368696,
+    "geo": "https://www.openstreetmap.org/node/7810626746",
+    "category": "bakery",
+    "note": "Итальянские пирожные, включая особенно удачную ромовую бабу и хрустящую сфольятеллу для любителей менее сладкой выпечки. Многие позиции можно попробовать в мини-формате.",
+    "source": "https://dolcissima.hu/content/7-kapcsolat",
+    "check": "Официальный магазин и местные каталоги подтверждают адрес и работу кондитерской.",
+    "checkedAt": "2026-12-20",
+    "website": "https://dolcissima.hu/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "17743986099912221073",
+    "tags": [
+      "выпечка"
+    ],
+    "first": "2023-06-26",
+    "last": "2023-06-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 507,
+        "date": "2023-06-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "42",
+    "name": "Húsleves és Társai",
+    "address": "1066 Budapest, Zichy Jenő utca 43",
+    "district": 6,
+    "lat": 47.5058152,
+    "lon": 19.0594886,
+    "geo": "https://www.openstreetmap.org/node/9268739017",
+    "category": "cafe",
+    "note": "Домашние супы в возвратных стеклянных банках. В первом обзоре автор выделяет говяжий суп с мягким мясом и лапшой, в следующем советует фасолевый. На второе можно взять блинчики.",
+    "source": "https://www.huslevesestarsai.hu/halaszle-rendeles/",
+    "check": "На декабрь 2026 года заведение объявило приём и выдачу предзаказов в филиале на Zichy Jenő utca.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://www.huslevesestarsai.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "5153365547525595944",
+    "tags": [
+      "супы"
+    ],
+    "first": "2022-10-07",
+    "last": "2023-06-20",
+    "reviews": 2,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 505,
+        "date": "2023-06-20",
+        "kind": "review"
+      },
+      {
+        "id": 147,
+        "date": "2022-12-07",
+        "kind": "mention"
+      },
+      {
+        "id": 42,
+        "date": "2022-10-07",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "499",
+    "name": "Im-oon Thai food",
+    "address": "1072 Budapest, Klauzál tér 14",
+    "district": 7,
+    "lat": 47.5003802,
+    "lon": 19.0634644,
+    "geo": "https://www.openstreetmap.org/node/11525759570",
+    "category": "restaurant",
+    "note": "Маленькое кафе с яркими, узнаваемыми для автора тайскими ароматами и карри с эффектной подачей. Отмеченная в меню острота оказалась ниже ожидаемой.",
+    "source": "https://www.foodyas.com/HU/Budapest/103314491216200/Im-oon-Thai-food",
+    "check": "В зеркале страницы заведения указаны Klauzál tér 14 и часы работы. Опубликовано декабрьское обновление ресторана о пад-тае.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "тайская"
+    ],
+    "cid": "31225667396361526",
+    "first": "2023-06-12",
+    "last": "2023-06-12",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 499,
+        "date": "2023-06-12",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "493",
+    "name": "Lui",
+    "address": "1054 Budapest, Aulich utca 7",
+    "district": 5,
+    "lat": 47.5055182,
+    "lon": 19.0516323,
+    "geo": "https://www.openstreetmap.org/node/10209802036",
+    "category": "bakery",
+    "note": "Автор советует киш с томатами или овощами. Начинка напоминает нежный омлет, в комплекте салат. Круассан в предыдущий визит показался плотным и несвежим, а латте — водянистым.",
+    "source": "https://diningguide.hu/etterem/lui/",
+    "check": "Dining Guide указывает адрес пекарни и её сайт. В Restaurant Guru есть расписание и отзывы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://luibudapest.com/",
+    "cid": "16711122468299145024",
+    "aliases": [
+      "Луи"
+    ],
+    "tags": [
+      "круассан"
+    ],
+    "first": "2023-05-29",
+    "last": "2023-06-07",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 493,
+        "date": "2023-06-07",
+        "kind": "review"
+      },
+      {
+        "id": 476,
+        "date": "2023-05-29",
+        "kind": "critical"
+      }
+    ]
+  },
+  {
+    "id": "483",
+    "name": "London Coffee Society",
+    "address": "1074 Budapest, Dohány utca 27",
+    "district": 7,
+    "lat": 47.4964296,
+    "lon": 19.0662876,
+    "geo": "https://www.openstreetmap.org/node/5002716622",
+    "category": "brunch",
+    "note": "Автор советует в жару замороженный смузи-боул с авокадо, кокосовым молоком, бананом, шпинатом и арахисовой пастой. В маленьком помещении бывает душно, снаружи несколько столиков.",
+    "source": "https://specialty.hu/en/venue/budapest/london-coffee-society",
+    "check": "Профильный каталог подтверждает кофейню, часы работы и адрес также совпадают с местными каталогами.",
+    "checkedAt": "2026-12-20",
+    "cid": "14798289742130919457",
+    "tags": [
+      "мороженое"
+    ],
+    "first": "2023-05-31",
+    "last": "2023-05-31",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 483,
+        "date": "2023-05-31",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "476",
+    "name": "nor/ma",
+    "address": "1053 Budapest, Kecskeméti utca 11",
+    "district": 5,
+    "lat": 47.4902313,
+    "lon": 19.0600864,
+    "geo": "https://www.openstreetmap.org/node/7215117085",
+    "category": "bakery",
+    "note": "Свежие хрустящие круассаны с щедрой начинкой. Автор особенно советует фисташковый со сливочным кремом и круассан с маскарпоне.",
+    "source": "https://restaurantguru.com/Norma-Budapest",
+    "check": "Карточка филиала на Kecskeméti utca содержит расписание и отзывы.",
+    "checkedAt": "2026-12-20",
+    "cid": "17137137909970287658",
+    "aliases": [
+      "Norma"
+    ],
+    "tags": [
+      "круассан"
+    ],
+    "first": "2023-05-29",
+    "last": "2023-05-29",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 476,
+        "date": "2023-05-29",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "469",
+    "name": "Tifliso Restaurant",
+    "address": "1092 Budapest, Ráday utca 11",
+    "district": 9,
+    "lat": 47.487369,
+    "lon": 19.0629953,
+    "geo": "https://www.openstreetmap.org/node/9233194017",
+    "category": "restaurant",
+    "note": "Автор одобряет хинкали, грузинские лимонады и обслуживание. Оджахури показалось недостаточно насыщенным, а желток в аджарском хачапури был твердоват.",
+    "source": "https://www.tifliszo.hu/contact-us",
+    "check": "Официальный контакт указывает дом 11 и название Tifliso, Wolt подтверждает действующее меню.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.tifliszo.hu/",
+    "cuisines": [
+      "грузинская"
+    ],
+    "cid": "2321521366886656705",
+    "aliases": [
+      "Tifliszo Etterem"
+    ],
+    "first": "2023-05-26",
+    "last": "2023-05-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 469,
+        "date": "2023-05-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "456",
+    "name": "Japan Okonomiyaki Kincsán",
+    "address": "1092 Budapest, Ráday utca 14",
+    "district": 9,
+    "lat": 47.4877935,
+    "lon": 19.0629785,
+    "geo": "https://www.openstreetmap.org/node/12775818604",
+    "category": "street",
+    "note": "Крошечная закусочная на Ráday с окономияки в стиле Хиросимы и Кансая. Автор рекомендует большую горячую лепёшку с лапшой в стиле Хиросимы. За работой повара можно наблюдать через стекло, готовят неспешно.",
+    "source": "https://azsiaikalauz.hu/etterem/japan-okonomiyaki-kincsan/",
+    "check": "В канале это место называется Tatsu. Венгерский гид Ázsiai Kalauz указывает название Japan Okonomiyaki Kincsán и адрес Ráday utca 14.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "японская"
+    ],
+    "cid": "9647407761187082487",
+    "aliases": [
+      "Japan Okonomiyaki Tatsu",
+      "Tatsu"
+    ],
+    "first": "2023-05-22",
+    "last": "2023-05-22",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 456,
+        "date": "2023-05-22",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "447",
+    "name": "Vault 51 Gamer Bar",
+    "address": "1066 Budapest, Ó utca 51",
+    "district": 6,
+    "lat": 47.5057503,
+    "lon": 19.0605778,
+    "geo": "https://www.openstreetmap.org/node/5885199581",
+    "category": "bar",
+    "note": "Коктейли и шоты в геймбаре с игровым залом, старыми консолями и декором по Star Wars, Fallout и «Терминатору». Автор рекомендует ради ностальгии и отмечает щедрую порцию картофеля по-деревенски.",
+    "source": "https://www.vault51gamerbar.hu/",
+    "check": "Официальный сайт описывает работу бара и аренду игровых мест.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.vault51gamerbar.hu/",
+    "cid": "965300630488319860",
+    "aliases": [
+      "Vault 51 - Gamer Bar"
+    ],
+    "first": "2023-05-19",
+    "last": "2023-05-19",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 447,
+        "date": "2023-05-19",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "438",
+    "name": "Nanum",
+    "address": "1077 Budapest, Király utca 53",
+    "district": 7,
+    "lat": 47.5022901,
+    "lon": 19.0635655,
+    "geo": "https://www.openstreetmap.org/node/2671786230",
+    "category": "restaurant",
+    "note": "Автор рекомендует токпокки со сладковатым соусом и морепродуктами, хотя рисовых палочек хотелось бы больше. Булгоги подойдёт тем, кто избегает острого. Столик лучше бронировать.",
+    "source": "https://restaurantguru.com/Nanum-Budapest",
+    "check": "У карточки ресторана на Király utca 53 есть расписание и свежие отзывы.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "8848235704282347599",
+    "first": "2023-05-17",
+    "last": "2023-05-17",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 438,
+        "date": "2023-05-17",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "431",
+    "name": "Pelmania Stuffed Pasta",
+    "address": "1092 Budapest, Ráday utca 15",
+    "district": 9,
+    "lat": 47.4867646,
+    "lon": 19.0634739,
+    "geo": "https://www.openstreetmap.org/node/2615662153",
+    "category": "street",
+    "note": "Пельмени с говядиной и свининой, много начинки и удачное тесто. Порции умеренные, сливочное масло добавляют по умолчанию. Есть киевский торт и эклеры.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/pelmania-stuffed-pasta",
+    "check": "На Wolt доступна карточка заведения на Ráday utca 15 с меню.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "домашняя"
+    ],
+    "cid": "15131599839247678788",
+    "tags": [
+      "пельмени"
+    ],
+    "first": "2023-05-15",
+    "last": "2023-05-15",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 431,
+        "date": "2023-05-15",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "422",
+    "name": "Chinatown Terasz",
+    "address": "1107 Budapest, Jegenye utca 30",
+    "district": 10,
+    "lat": 47.4810811,
+    "lon": 19.1253159,
+    "geo": "https://www.openstreetmap.org/way/1299174725",
+    "category": "market",
+    "note": "Летний вечерний рынок с большим выбором еды. Автор хвалит огромный блин Hi bing, острый суп и нежный блинный торт и предупреждает, что заказы готовят небыстро.",
+    "source": "https://monoricenter.hu/en/rolunkirtak/chinatown-terasz-gyik/",
+    "check": "Сезонный летний рынок. Оператор подтверждает адрес во дворе у Wan Hao. Зимой рынок закрыт.",
+    "checkedAt": "2026-12-20",
+    "seasonal": true,
+    "website": "https://monoricenter.hu/en/rolunkirtak/chinatown-terasz-gyik/",
+    "cuisines": [
+      "китайская"
+    ],
+    "cid": "14236663856869896350",
+    "aliases": [
+      "Chinatown Night Market Terasz"
+    ],
+    "tags": [
+      "супы"
+    ],
+    "first": "2023-05-09",
+    "last": "2023-05-12",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 422,
+        "date": "2023-05-12",
+        "kind": "review"
+      },
+      {
+        "id": 419,
+        "date": "2023-05-09",
+        "kind": "news"
+      }
+    ]
+  },
+  {
+    "id": "420b",
+    "name": "Piramis Kebab",
+    "address": "1065 Budapest, Nagymező utca 33",
+    "district": 6,
+    "lat": 47.5054013,
+    "lon": 19.0579104,
+    "geo": "https://www.openstreetmap.org/way/261301348",
+    "category": "street",
+    "note": "Подписчики поставили эту точку на второе место в опросе о донерах и гиросе. По их словам, здесь вкус ближе всего к знакомой шаурме.",
+    "source": "https://restaurantguru.com/Piramis-Gyros-es-Falafel-Budapest",
+    "check": "В обновлённой карточке Restaurant Guru заведение по этому адресу работает как Piramis Kebab. Координаты относятся к зданию по указанному адресу.",
+    "checkedAt": "2026-12-20",
+    "precision": "building",
+    "cid": "1356340273234089937",
+    "aliases": [
+      "Gyros Shawarma Pyramis",
+      "Pyramis"
+    ],
+    "tags": [
+      "шаурма",
+      "гирос",
+      "донер"
+    ],
+    "first": "2023-05-10",
+    "last": "2023-05-10",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 420,
+        "date": "2023-05-10",
+        "kind": "poll"
+      }
+    ]
+  },
+  {
+    "id": "420c",
+    "name": "GYROS & CHIPS – Corvin",
+    "address": "1082 Budapest, Üllői út 40",
+    "district": 8,
+    "lat": 47.485826,
+    "lon": 19.0705666,
+    "geo": "https://www.openstreetmap.org/node/14092574802",
+    "category": "street",
+    "note": "За гиросом у метро Corvin-negyed. Точка на Üllői út разделила третье место в опросе читателей о шаурме и гиросе.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/gyros-chips",
+    "check": "Wolt публикует меню и адрес точки Corvin на Üllői út 40.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "греческая"
+    ],
+    "cid": "11217674570680304750",
+    "aliases": [
+      "Gyros на Корвине"
+    ],
+    "tags": [
+      "шаурма",
+      "гирос",
+      "донер"
+    ],
+    "first": "2023-05-10",
+    "last": "2023-05-10",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 420,
+        "date": "2023-05-10",
+        "kind": "poll"
+      }
+    ]
+  },
+  {
+    "id": "420d",
+    "name": "Blue Agori Buda Greek Street Food Bar",
+    "address": "1024 Budapest, Margit körút 62",
+    "district": 2,
+    "lat": 47.509983,
+    "lon": 19.0297553,
+    "geo": "https://www.openstreetmap.org/node/4232122292",
+    "category": "street",
+    "note": "В опросе о донерах и гиросе эта точка в Буде разделила третье место. Одна из читательниц отдельно посоветовала шарики из цукини.",
+    "source": "https://restaurantguru.com/Blue-Agori-Margit-Greek-Street-Food-Bar-Budapest",
+    "check": "Каталог указывает ежедневные часы, на отзыв по этому филиалу ответила команда сети.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "греческая"
+    ],
+    "cid": "17630216967411821960",
+    "tags": [
+      "шаурма",
+      "гирос",
+      "донер"
+    ],
+    "first": "2023-05-10",
+    "last": "2023-05-10",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 420,
+        "date": "2023-05-10",
+        "kind": "poll"
+      }
+    ]
+  },
+  {
+    "id": "397",
+    "name": "Cork breakfast & wine",
+    "address": "1065 Budapest, Hajós utca 17",
+    "district": 6,
+    "lat": 47.5034521,
+    "lon": 19.058187,
+    "geo": "https://www.openstreetmap.org/node/5807556654",
+    "category": "brunch",
+    "note": "На завтрак здесь подают сливочную полента с грибами, фетой и пашотом, а также творожные гомбовцы с фисташками в шафраново-кардамоновом соусе. Автор также хвалит апельсиновый фреш, но в пашоте чувствовался уксус.",
+    "source": "https://www.diningcity.hu/en/restaurant/52244-cork_breakfast_wine",
+    "check": "DiningCity публикует адрес и предлагает бронирование. У ресторана есть собственное меню.",
+    "checkedAt": "2026-12-20",
+    "website": "https://corkbwine.com/menu/online-menu",
+    "cid": "13293693260505322063",
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2023-05-02",
+    "last": "2023-05-02",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 397,
+        "date": "2023-05-02",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "382",
+    "name": "Little Geisha Can Cook",
+    "address": "1085 Budapest, Baross utca 6",
+    "district": 8,
+    "lat": 47.4895976,
+    "lon": 19.0633991,
+    "geo": "https://www.openstreetmap.org/node/2829269835",
+    "category": "restaurant",
+    "note": "Доступные наборы роллов, суши и сашими, на обед есть бенто. Автор отмечает приятное обслуживание и васаби, к аккуратности роллов есть вопросы.",
+    "source": "https://littlegeisha.hu/contact/",
+    "check": "Официальная страница подтверждает Baross utca 6 и часы, у Restaurant Guru есть свежие отзывы.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://littlegeisha.hu/geisha-kezdolap/",
+    "cuisines": [
+      "японская"
+    ],
+    "cid": "4244712075833699500",
+    "aliases": [
+      "Little Geisha Can Cook Étterem"
+    ],
+    "first": "2023-04-26",
+    "last": "2023-04-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 382,
+        "date": "2023-04-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "372",
+    "name": "Cserepes Kisvendéglő",
+    "address": "1068 Budapest, Felsőerdősor utca 2",
+    "district": 6,
+    "lat": 47.5077793,
+    "lon": 19.0721491,
+    "geo": "https://www.openstreetmap.org/node/3408686381",
+    "category": "restaurant",
+    "note": "Душевная семейная обстановка и большие порции домашнего паприкаша с нокедли. По наблюдению автора, работает только на обеды в будни.",
+    "source": "https://6.kerulet.ittlakunk.hu/holmi/vendeglatas/cserepes-kisvendeglo",
+    "check": "Районный справочник публикует график работы заведения у Lövölde tér.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "5944556475988189109",
+    "first": "2023-04-24",
+    "last": "2023-04-24",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 372,
+        "date": "2023-04-24",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "361",
+    "name": "ZHU and Co",
+    "address": "1065 Budapest, Nagymező utca 66",
+    "district": 6,
+    "lat": 47.506265,
+    "lon": 19.0560208,
+    "geo": "https://wolt.com/en/hun/budapest/restaurant/zhu-and-co",
+    "category": "restaurant",
+    "note": "В маленьком кафе с открытой кухней автор хвалит супы с вонтонами со свининой и с креветками. На десерт понравились тёплые рисовые шарики в сиропе.",
+    "source": "https://wanderlog.com/place/details/3615076/zhu-and-co",
+    "check": "Wanderlog и Wolt указывают ZHU & Co по адресу Nagymező utca 66. У этого дома несколько заведений.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "китайская"
+    ],
+    "cid": "12429352607884275194",
+    "tags": [
+      "десерты",
+      "супы"
+    ],
+    "first": "2023-04-17",
+    "last": "2023-04-17",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 361,
+        "date": "2023-04-17",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "228",
+    "name": "Caffè GianMario",
+    "address": "1065 Budapest, Bajcsy-Zsilinszky út 35",
+    "district": 6,
+    "lat": 47.5051074,
+    "lon": 19.0552239,
+    "geo": "https://www.openstreetmap.org/node/6042177347",
+    "category": "restaurant",
+    "note": "Шумная остерия, где хозяин сам обслуживает гостей. Автор хвалит сочную prosciutto e funghi с хрустящей корочкой и щедрую карбонару с отдельной миской пармезана.",
+    "source": "https://caffegianmario.com/en/",
+    "check": "Официальный сайт подтверждает адрес и часы, Tripadvisor содержит отзывы за осень 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://caffegianmario.com/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "1492110291030782050",
+    "aliases": [
+      "Caffé Gian Mario"
+    ],
+    "first": "2023-01-06",
+    "last": "2023-04-14",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 339,
+        "date": "2023-04-14",
+        "kind": "mention"
+      },
+      {
+        "id": 228,
+        "date": "2023-01-06",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "327",
+    "name": "Levendula · Vámház",
+    "address": "1053 Budapest, Vámház körút 6",
+    "district": 5,
+    "lat": 47.4877933,
+    "lon": 19.058592,
+    "geo": "https://www.openstreetmap.org/node/2705477654",
+    "category": "bakery",
+    "note": "Напротив Центрального рынка — филиал сети, в которой автор особенно хвалит насыщенное фисташковое мороженое с привкусом поджаренных орехов.",
+    "source": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-vasarcsarnokkal-szemben/",
+    "check": "Адрес и часы филиала есть на сайте сети. Автор советует сеть без привязки к адресу. Вкусы зависят от сезона.",
+    "checkedAt": "2026-12-20",
+    "website": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-vasarcsarnokkal-szemben/",
+    "aliases": [
+      "Levendula Kézműves Fagylaltozó"
+    ],
+    "tags": [
+      "мороженое",
+      "десерты",
+      "Левендула"
+    ],
+    "first": "2023-04-05",
+    "last": "2023-04-05",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 327,
+        "date": "2023-04-05",
+        "kind": "chain"
+      }
+    ]
+  },
+  {
+    "id": "327b",
+    "name": "Levendula · Uránia",
+    "address": "1081 Budapest, Rákóczi út 25",
+    "district": 8,
+    "lat": 47.4954502,
+    "lon": 19.0655053,
+    "geo": "https://www.openstreetmap.org/node/2993772139",
+    "category": "bakery",
+    "note": "У кинотеатра Uránia можно найти сеть, которую в канале советуют за фисташковое мороженое и нежный вкус настоящей лаванды.",
+    "source": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-urania-mozi-mellett/",
+    "check": "Адрес и часы филиала есть на сайте сети. Автор советует сеть без привязки к адресу. Вкусы зависят от сезона.",
+    "checkedAt": "2026-12-20",
+    "website": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-urania-mozi-mellett/",
+    "aliases": [
+      "Levendula Kézműves Fagylaltozó"
+    ],
+    "tags": [
+      "мороженое",
+      "десерты",
+      "Левендула"
+    ],
+    "first": "2023-04-05",
+    "last": "2023-04-05",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 327,
+        "date": "2023-04-05",
+        "kind": "chain"
+      }
+    ]
+  },
+  {
+    "id": "327c",
+    "name": "Levendula · Vígszínház",
+    "address": "1055 Budapest, Szent István körút 21",
+    "district": 5,
+    "lat": 47.5112566,
+    "lon": 19.0527766,
+    "geo": "https://www.openstreetmap.org/node/5005527697",
+    "category": "bakery",
+    "note": "Напротив театра Vígszínház есть точка Levendula. Из вкусов сети автор выделяет фисташку, а к сладким сортам советует манго с кислинкой.",
+    "source": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-a-vigszinhazzal-szemben/",
+    "check": "Адрес и часы филиала есть на сайте сети. Автор советует сеть без привязки к адресу. Вкусы зависят от сезона.",
+    "checkedAt": "2026-12-20",
+    "website": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-a-vigszinhazzal-szemben/",
+    "aliases": [
+      "Levendula Kézműves Fagylaltozó"
+    ],
+    "tags": [
+      "мороженое",
+      "десерты",
+      "Левендула"
+    ],
+    "first": "2023-04-05",
+    "last": "2023-04-05",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 327,
+        "date": "2023-04-05",
+        "kind": "chain"
+      }
+    ]
+  },
+  {
+    "id": "327d",
+    "name": "Levendula · Zugló",
+    "address": "1149 Budapest, Egressy út 178/B",
+    "district": 14,
+    "lat": 47.5195361,
+    "lon": 19.1262996,
+    "geo": "https://www.openstreetmap.org/node/10886923005",
+    "category": "bakery",
+    "note": "В Зугло за мороженым Levendula можно зайти на Egressy út. В обзоре сети фисташка получила высшую оценку, а в мороженом со вкусом кюртёшкалача автор отмечает корицу.",
+    "source": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-zuglo/",
+    "check": "Адрес и часы филиала есть на сайте сети. Автор советует сеть без привязки к адресу. Вкусы зависят от сезона.",
+    "checkedAt": "2026-12-20",
+    "website": "https://levendulafagylaltozo.hu/hu_hu/uzlet/budapest/budapest-zuglo/",
+    "aliases": [
+      "Levendula Kézműves Fagylaltozó"
+    ],
+    "tags": [
+      "мороженое",
+      "десерты",
+      "Левендула"
+    ],
+    "first": "2023-04-05",
+    "last": "2023-04-05",
+    "reviews": 0,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 327,
+        "date": "2023-04-05",
+        "kind": "chain"
+      }
+    ]
+  },
+  {
+    "id": "48",
+    "name": "à table! – Arany János utca",
+    "address": "1051 Budapest, Arany János utca 16",
+    "district": 5,
+    "lat": 47.5021607,
+    "lon": 19.0495388,
+    "geo": "https://www.openstreetmap.org/node/5860645361",
+    "category": "brunch",
+    "note": "Автор оценил яйца бенедикт с целым авокадо и яйца со шпинатом и лососем. Порции большие, хлеб показался простоватым.",
+    "source": "https://atable.hu/arany-janos-utca/",
+    "check": "На странице филиала указаны адрес и ежедневное расписание.",
+    "checkedAt": "2026-12-20",
+    "website": "https://atable.hu/arany-janos-utca/",
+    "cuisines": [
+      "французская"
+    ],
+    "cid": "17427959466042003394",
+    "aliases": [
+      "à table!"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2022-10-09",
+    "last": "2023-04-03",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 320,
+        "date": "2023-04-03",
+        "kind": "mention"
+      },
+      {
+        "id": 48,
+        "date": "2022-10-09",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "320",
+    "name": "Béchamel Budapest",
+    "address": "1072 Budapest, Akácfa utca 36",
+    "district": 7,
+    "lat": 47.4996801,
+    "lon": 19.0657118,
+    "geo": "https://www.openstreetmap.org/relation/11896727",
+    "category": "brunch",
+    "note": "Классические завтраки и большие порции. Автору понравились бриошь в бенедикте и латте, апельсиновый фреш показался подслащённым.",
+    "source": "https://bechamel.hu/en/",
+    "check": "Сайт ресторана показывает адрес, меню и отзывы от декабря 2026 года.",
+    "checkedAt": "2026-12-20",
+    "website": "https://bechamel.hu/en/",
+    "cid": "4747269569669667564",
+    "aliases": [
+      "Béchamel"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "precision": "building",
+    "first": "2023-04-03",
+    "last": "2023-04-03",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 320,
+        "date": "2023-04-03",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "313",
+    "name": "Mazel Tov",
+    "address": "1073 Budapest, Akácfa utca 47",
+    "district": 7,
+    "lat": 47.5002309,
+    "lon": 19.0656161,
+    "geo": "https://www.openstreetmap.org/node/3990944430",
+    "category": "restaurant",
+    "note": "Автор выделяет ризотто из булгура с кешью и сливочным соусом и хумус с топпингами. В зале много зелени. Автор вернулся бы, хотя считает место переоценённым и не стал бы бронировать сильно заранее.",
+    "source": "https://mazeltov.hu/en/",
+    "check": "На официальном сайте указаны адрес, меню и регулярные мероприятия.",
+    "checkedAt": "2026-12-20",
+    "website": "https://mazeltov.hu/en/",
+    "cuisines": [
+      "ближневосточная"
+    ],
+    "cid": "17697207929575553272",
+    "first": "2023-03-29",
+    "last": "2023-03-29",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 313,
+        "date": "2023-03-29",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "300",
+    "name": "百利超市 Berry Supermarket",
+    "address": "1137 Budapest, Szent István körút 24",
+    "district": 13,
+    "lat": 47.5114619,
+    "lon": 19.0534835,
+    "geo": "https://www.openstreetmap.org/node/12819827038",
+    "category": "shop",
+    "note": "Автор нашла здесь индонезийскую лапшу быстрого приготовления для ми горенг, ту же, что продают в варунгах на Бали.",
+    "source": "https://www.kereskedelemturul.eu/profile-175134-berry-supermarket",
+    "check": "Каталог Turul подтверждает магазин по адресу Szent István körút 24. Corner обновил карточку 8 декабря 2026 года.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "азиатская"
+    ],
+    "cid": "1639874343248626253",
+    "first": "2023-03-22",
+    "last": "2023-03-22",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 300,
+        "date": "2023-03-22",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "292",
+    "name": "Shrimpy Food Bar",
+    "address": "1181 Budapest, Üllői út 507",
+    "district": 18,
+    "lat": 47.4406674,
+    "lon": 19.1839112,
+    "geo": "https://www.openstreetmap.org/node/5331476983",
+    "category": "restaurant",
+    "note": "Кафе с большими порциями вдали от центра. Автору понравились мягкий ароматный суп с лемонграссом и щедрой порцией креветок, стейк из лосося и хрустящий картофель по-деревенски.",
+    "source": "https://shrimpy.hu/",
+    "check": "На официальном сайте опубликованы адрес, сезонное меню и объявление о работе в декабре.",
+    "checkedAt": "2026-12-20",
+    "website": "https://shrimpy.hu/",
+    "cuisines": [
+      "морепродукты"
+    ],
+    "cid": "3794997937505022507",
+    "tags": [
+      "супы"
+    ],
+    "first": "2023-03-21",
+    "last": "2023-03-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 292,
+        "date": "2023-03-21",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "283",
+    "name": "Hemingway Étterem és Terasz",
+    "address": "1113 Budapest, Kosztolányi Dezső tér 2",
+    "district": 11,
+    "lat": 47.4766472,
+    "lon": 19.0409606,
+    "geo": "https://www.openstreetmap.org/way/116709827",
+    "category": "restaurant",
+    "note": "В ресторане у пруда автор особенно оценил утиный паштет в токайском вине с орехами и луковым джемом, кроличью ножку в горчичном соусе и нежный тартар из лосося. Блюда пробовал в рамках ресторанной недели.",
+    "source": "https://www.hemingway-etterem.hu/en/contact-us",
+    "check": "На официальном сайте указаны адрес, расписание и контакты.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.hemingway-etterem.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "413941167280006027",
+    "aliases": [
+      "Hemingway Restaurant"
+    ],
+    "first": "2023-02-25",
+    "last": "2023-03-17",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 283,
+        "date": "2023-03-17",
+        "kind": "review"
+      },
+      {
+        "id": 257,
+        "date": "2023-02-25",
+        "kind": "news"
+      }
+    ]
+  },
+  {
+    "id": "276",
+    "name": "Lisboa Pastry & Bakery / Holló utca",
+    "address": "1075 Budapest, Holló utca 12",
+    "district": 7,
+    "lat": 47.4988817,
+    "lon": 19.0595705,
+    "geo": "https://www.openstreetmap.org/node/9289903717",
+    "category": "bakery",
+    "note": "Автор вернулась бы за крупными круассанами с карамелью и орехами или с обильной шоколадной начинкой. Паштел-де-ната рекомендует пробовать утром, к обеду тесто было жёстким.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/lisboa-pastry-bakery",
+    "check": "У Wolt действует меню филиала на Holló utca 12–14, публикации пекарни и Waze указывают дом 12.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.facebook.com/lisboapastry",
+    "cuisines": [
+      "португальская"
+    ],
+    "cid": "2304811521825261369",
+    "aliases": [
+      "Lisboa Pastry & Bakery"
+    ],
+    "tags": [
+      "круассан"
+    ],
+    "first": "2023-03-15",
+    "last": "2023-03-15",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 276,
+        "date": "2023-03-15",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "248",
+    "name": "Tosti",
+    "address": "1055 Budapest, Bajcsy-Zsilinszky út 76",
+    "district": 5,
+    "lat": 47.5091245,
+    "lon": 19.0547774,
+    "geo": "https://www.openstreetmap.org/node/10023544528",
+    "category": "cafe",
+    "note": "Крохотное кафе с хрустящими горячими сэндвичами, штрупвафлями и супом недели. Автор особенно хвалит густой суп из цукини с карри, беконом и крутонами.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/tosti",
+    "check": "У Wolt доступны меню и часы доставки для точки у Nyugati.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "голландская"
+    ],
+    "cid": "15641043374552724230",
+    "aliases": [
+      "Tosti Budapest"
+    ],
+    "tags": [
+      "супы",
+      "сэндвич"
+    ],
+    "first": "2023-01-26",
+    "last": "2023-01-26",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 248,
+        "date": "2023-01-26",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "222",
+    "name": "Centrál Grand Café & Bar",
+    "address": "1053 Budapest, Károlyi utca 9",
+    "district": 5,
+    "lat": 47.4920114,
+    "lon": 19.0567473,
+    "geo": "https://www.openstreetmap.org/node/1217565779",
+    "category": "cafe",
+    "note": "Автор советует заглянуть ради исторического зала. Яйца бенедикт с трюфельной поливкой и яйца с тремя видами грибов показались обычными.",
+    "source": "https://centralgrandcafe.hu/en/faq/",
+    "check": "В официальном FAQ подтверждены адрес, ежедневный график и бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://centralgrandcafe.hu/",
+    "cid": "4703817392689672241",
+    "aliases": [
+      "Centrál Grand Cafe & Bar"
+    ],
+    "tags": [
+      "завтраки"
+    ],
+    "first": "2023-01-04",
+    "last": "2023-01-04",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 222,
+        "date": "2023-01-04",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "206",
+    "name": "Edy's French Tacos",
+    "address": "1065 Budapest, Hajós utca 19",
+    "district": 6,
+    "lat": 47.5035331,
+    "lon": 19.0581022,
+    "geo": "https://www.openstreetmap.org/node/13163049086",
+    "category": "street",
+    "note": "Французские тако в тортилье с выбором начинки, соусов и добавок, включая вегетарианские варианты. Начинки кладут много, шрирача действительно острая.",
+    "source": "https://wolt.com/hu/hun/budapest/restaurant/edys-french-tacos",
+    "check": "У Wolt действует меню и расписание доставки по адресу, карточка также есть в Gault&Millau.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "французская"
+    ],
+    "cid": "10462667468733083883",
+    "first": "2022-12-23",
+    "last": "2022-12-23",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 206,
+        "date": "2022-12-23",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "199",
+    "name": "MOIM Korean Fusion Gastrolounge",
+    "address": "1065 Budapest, Nagymező utca 31",
+    "district": 6,
+    "lat": 47.5051935,
+    "lon": 19.0579686,
+    "geo": "https://www.openstreetmap.org/node/11916143561",
+    "category": "restaurant",
+    "note": "Budae jjigae с тофу, сосисками, ветчиной и грибами варится прямо на столе. Порция рассчитана на компанию, в комплекте закуски. Автор предупреждает о заметной остроте.",
+    "source": "https://www.foodyas.com/HU/Budapest/110661944496490/moim",
+    "check": "В зеркале страницы ресторана указаны адрес и ежедневные часы. В путеводителе Tripadvisor есть отзыв о визите в мае 2026 года.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "3131353660631826325",
+    "aliases": [
+      "Moim",
+      "Моим"
+    ],
+    "first": "2022-12-21",
+    "last": "2022-12-21",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 199,
+        "date": "2022-12-21",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "188",
+    "name": "Namgyal Momo Tibeti Étkezde és Teázó",
+    "address": "1092 Budapest, Bakáts tér 9",
+    "district": 9,
+    "lat": 47.4834414,
+    "lon": 19.0681554,
+    "geo": "https://www.openstreetmap.org/node/9253726436",
+    "category": "cafe",
+    "note": "Столовая с готовыми горячими блюдами и паровыми булочками. Автору понравились картофель и нут с мясом. На втором этаже устраивают чаепития, в меню есть чай с молоком, солью и маслом.",
+    "source": "https://wolt.com/en/hun/budapest/restaurant/namgyal-momo-tibeti-tkezde",
+    "check": "Карточка Wolt содержит меню и расписание доставки по адресу Bakáts tér 9. Адрес также подтверждает We Love Budapest.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "тибетская"
+    ],
+    "cid": "12336336293459188273",
+    "aliases": [
+      "Namgyal Momo - tibeti étkezde és teázó"
+    ],
+    "first": "2022-12-20",
+    "last": "2022-12-20",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 188,
+        "date": "2022-12-20",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "174",
+    "name": "Local Korner",
+    "address": "1052 Budapest, Semmelweis utca 17",
+    "district": 5,
+    "lat": 47.4951868,
+    "lon": 19.0578363,
+    "geo": "https://www.openstreetmap.org/node/6297825398",
+    "category": "restaurant",
+    "note": "Пицца ближе к американскому стилю, с тонкой основой и опциональным сырным бортом. Можно самостоятельно собрать начинку и взять нетоматный соус. Автор выделяет Töki.",
+    "source": "https://localkorner.hu/",
+    "check": "Сайт пиццерии подтверждает адрес, часы и бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://localkorner.hu/",
+    "cuisines": [
+      "американская"
+    ],
+    "cid": "3986490234400141926",
+    "tags": [
+      "пицца"
+    ],
+    "first": "2022-12-16",
+    "last": "2022-12-16",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 174,
+        "date": "2022-12-16",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "147",
+    "name": "Hokedli",
+    "address": "1065 Budapest, Nagymező utca 10",
+    "district": 6,
+    "lat": 47.5024587,
+    "lon": 19.0613955,
+    "geo": "https://www.openstreetmap.org/node/3958326632",
+    "category": "cafe",
+    "note": "Овощные супы и рагу с меняющимся меню. Автору понравился естественный вкус, формат подходит для лёгкого обеда.",
+    "source": "https://hokedli.eatbu.com/?lang=hu",
+    "check": "Страница заведения публикует адрес и часы работы по будням.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://hokedli.eatbu.com/",
+    "cuisines": [
+      "вегетарианская"
+    ],
+    "cid": "16378422238496111536",
+    "tags": [
+      "супы"
+    ],
+    "first": "2022-12-07",
+    "last": "2022-12-07",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 147,
+        "date": "2022-12-07",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "141",
+    "name": "Hungarikum Bisztró",
+    "address": "1051 Budapest, Steindl Imre utca 13",
+    "district": 5,
+    "lat": 47.5034621,
+    "lon": 19.0480568,
+    "geo": "https://www.openstreetmap.org/node/3074802455",
+    "category": "restaurant",
+    "note": "Автор рекомендует для первого знакомства с венгерской кухней и выделяет свиную вырезку с беконом в соусе из паприки. Утиная ножка показалась пресной. Лимонад можно смешать самому, столик лучше бронировать.",
+    "source": "https://hungarikumbisztro.hu/hu/",
+    "check": "Официальный сайт подтверждает адрес с индексом 1051 и предлагает бронирование.",
+    "checkedAt": "2026-12-20",
+    "website": "https://hungarikumbisztro.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "2546406375633060549",
+    "first": "2022-11-25",
+    "last": "2022-11-25",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 141,
+        "date": "2022-11-25",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "126",
+    "name": "Úri cipő – kaptafa",
+    "address": "1072 Budapest, Akácfa utca 37–39",
+    "district": 7,
+    "lat": 47.499766,
+    "lon": 19.0662848,
+    "geo": "https://www.openstreetmap.org/node/6576759788",
+    "category": "brunch",
+    "note": "Автор хвалит сэндвич «Молнар» с яйцами, колбасками и сыром и пашот в йогурте с тостами. Меню завтраков необычное, к заказу предлагают огуречную воду.",
+    "source": "https://streetkitchen.hu/cikkek/uri-cipo-kaptafa-reggelizo-budapest",
+    "check": "Street Kitchen подтверждает работу заведения под названиями Úri cipő – kaptafa и Kaptafa Brunch по этому адресу.",
+    "checkedAt": "2026-12-20",
+    "website": "https://kaptafa.hu/",
+    "cid": "11691904640616174294",
+    "aliases": [
+      "Úri cipő - kaptafa"
+    ],
+    "tags": [
+      "завтраки",
+      "сэндвич"
+    ],
+    "first": "2022-11-16",
+    "last": "2022-11-16",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 126,
+        "date": "2022-11-16",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "94",
+    "name": "EGGI Cafe",
+    "address": "1072 Budapest, Akácfa utca 37",
+    "district": 7,
+    "lat": 47.4997082,
+    "lon": 19.0662837,
+    "geo": "https://wolt.com/en/hun/budapest/restaurant/eggi-cafe",
+    "category": "street",
+    "note": "Семейная точка с хрустящими тостами Bulgogi Spicy и Bacon Best, хорошим мясом и щедрой порцией сыра. Автор рекомендует попробовать, хотя сочетание корейских соусов ей не подошло.",
+    "source": "https://www.gault-millau.hu/en/eggi-cafe-en",
+    "check": "Gault&Millau и Wolt подтверждают оригинальную точку с сэндвичами на Akácfa utca 37. Координаты взяты из ссылки на карту в карточке этой точки на Wolt.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.instagram.com/eggicafe/",
+    "cuisines": [
+      "корейская"
+    ],
+    "cid": "2703792170870473450",
+    "first": "2022-10-31",
+    "last": "2022-10-31",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 94,
+        "date": "2022-10-31",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "84",
+    "name": "Café Kör",
+    "address": "1051 Budapest, Sas utca 17",
+    "district": 5,
+    "lat": 47.5013055,
+    "lon": 19.0520556,
+    "geo": "https://www.openstreetmap.org/node/276448444",
+    "category": "restaurant",
+    "note": "Мягкая утиная грудка с мандариновым соусом, нежная гусиная печень на гриле и блюда дня на стене. Порции большие, можно попросить уменьшенную. Автор советует бронировать столик.",
+    "source": "https://etterem.hu/cafe-kor-restaurant",
+    "check": "В ресторанном каталоге указаны адрес, расписание и телефон.",
+    "checkedAt": "2026-12-20",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "8099983012573539692",
+    "aliases": [
+      "Кафе Кёр"
+    ],
+    "first": "2022-10-28",
+    "last": "2022-10-28",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 84,
+        "date": "2022-10-28",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "78",
+    "name": "Retro Lángos Budapest / Bajcsy",
+    "address": "1065 Budapest, Bajcsy-Zsilinszky út 25",
+    "district": 6,
+    "lat": 47.5031586,
+    "lon": 19.055227,
+    "geo": "https://www.openstreetmap.org/node/2097458087",
+    "category": "street",
+    "note": "Больше двадцати видов лангоша, открытая кухня и быстрая подача. Автор пробовал горячий Hungarian с сыром, беконом и красным луком и отмечает щедрую начинку.",
+    "source": "https://retrolangos.hu/kapcsolat/",
+    "check": "Сайт сети выделяет этот филиал отдельным адресом и указывает ежедневные часы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://retrolangos.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "14252419095435503768",
+    "aliases": [
+      "Retró Lángos Budapest"
+    ],
+    "tags": [
+      "лангош"
+    ],
+    "first": "2022-10-24",
+    "last": "2022-10-24",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 78,
+        "date": "2022-10-24",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "64",
+    "name": "Paprika Jancsi Restaurant",
+    "address": "1092 Budapest, Ráday utca 16",
+    "district": 9,
+    "lat": 47.4876585,
+    "lon": 19.0630853,
+    "geo": "https://www.openstreetmap.org/node/2325673617",
+    "category": "restaurant",
+    "note": "Автору понравилось большое мясное ассорти на двоих с котлетами, отбивной, курицей и гарнирами. Порция оказалась намного больше ожидаемой, фаршированная куриная грудка суховата.",
+    "source": "https://restaurantguru.com/Paprika-Jancsi-Etterem-Budapest",
+    "check": "Карточка ресторана на Ráday utca содержит расписание и отзывы.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.paprikajancsietterem.hu/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "13338074874736036831",
+    "first": "2022-10-17",
+    "last": "2022-10-17",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 64,
+        "date": "2022-10-17",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "56",
+    "name": "Csirke Csibész / Nagymező utca",
+    "address": "1065 Budapest, Nagymező utca 35",
+    "district": 6,
+    "lat": 47.5054675,
+    "lon": 19.0575192,
+    "geo": "https://www.openstreetmap.org/node/2669330192",
+    "category": "street",
+    "note": "На ужин навынос здесь берут сочный кордон блю, хрустящий картофель, жареная курица и супы. Автор советует брать один набор на двоих и отмечает, что в салатах много майонеза.",
+    "source": "https://restaurantguru.com/Csirke-Csibesz-Budapest",
+    "check": "Карточка обновлена 2 декабря 2026 года, есть свежие отзывы и часы работы.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "http://csirkecsibesz.hu/",
+    "cid": "13664696875742958252",
+    "aliases": [
+      "Csirke Csibész"
+    ],
+    "tags": [
+      "супы"
+    ],
+    "first": "2022-10-11",
+    "last": "2022-10-11",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 56,
+        "date": "2022-10-11",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "32",
+    "name": "D18 Café & Bar",
+    "address": "1066 Budapest, Dessewffy utca 18–20",
+    "district": 6,
+    "lat": 47.5051543,
+    "lon": 19.0567937,
+    "geo": "https://www.openstreetmap.org/node/5343540922",
+    "category": "brunch",
+    "note": "Завтраки весь день. В горячий сэндвич кладут сыр и овощной салат, две начинки можно выбрать. Автор оценил соотношение цены и качества.",
+    "source": "https://d18cafebar.eatbu.com/?lang=hu",
+    "check": "На странице кафе опубликованы часы работы, районный каталог подтверждает номер дома.",
+    "checkedAt": "2026-12-20",
+    "price": "budget",
+    "website": "https://d18cafebar.eatbu.com/?lang=hu",
+    "cid": "3255494105865878069",
+    "tags": [
+      "завтраки",
+      "сэндвич"
+    ],
+    "first": "2022-10-07",
+    "last": "2022-10-07",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 32,
+        "date": "2022-10-07",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "19",
+    "name": "Pasta Bazár Trattoria",
+    "address": "1065 Budapest, Podmaniczky utca 17",
+    "district": 6,
+    "lat": 47.5079867,
+    "lon": 19.0569362,
+    "geo": "https://www.openstreetmap.org/node/4786977721",
+    "category": "restaurant",
+    "note": "Неформальная траттория с большим выбором пасты. Автору понравились карбонара и ньокки со сливками и шпинатом, порции сытные.",
+    "source": "https://www.pastabazar.hu/",
+    "check": "На сайте ресторана подтверждены адрес, график работы и телефон для брони.",
+    "checkedAt": "2026-12-20",
+    "website": "https://www.pastabazar.hu/",
+    "cuisines": [
+      "итальянская"
+    ],
+    "cid": "17347756968706738839",
+    "first": "2022-10-05",
+    "last": "2022-10-05",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 19,
+        "date": "2022-10-05",
+        "kind": "review"
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "name": "Café Vian Gozsdu Udvar",
+    "address": "1075 Budapest, Király utca 13/C",
+    "district": 7,
+    "lat": 47.4985552,
+    "lon": 19.0589743,
+    "geo": "https://www.openstreetmap.org/node/1776793644",
+    "category": "restaurant",
+    "note": "Автор рекомендует куриный паприкаш с нежным мясом, бархатным соусом и нокедли. Гуляш показался водянистым и жирным. На веранде предлагают пледы.",
+    "source": "https://cafevian.com/asztalfoglalas/",
+    "check": "Официальная форма бронирования содержит адрес и расписание филиала в Gozsdu Udvar.",
+    "checkedAt": "2026-12-20",
+    "website": "https://cafevian.com/",
+    "cuisines": [
+      "венгерская"
+    ],
+    "cid": "18421242008123528872",
+    "aliases": [
+      "Cafe Vian / Gozsdu Udvar"
+    ],
+    "first": "2022-10-05",
+    "last": "2022-10-05",
+    "reviews": 1,
+    "reprints": 0,
+    "publications": [
+      {
+        "id": 15,
+        "date": "2022-10-05",
+        "kind": "review"
+      }
+    ]
+  }
+]
