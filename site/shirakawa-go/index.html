@@ -12,19 +12,20 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&amp;family=Onest:wght@600&amp;display=swap">
 <link rel="stylesheet" href="../project-nav.css?v=2">
-<link rel="stylesheet" href="./viewer.css?v=1372">
+<link rel="stylesheet" href="./viewer.css?v=1373">
 </head>
 <body class="pending">
 <canvas id="view"></canvas><canvas id="map" hidden></canvas>
 <header>
 <div class="project-heading">
-<span class="project-links"><a class="projects-back" href="../">← Проекты</a><span class="theme-picker"></span></span>
+<a class="projects-back" href="../">← Проекты</a>
 <h1>Сиракава-го <span lang="ja">白川郷</span></h1>
 <small id="tag">Огимати · R1.37.1</small><a class="gallery" href="./gallery.html">Галерея</a>
 </div>
 <nav><button id="aerial">Долина</button><button id="walk">Прогулка</button><button id="plan">Карта</button><button id="sound" type="button" aria-pressed="false" aria-keyshortcuts="V" title="Включить звук · V">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg>Звук</button>
 <span id="soundStatus" role="status"></span><button id="info" aria-label="Подсказки и слои карты">?</button></nav>
+<span class="theme-picker"></span>
 <section id="conditions" aria-label="Свет и погода">
 <button id="overcast" aria-pressed="false" title="Пасмурный день">День</button>
 <button id="twilight" aria-pressed="false" title="Синие сумерки">Сумерки</button>

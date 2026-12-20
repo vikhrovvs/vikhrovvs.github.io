@@ -158,8 +158,11 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
 @media(max-width:520px){#flight #porch,#flight #pond{display:none}#shotMenu{gap:6px;padding:7px;max-height:calc(100dvh - 292px)}}
 @media(max-height:520px){#shotMenu{max-height:calc(100dvh - 192px)}}
 
-header .project-links { display: flex; }
-header .theme-picker { display: inline-flex; height: 30px; width: 30px; }
+header .theme-picker { position: absolute; top: 0; right: 0; display: inline-flex; }
+@media (min-width: 641px) {
+  header nav { margin-right: 44px; }
+  header .theme-picker { top: 6px; }
+}
 :root[data-theme="light"] {
   body { color: var(--site-text); background: var(--site-bg); }
   header .project-heading, nav, aside, footer, #guide, #credit, #toast, #conditions, #shotMenu,
@@ -174,7 +177,6 @@ header .theme-picker { display: inline-flex; height: 30px; width: 30px; }
   input { accent-color: var(--site-accent); }
 }
 @media (max-width: 370px) {
-  header .project-heading, header .project-links { gap: 6px; }
-  header .project-heading { padding-inline: 6px; }
+  header .project-heading { gap: 6px; padding-inline: 6px; }
   h1 { font-size: 14px; }
 }

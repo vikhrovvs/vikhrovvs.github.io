@@ -17,18 +17,23 @@ body { background: #11130f; }
 .cake-nav .photo:focus-visible { outline: 2px solid #d8ff43; outline-offset: 3px; }
 noscript img { width: 100%; height: 100%; object-fit: contain; }
 #scene { position: absolute; inset: 0; }
-#reset-view, #scene-status, #gesture-hint {
+.project-links, #scene-status, #gesture-hint {
   position: fixed;
   z-index: 5;
+}
+#reset-view, #scene-status, #gesture-hint {
   border: 1px solid #44493f;
   border-radius: 12px;
   background: #171a15ed;
   color: #eee;
   font: 400 13px/1.45 system-ui, sans-serif;
 }
-#reset-view {
+.project-links {
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
+}
+.project-links .theme-picker { width: 44px; height: 44px; }
+#reset-view {
   min-height: 44px;
   padding: 0 12px;
   cursor: pointer;
@@ -100,7 +105,6 @@ noscript img { width: 100%; height: 100%; object-fit: contain; }
 }
 body:has(#model-info[open]) #gesture-hint { visibility: hidden; }
 
-.view-tools .theme-picker { margin-left: 5px; background: transparent; border: 0; }
 :root[data-theme="light"] {
   body { background: var(--site-bg); }
   .cake-nav, #reset-view, #scene-status, #gesture-hint, .view-tools, .info-panel {
@@ -113,6 +117,8 @@ body:has(#model-info[open]) #gesture-hint { visibility: hidden; }
   .view-tools button:hover, .view-tools details[open] summary, .info-panel a { color: var(--site-accent); }
   :focus-visible { outline-color: var(--site-accent); }
 }
-@media (max-width: 360px) {
+@media (max-width: 410px) {
+  .project-links { gap: 5px; }
+  .project-links .theme-picker { width: 34px; }
   .cake-nav a, #reset-view { padding-inline: 6px; font-size: 12px; }
 }
