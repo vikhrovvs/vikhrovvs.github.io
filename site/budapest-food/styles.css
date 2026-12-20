@@ -119,6 +119,12 @@ select { padding: 0 26px 0 12px; appearance: none; background-image: url("data:i
 #map .leaflet-control-zoom a:hover, .map-tools button:hover { background: #303d31; }
 #map .leaflet-control-attribution { font-size: 11px; color: #283a32; background: #fffffff0; }
 #map .leaflet-control-attribution a { color: #165737; }
+#wheel-help {
+  position: absolute; z-index: 500; top: 58px; left: 62px; max-width: calc(100% - 74px);
+  padding: 8px 11px; border-radius: 9px; background: #18201bf2; color: var(--paper);
+  font: 500 .85rem/1.5 var(--display); pointer-events: none;
+}
+#wheel-help kbd { font: inherit; color: var(--lime); border: 1px solid #65745f; padding: 1px 5px; border-radius: 4px; }
 #tile-error { background: var(--ink); color: #fff; padding: 8px; position: absolute; bottom: 30px; left: 10px; right: 10px; z-index: 500; font-size: .82rem; }
 .pin, .cluster { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #17271d; background: var(--tint); color: #182118; box-shadow: 0 2px 5px #0c190f55; }
 .pin .icon { width: 18px; height: 18px; stroke-width: 2; }

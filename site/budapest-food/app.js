@@ -385,6 +385,16 @@ function switchView(view) {
   renderPins();
 }
 
+function scrollPageWithShift(event) {
+  if (!event.shiftKey || event.ctrlKey || event.metaKey) return;
+  // Intercept before Leaflet. Browsers may remap Shift + wheel to the horizontal axis.
+  event.stopPropagation();
+  event.preventDefault();
+  const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight :
+    event.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(document.documentElement).lineHeight) : 1;
+  window.scrollBy(0, (event.deltaY || event.deltaX) * unit);
+}
+
 function initMap() {
   if (!window.L) {
     inBounds = false;
@@ -394,7 +404,7 @@ function initMap() {
     switchView('list');
     return;
   }
-  map = L.map('map', {minZoom: 10, maxZoom: 19, zoomControl: false, scrollWheelZoom: false,
+  map = L.map('map', {minZoom: 10, maxZoom: 19, zoomControl: false, scrollWheelZoom: true,
     maxBounds: [[47.20, 18.68], [47.78, 19.56]], maxBoundsViscosity: .8});
   const view = (params.get('view') || '').split(',').map(Number);
   if (inBounds && view.length === 3 && view.every(Number.isFinite) && view[0] > 47.2 && view[0] < 47.78 &&
@@ -417,8 +427,11 @@ function initMap() {
     renderPins();
   });
   map.on('click', () => { if (selected) closePlace(false); });
-  $('map').addEventListener('focusin', () => map.scrollWheelZoom.enable());
-  $('map').addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+  $('canvas').addEventListener('wheel', scrollPageWithShift, {capture: true, passive: false});
+  $('map').addEventListener('wheel', () => {
+    $('wheel-help').hidden = false;
+    setTimeout(() => { $('wheel-help').hidden = true; }, 4000);
+  }, {capture: true, passive: true, once: true});
   $('bounds').onclick = () => { inBounds = !inBounds; apply(false); };
   $('fit').onclick = fitAll;
 }
