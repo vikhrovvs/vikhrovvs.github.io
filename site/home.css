@@ -57,7 +57,7 @@ h1 { margin: 0; font: 600 clamp(4rem, 8vw, 7.5rem)/.85 var(--display); letter-sp
 .group-credit { margin: .85rem 0 0; color: var(--muted); font-size: .78rem; }
 .group-credit a { color: inherit; text-underline-offset: .2em; }
 .group-credit a:hover, .group-credit a:focus-visible { color: var(--accent); }
-.project-card { position: relative; display: grid; grid-template-rows: clamp(9rem, 12vw, 12rem) 1fr; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--paper); text-decoration: none; transition: border-color 180ms ease, background 180ms ease, transform 180ms ease; }
+.project-card { position: relative; display: grid; grid-template-rows: clamp(9rem, 12vw, 12rem) 1fr; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--paper); text-decoration: none; transition: transform 180ms ease; }
 .project-card:hover { border-color: #59634f; background: var(--panel-hover); transform: translateY(-3px); }
 .project-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .card-topline { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; padding: .7rem .75rem; color: #a0a796; font-size: .62rem; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
@@ -134,4 +134,33 @@ footer { display: flex; justify-content: space-between; padding: 1.25rem 0 1.8re
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+
+.site-header { gap: 24px; }
+.section-label { margin-right: auto; }
+@media (max-width: 800px) { .section-label { display: none; } }
+@media (max-width: 360px) { .identity { gap: 6px; } }
+
+:root[data-theme="light"] {
+  .section-label, .eyebrow, footer { color: var(--muted); }
+  .eyebrow span { border-color: #b7c59f; }
+  .card-copy .description { color: #43503f; }
+  .project-card:hover { border-color: #849b68; }
+  .card-topline { color: #46523e; }
+  .project-visual:not(.cake-visual) {
+    --ink: #17230e;
+    --accent: var(--site-lime);
+    background-color: #e6ecdc;
+    background-image: radial-gradient(circle, #50603430 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .project-visual::after { display: none; }
+  .node circle, .route-step circle, .route-option circle { fill: white; stroke: #98a78b; }
+  .node.core circle, .route-step.active circle { fill: var(--accent); stroke: #81a33c; }
+  .route-step.target circle { fill: #ffc284; stroke: #c97e32; }
+  .route-step.done circle { fill: #4d5647; }
+  .node.faint circle { fill: #a7b49c; }
+  .grid-cells rect { fill: white; stroke: #a6b59b; }
+  .grid-cells rect.active { fill: var(--accent); stroke: #81a33c; }
+  .grid-letters text { fill: var(--ink); }
 }
