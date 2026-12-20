@@ -34,7 +34,8 @@ const graphPalette = () => document.documentElement.dataset.theme === 'light' ? 
 let palette = graphPalette();
 window.addEventListener('themechange', () => {
   palette = graphPalette();
-  if (schematic) {
+  // The layout exists before the coordinates finish loading and draw() needs adjacency.
+  if (adjacency) {
     $('component-dot').style.backgroundColor = componentColor(graph.nodes[selected].component);
     requestDraw();
   }
