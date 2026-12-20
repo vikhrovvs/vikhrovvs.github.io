@@ -46,7 +46,9 @@ const state = {
   minimapTransform: null,
 };
 
-const COLORS = {
+const darkColors = {
+  path: '#d8ff43',
+  minimapNode: '#b0b7aa',
   node: '#ece9df',
   nodeDim: '#6e7668',
   selected: '#d8ff43',
@@ -55,6 +57,23 @@ const COLORS = {
   add: '#ffb56b',
   replace: '#93b8ff',
 };
+const lightColors = {
+  ...darkColors,
+  node: '#d2dfc4',
+  nodeDim: '#b0c1a6',
+  selected: '#c3ef48',
+  path: '#456313',
+  add: '#a6520b',
+  replace: '#265ca4',
+  minimapNode: '#516545',
+};
+const palette = () => document.documentElement.dataset.theme === 'light' ? lightColors : darkColors;
+let colors = palette();
+window.addEventListener('themechange', () => {
+  colors = palette();
+  draw();
+});
+
 
 const NEIGHBORHOOD_LIMITS = {
   firstRing: 24,
@@ -428,7 +447,7 @@ function draw() {
     context.beginPath();
     context.moveTo(first.x, first.y);
     context.lineTo(second.x, second.y);
-    context.strokeStyle = edge.isPath ? COLORS.selected : edge.type === 'add' ? COLORS.add : COLORS.replace;
+    context.strokeStyle = edge.isPath ? colors.path : edge.type === 'add' ? colors.add : colors.replace;
     context.globalAlpha = edge.isPath ? .86 : edge.type === 'add' ? .42 : .25;
     context.lineWidth = edge.isPath ? 2.6 : edge.type === 'add' ? 1.15 : .85;
     context.setLineDash(edge.isPath ? [] : edge.type === 'add' ? [5, 6] : []);
@@ -479,7 +498,7 @@ function drawMinimap() {
     minimapContext.beginPath();
     minimapContext.moveTo(mapX(first.x), mapY(first.y));
     minimapContext.lineTo(mapX(second.x), mapY(second.y));
-    minimapContext.strokeStyle = edge.isPath ? COLORS.selected : '#60685b';
+    minimapContext.strokeStyle = edge.isPath ? colors.path : '#60685b';
     minimapContext.globalAlpha = edge.isPath ? .72 : .24;
     minimapContext.lineWidth = edge.isPath ? 1.4 : .7;
     minimapContext.stroke();
@@ -488,7 +507,7 @@ function drawMinimap() {
   state.visibleNodes.forEach((node) => {
     minimapContext.beginPath();
     minimapContext.arc(mapX(node.x), mapY(node.y), node.index === state.selected ? 2.8 : 1.7, 0, Math.PI * 2);
-    minimapContext.fillStyle = node.index === state.selected ? COLORS.selected : '#b0b7aa';
+    minimapContext.fillStyle = node.index === state.selected ? colors.path : colors.minimapNode;
     minimapContext.globalAlpha = node.index === state.selected ? 1 : .66;
     minimapContext.fill();
   });
@@ -503,7 +522,7 @@ function drawMinimap() {
   const top = Math.min(mapBounds.height - 1, Math.max(1, mapY(viewportTop)));
   const bottom = Math.min(mapBounds.height - 1, Math.max(1, mapY(viewportBottom)));
   minimapContext.globalAlpha = 1;
-  minimapContext.strokeStyle = COLORS.selected;
+  minimapContext.strokeStyle = colors.path;
   minimapContext.lineWidth = 1;
   minimapContext.strokeRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
 }
@@ -514,13 +533,13 @@ function drawNode(layoutNode) {
   const radius = layoutNode.radius * state.camera.scale;
   const selected = layoutNode.index === state.selected;
   const hovered = layoutNode.index === state.hovered;
-  const fill = node.added ? COLORS.added : selected ? COLORS.selected : COLORS.node;
+  const fill = node.added ? colors.added : selected ? colors.selected : colors.node;
   const dim = layoutNode.level === 2 && !hovered;
 
   if (selected) {
     context.beginPath();
     context.arc(point.x, point.y, radius + 9, 0, Math.PI * 2);
-    context.strokeStyle = COLORS.selected;
+    context.strokeStyle = colors.path;
     context.globalAlpha = .24;
     context.lineWidth = 1;
     context.stroke();
@@ -528,12 +547,12 @@ function drawNode(layoutNode) {
 
   context.beginPath();
   context.arc(point.x, point.y, radius, 0, Math.PI * 2);
-  context.fillStyle = dim ? COLORS.nodeDim : fill;
+  context.fillStyle = dim ? colors.nodeDim : fill;
   context.globalAlpha = dim ? .72 : 1;
   context.fill();
   context.globalAlpha = 1;
   if (hovered && !selected) {
-    context.strokeStyle = COLORS.selected;
+    context.strokeStyle = colors.path;
     context.lineWidth = 2;
     context.stroke();
   }
@@ -569,7 +588,7 @@ function drawNodeWords(node, point, radius) {
 
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillStyle = COLORS.ink;
+  context.fillStyle = colors.ink;
   context.globalAlpha = 1;
   context.font = `600 ${primarySize}px Onest, sans-serif`;
   context.fillText(words[0], point.x, y);

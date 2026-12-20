@@ -69,3 +69,13 @@ dialog::backdrop { background:#000b }
   .buttons button { font-size:20px }
   .library h2 { font-size:21px }
 }
+
+:root[data-theme="light"] {
+  button:where(:not(.tile, .square)), input { background: #f5f7f1; }
+  button:where(:not(.tile, .square)):enabled:hover { background: var(--site-hover); }
+  button.primary, button.chosen { background: var(--site-lime); color: var(--site-on-lime); }
+  button.link { color: var(--site-muted); background: transparent; }
+  button.link:enabled:hover { color: var(--site-accent); }
+  button.primary:enabled:hover, button.chosen:enabled:hover { background: #b3e036; }
+  .swatch { outline: 1px solid #29362135; }
+}

@@ -152,3 +152,16 @@ footer a { color: #d6e5c7; }
   .tools { font-size: .86rem; }
   .city-wrap .icon { display: none; }
 }
+
+.cover { color: #f4f3e8; }
+:root[data-theme="light"] {
+  .channel-link, .chip, .place-links a, footer a, .leaflet-container a.leaflet-popup-close-button { color: #324531; }
+  .tools .icon, input::placeholder, .place-meta, .popup-meta { color: var(--muted); }
+  .search-wrap, .city-wrap, .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: white; }
+  .chip:hover, .place:hover { background: var(--site-hover); }
+  .chip:has(:checked), .place.active, .view-switch [aria-pressed=true] { background: #eaf3dc; }
+  .chip .icon, .glyph { color: color-mix(in srgb, var(--category) 48%, #101a10); }
+  .place { border-color: var(--line); }
+  .area-selection, .map-status { background: #fffffff5; }
+  :focus-visible { outline-color: #916013; }
+}

@@ -1,4 +1,4 @@
-@import url('../tabletop/style.css?v=1');
+@import url('../tabletop/style.css?v=2');
 .frame { background:linear-gradient(130deg,#efc882,#cf8d51 70%,#ebb876); padding:7.7%; border-radius:4%; box-shadow:inset 0 0 0 4px #b27744,inset 0 0 0 6px #f4d599 }
 #board { position:relative; display:grid; grid-template-columns:repeat(7,1fr); aspect-ratio:1; container-type:inline-size; background:#ab5734; gap:2px; padding:2px; border-radius:1% }
 .tile { position:relative; border:0; padding:0; border-radius:9%; background:linear-gradient(135deg,#edab70,#d07a4d); box-shadow:inset 0 0 10px #9a46294f; opacity:1 !important }
@@ -52,3 +52,6 @@
   background:#975418;
   clip-path:polygon(50% 0,65% 16%,85% 15%,84% 35%,100% 50%,84% 65%,85% 85%,65% 84%,50% 100%,35% 84%,15% 85%,16% 65%,0 50%,16% 35%,15% 15%,35% 16%);
 }
+
+/* The wooden board keeps its vivid placement markers in both themes. */
+#board { --lime: #d8ff43; }

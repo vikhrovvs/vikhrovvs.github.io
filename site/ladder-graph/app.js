@@ -1,6 +1,6 @@
 'use strict';
 
-import { initHistory } from './history.js?v=4';
+import { initHistory } from './history.js?v=5';
 
 import { schematicLayout } from './layout.js?v=1';
 import { gentleLayout } from './gentle-layout.js?v=1';
@@ -18,7 +18,28 @@ const edgeKey = (a, b) => `${Math.min(a, b)}:${Math.max(a, b)}`;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // Golden-angle hues give every connected component its own bright color.
 const prominenceTier = (degree) => Math.max(0, Math.floor((degree - 1) / 2));
-const componentColor = (component, alpha = 1) => `hsla(${(component * 137.508 + 80) % 360}, 82%, 68%, ${alpha})`;
+const componentColor = (component, alpha = 1) =>
+  `hsla(${(component * 137.508 + 80) % 360}, 82%, ${palette.lightness}%, ${alpha})`;
+const darkPalette = {
+  lightness: 68, path: '#69ead7', multiple: '#ffb56bc9', activeMultiple: '#ffd19b',
+  edge: '#88977b38', activeEdge: '#d8ff43b0', ring: '#d8ff43', label: '#141a12ed',
+  neighbor: '#eef4df', text: '#bcc9ad',
+};
+const lightPalette = {
+  lightness: 32, path: '#007567', multiple: '#bd5b10cc', activeMultiple: '#943c00',
+  edge: '#42603854', activeEdge: '#53780cce', ring: '#638811', label: '#ffffffed',
+  neighbor: '#132719', text: '#3e5138',
+};
+const graphPalette = () => document.documentElement.dataset.theme === 'light' ? lightPalette : darkPalette;
+let palette = graphPalette();
+window.addEventListener('themechange', () => {
+  palette = graphPalette();
+  if (schematic) {
+    $('component-dot').style.backgroundColor = componentColor(graph.nodes[selected].component);
+    requestDraw();
+  }
+});
+
 function element(tag, text, className) {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text;
@@ -220,7 +241,7 @@ function draw() {
     const a = screen(graph.nodes[e.a]), b = screen(graph.nodes[e.b]), active = e.a === selected || e.b === selected;
     const multiplicity = e.clues.length, multiple = multiplicity > 1;
     const small = schematic.components.has(graph.nodes[e.a].component);
-    ctx.strokeStyle = pathEdge ? '#69ead7' : multiple ? (active ? '#ffd19b' : '#ffb56bc9') : active ? '#d8ff43b0' : small ? componentColor(graph.nodes[e.a].component, .5) : '#88977b38';
+    ctx.strokeStyle = pathEdge ? palette.path : multiple ? (active ? palette.activeMultiple : palette.multiple) : active ? palette.activeEdge : small ? componentColor(graph.nodes[e.a].component, .5) : palette.edge;
     ctx.lineWidth = pathEdge ? 3 : multiple ? 2.6 + (multiplicity - 2) * .8 + (e === selectedEdge ? 1 : 0) : active ? 1.8 : .8;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     if (multiple) {
@@ -245,13 +266,13 @@ function draw() {
     const tier = prominenceTier(n.degree), hub = tier > 0;
     const radius = (hub ? 3.4 + tier * 1.65 : 2.8) + (active ? 2 : 0);
     if (hub || active) {
-      ctx.shadowColor = active ? '#d8ff43' : componentColor(n.component, .65);
+      ctx.shadowColor = active ? palette.ring : componentColor(n.component, .65);
       ctx.shadowBlur = active ? 16 : tier * 2;
     }
-    ctx.fillStyle = pathNode ? '#69ead7' : componentColor(n.component, active || neighbor ? 1 : hub ? Math.min(1, .55 + tier * .12) : .4);
+    ctx.fillStyle = pathNode ? palette.path : componentColor(n.component, active || neighbor ? 1 : hub ? Math.min(1, .55 + tier * .12) : .4);
     ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     if (hub || active) {
-      ctx.strokeStyle = active ? '#d8ff43' : componentColor(n.component, Math.min(.85, .25 + tier * .13));
+      ctx.strokeStyle = active ? palette.ring : componentColor(n.component, Math.min(.85, .25 + tier * .13));
       ctx.lineWidth = active ? 2.5 : .6 + tier * .45;
       ctx.beginPath(); ctx.arc(p.x, p.y, radius + 2 + tier * .4, 0, Math.PI * 2); ctx.stroke();
     }
@@ -267,9 +288,9 @@ function draw() {
     const w = ctx.measureText(label).width + 10, x = p.x - w / 2, y = endpoint && !active ? p.y - radius - 24 : p.y + radius + 6;
     const box = { x, y, w, h: 20 };
     if (!active && occupied.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + 20 > r.y)) continue;
-    occupied.push(box); ctx.fillStyle = active ? '#d8ff43' : '#141a12ed';
+    occupied.push(box); ctx.fillStyle = active ? '#d8ff43' : palette.label;
     ctx.beginPath(); ctx.roundRect(x, y, w, 20, 4); ctx.fill();
-    ctx.fillStyle = active ? '#11130f' : neighbor ? '#eef4df' : '#bcc9ad'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, p.x, y + 10);
+    ctx.fillStyle = active ? '#11130f' : neighbor ? palette.neighbor : palette.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, p.x, y + 10);
   }
 }
 function fit() {

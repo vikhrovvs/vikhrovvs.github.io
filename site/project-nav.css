@@ -10,14 +10,14 @@ a.projects-back {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  color: #a1aa96;
+  color: var(--site-muted);
   font: 400 13px/1.4 'Manrope', system-ui, sans-serif;
   text-decoration: none;
   white-space: nowrap;
 }
 
-a.projects-back:hover { color: #f3f0e8; text-decoration: underline; }
-a.projects-back:focus-visible { outline: 2px solid #d8ff43; outline-offset: 4px; border-radius: 2px; }
+a.projects-back:hover { color: var(--site-text); text-decoration: underline; }
+a.projects-back:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 4px; border-radius: 2px; }
 
 @media (max-width: 540px) {
   .topbar:has(.search) { grid-template-columns: auto minmax(0, 1fr) auto; }

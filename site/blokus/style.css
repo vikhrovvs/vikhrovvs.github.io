@@ -1,4 +1,4 @@
-@import url('../tabletop/style.css?v=1');
+@import url('../tabletop/style.css?v=2');
 
 .hero img { position:absolute; inset:0; width:51% }
 .hero { position:relative }
@@ -154,4 +154,16 @@
   .actions button { font-size:13px; padding:9px 5px }
   #tray { gap:4px; margin:9px auto; max-width:440px }
   #players { margin:8px 0 }
+}
+
+:root[data-theme="light"] {
+  .blue { --color: #22459d; }
+  .yellow { --color: #865c00; }
+  .red { --color: #b12334; }
+  .green { --color: #056944; }
+  .modes button[aria-pressed=true] { background: #eef9d2; }
+  .modes button[aria-pressed=true]::before { box-shadow: inset 0 0 0 3px #eef9d2; }
+  #tray button { background: #f4f6f0; }
+  #tray button:hover { background: #e4ecdb; }
+  #tray button[aria-pressed=true] { background: #e0eae8; }
 }

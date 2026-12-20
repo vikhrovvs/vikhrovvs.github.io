@@ -119,7 +119,7 @@ export function analyzeComponentHistory(steps) {
 }
 
 const labels = { birth: 'Новая компонента', attach: 'Присоединение', merge: 'Слияние компонент', internal: 'Связи внутри компоненты' };
-const colors = { birth: '#d8ff43', attach: '#99a88e', merge: '#ffb56b', internal: '#aeb5e8' };
+const colors = { birth: 'var(--accent)', attach: 'var(--history-attach)', merge: 'var(--history-merge)', internal: 'var(--history-internal)' };
 const fmt = (n) => n.toLocaleString('ru');
 const plural = (n, forms) => forms[n % 100 >= 11 && n % 100 <= 14 ? 2 : n % 10 === 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 ? 1 : 2];
 const words = (n) => `${fmt(n)} ${plural(n, ['слово', 'слова', 'слов'])}`;
@@ -262,15 +262,15 @@ export function initHistory(graph, showWord) {
     grid(maxCount, countY, 'КОМПОНЕНТЫ СВЯЗНОСТИ', 24);
     grid(maxWords, wordY, 'СЛОВА В ГРАФЕ', 244);
     const path = (key, y) => `M${left},${y(0)}` + steps.map((s, i) => `H${x(i)}V${y(s[key])}`).join('');
-    svg.append(svgEl('path', { d: `${path('total', wordY)}V420H${left}Z`, fill: '#99a88e', opacity: '.13' }));
-    svg.append(svgEl('path', { d: `${path('largest', wordY)}V420H${left}Z`, fill: '#69ead7', opacity: '.16' }));
-    svg.append(svgEl('path', { d: path('total', wordY), class: 'chart-line', stroke: '#87977d' }));
-    svg.append(svgEl('path', { d: path('largest', wordY), class: 'chart-line', stroke: '#69ead7' }));
-    svg.append(svgEl('path', { d: path('components', countY), class: 'chart-line', stroke: '#d8ff43' }));
+    svg.append(svgEl('path', { d: `${path('total', wordY)}V420H${left}Z`, fill: 'var(--history-attach)', opacity: '.13' }));
+    svg.append(svgEl('path', { d: `${path('largest', wordY)}V420H${left}Z`, fill: 'var(--history-largest)', opacity: '.16' }));
+    svg.append(svgEl('path', { d: path('total', wordY), class: 'chart-line', stroke: 'var(--history-total)' }));
+    svg.append(svgEl('path', { d: path('largest', wordY), class: 'chart-line', stroke: 'var(--history-largest)' }));
+    svg.append(svgEl('path', { d: path('components', countY), class: 'chart-line', stroke: 'var(--accent)' }));
     const cursors = svgEl('g', { 'aria-hidden': 'true' });
     guide = svgEl('line', { y1: 43, y2: 420, class: 'chart-cursor' });
-    countDot = svgEl('circle', { r: 6, fill: '#d8ff43', stroke: '#11130f', 'stroke-width': 2 });
-    wordDot = svgEl('circle', { r: 6, fill: '#69ead7', stroke: '#11130f', 'stroke-width': 2 });
+    countDot = svgEl('circle', { r: 6, fill: 'var(--accent)', stroke: 'var(--bg)', 'stroke-width': 2 });
+    wordDot = svgEl('circle', { r: 6, fill: 'var(--history-largest)', stroke: 'var(--bg)', 'stroke-width': 2 });
     cursors.append(guide, countDot, wordDot);
     for (const step of steps) {
       const dot = svgEl('circle', { cx: x(step.index), cy: countY(step.components), r: step.type === 'merge' ? 3.5 : 1.8, fill: colors[step.type], class: 'chart-event' });
