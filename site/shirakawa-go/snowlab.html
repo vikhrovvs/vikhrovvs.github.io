@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b25">
+<script src="../theme.js?v=1"></script>
+<link rel="stylesheet" href="../theme.css?v=1">
+<link rel="icon" href="data:,">
 <title>След в снегу · Сиракава-го · H01</title>
+<link rel="stylesheet" href="../project-nav.css?v=2">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#172e3b;--muted:#516773;--line:#cdd9dd;--paper:#f6f8f8;--a:#00677b;--b:#a24424}
@@ -94,9 +99,11 @@ footer span{white-space:nowrap}
   h2{font-size:23px}
 }
 </style>
+<link rel="stylesheet" href="./studies.css?v=1">
 </head>
 <body>
 <header>
+ <span class="project-links"><a class="projects-back" href="../">← Проекты</a><span class="theme-picker"></span></span>
  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="crystal" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/><use href="#crystal" transform="rotate(60 12 12)"/><use href="#crystal" transform="rotate(120 12 12)"/></svg>Сиракава-го · H01</div>
  <a href="./gallery.html#snowlab">← К галерее</a>
 </header>
@@ -212,16 +219,16 @@ function plot(){
  const text=(x,y,t,align='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+t+'</text>'
  let marks=''
  for(let y=lo;y<=hi;y+=tick){
-   marks+=line(left,Y(y),right,Y(y),y===0?'#889da8':'#d7e1e4')
+   marks+=line(left,Y(y),right,Y(y),y===0?'#889da8':'var(--line)')
    marks+=text(left-8,Y(y)+4,number(y,0),'end')
  }
  for(const x of [-160,-80,0,80,160])marks+=text(X(x),bottom+20,number(x,0))
- marks+=line(X(0),top,X(0),bottom,'#c0d0d5')
+ marks+=line(X(0),top,X(0),bottom,'var(--line)')
  // Samples are cell centres, so the polylines never extrapolate to the frame edge.
  for(const j of [1,0]){
    if(!series[j].length)continue
    const points=series[j].map(p=>X(p[0]).toFixed(2)+','+Y(p[i]).toFixed(2)).join(' ')
-   marks+='<polyline fill="none" stroke="'+(j?'#a24424':'#00677b')+'" stroke-width="'+(j?2.8:2.2)+'" '+
+   marks+='<polyline fill="none" stroke="'+(j?'var(--b)':'var(--a)')+'" stroke-width="'+(j?2.8:2.2)+'" '+
      (j?'':'stroke-dasharray="6 4" ')+'stroke-linejoin="round" points="'+points+'"/>'
  }
  svg.setAttribute('viewBox','0 0 '+W+' '+H)

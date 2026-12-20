@@ -1,0 +1,30 @@
+/* Snow cross-sections share a cool palette and use dark lines on a light plot. */
+:root[data-theme="light"] {
+  --ink: #172e3b;
+  --muted: #516773;
+  --line: #cdd9dd;
+  --paper: #f6f8f8;
+  --c: #5a4789;
+  --blade: #dfe9ee;
+}
+:root[data-theme="dark"] {
+  --ink: #edf5f8;
+  --muted: #b7c8d2;
+  --line: #394e5c;
+  --paper: #101b25;
+  --a: #78dce7;
+  --b: #ffad87;
+  --c: #c9b8ff;
+  --blade: #243746;
+  select, .toggle button[aria-pressed=true] { background: #304757; }
+  .toggle, #pair, .layer { background: #1c2b38; }
+  select:hover, button:hover { background: #395364; }
+  .tools button[aria-pressed=true] { color: var(--paper); }
+  .blade::before { background: var(--blade); border-color: var(--line); }
+  .clearing { border-color: var(--line); }
+  :focus-visible { outline-color: var(--a); }
+}
+.theme-picker select { max-width: 100%; }
+@media (max-width: 540px) {
+  header .brand { display: none; }
+}

@@ -61,7 +61,7 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
   #poi button{padding:8px}
   #go,#speed{padding:8px 7px;font-size:13px}
 }
-@media(max-width:560px){
+@media(max-width:640px){
   header{flex-direction:column;gap:5px}
   nav{padding:3px}
   nav button{padding:7px 11px}
@@ -102,8 +102,8 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
   #guide{top:108px;max-height:calc(100dvh - 255px)}
 }
 @media(max-width:640px){
-  #conditions{top:90px;left:0;right:auto}
-  #guide{top:140px;max-height:calc(100dvh - 280px)}
+  #conditions{top:94px;left:0;right:auto}
+  #guide{top:146px;max-height:calc(100dvh - 286px)}
 }
 @media(max-height:520px){
   #conditions{top:49px;left:auto;right:0}
@@ -157,3 +157,24 @@ noscript{position:fixed;inset:40% 5% auto;z-index:5}
 @media(max-width:670px){#flight>span:first-child,#height{display:none}#shotNav{margin-right:auto}}
 @media(max-width:520px){#flight #porch,#flight #pond{display:none}#shotMenu{gap:6px;padding:7px;max-height:calc(100dvh - 292px)}}
 @media(max-height:520px){#shotMenu{max-height:calc(100dvh - 192px)}}
+
+header .project-links { display: flex; }
+header .theme-picker { display: inline-flex; height: 30px; width: 30px; }
+:root[data-theme="light"] {
+  body { color: var(--site-text); background: var(--site-bg); }
+  header .project-heading, nav, aside, footer, #guide, #credit, #toast, #conditions, #shotMenu,
+  #loading span, noscript { background: #fffffff2; border-color: #28452130; }
+  a, a.projects-back, h1 span, header .gallery, #flight b, #pond, #shotNav #shotToggle { color: var(--site-accent); }
+  #coords, small, #credit, #height, #shotName:not(:empty), #shotMenu strong { color: #41513a; }
+  #meta { color: #924818; }
+  button:hover { background: #dfead7; }
+  button.on, #go, #shotMenu button[aria-pressed=true] { background: var(--site-lime); }
+  #conditions #flurries:not(.on), #conditions button:focus-visible, #shotNav button:focus-visible, :focus-visible { outline-color: var(--site-accent); }
+  #home, #pond, #shotNav > button, #speed, #guide button { border-color: var(--site-line); }
+  input { accent-color: var(--site-accent); }
+}
+@media (max-width: 370px) {
+  header .project-heading, header .project-links { gap: 6px; }
+  header .project-heading { padding-inline: 6px; }
+  h1 { font-size: 14px; }
+}

@@ -99,3 +99,20 @@ noscript img { width: 100%; height: 100%; object-fit: contain; }
   .touch-hint { display: inline; }
 }
 body:has(#model-info[open]) #gesture-hint { visibility: hidden; }
+
+.view-tools .theme-picker { margin-left: 5px; background: transparent; border: 0; }
+:root[data-theme="light"] {
+  body { background: var(--site-bg); }
+  .cake-nav, #reset-view, #scene-status, #gesture-hint, .view-tools, .info-panel {
+    color: var(--site-text);
+    background: #fffffff5;
+    border-color: var(--site-line);
+  }
+  .cake-nav .photo { color: var(--site-text); }
+  .cake-nav .projects-back, #reset-view:hover, .view-tools summary:hover,
+  .view-tools button:hover, .view-tools details[open] summary, .info-panel a { color: var(--site-accent); }
+  :focus-visible { outline-color: var(--site-accent); }
+}
+@media (max-width: 360px) {
+  .cake-nav a, #reset-view { padding-inline: 6px; font-size: 12px; }
+}

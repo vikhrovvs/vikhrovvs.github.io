@@ -22,9 +22,15 @@ class AssetParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.references: list[str] = []
+        self.theme_pickers = 0
+        self.theme_color = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if "theme-picker" in (values.get("class") or "").split():
+            self.theme_pickers += 1
+        if tag == "meta" and values.get("name") == "theme-color" and values.get("content"):
+            self.theme_color = True
         attribute = "src" if tag in {"script", "img"} else "href" if tag in {"a", "link"} else None
         if attribute and values.get(attribute):
             self.references.append(values[attribute] or "")
@@ -38,6 +44,9 @@ def check_local_references() -> tuple[int, int]:
     for html_file in html_files:
         parser = AssetParser()
         parser.feed(html_file.read_text(encoding="utf-8"))
+        assets = {urlsplit(ref).path.rsplit("/", 1)[-1] for ref in parser.references}
+        if not (parser.theme_color and parser.theme_pickers == 1 and {"theme.css", "theme.js"} <= assets):
+            failures.append(f"{html_file.relative_to(ROOT)} -> missing shared theme or invalid picker count")
         for raw_reference in parser.references:
             parsed = urlsplit(raw_reference)
             if parsed.scheme or parsed.netloc or not parsed.path or parsed.path.startswith(("#", "data:")):

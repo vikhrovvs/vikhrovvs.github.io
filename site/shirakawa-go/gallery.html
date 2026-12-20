@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Зимняя Огимати · Галерея Сиракава-го</title>
 <meta name="theme-color" content="#11130f">
+<script src="../theme.js?v=1"></script>
+<link rel="stylesheet" href="../theme.css?v=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&amp;family=Onest:wght@600&amp;display=swap">
-<link rel="stylesheet" href="../project-nav.css">
+<link rel="stylesheet" href="../project-nav.css?v=2">
 <style>
 *{box-sizing:border-box}
 body{background:#11130f;color:#f3f0e8;margin:0 auto;width:min(1440px,93%);font:16px/1.55 Manrope,system-ui,sans-serif}
@@ -28,10 +30,20 @@ footer a{color:inherit}
 details{margin:0 0 24px;border-top:1px solid #394034;padding:14px 0}
 summary{cursor:pointer;color:#d8ff43;font:600 19px Onest,system-ui,sans-serif}
 details figure{margin-top:22px}
-audio{width:100%}details section{margin-bottom:20px}</style>
+audio{width:100%}details section{margin-bottom:20px}
+:root[data-theme="light"] {
+  body { background: var(--site-bg); color: var(--site-text); }
+  a, small, summary { color: var(--site-accent); }
+  a:hover { color: var(--site-text); }
+  p, figcaption { color: #42513f; }
+  footer, details { border-color: var(--site-line); }
+  :focus-visible { outline-color: var(--site-accent); }
+}
+@media(max-width:370px) { header { font-size: 13px; gap: 5px; } }
+</style>
 </head>
 <body>
-<header><a class="projects-back" href="../">← Проекты</a><a href="./#snow">К зимней улице →</a></header>
+<header><span class="project-links"><a class="projects-back" href="../">← Проекты</a><span class="theme-picker"></span></span><a href="./#snow">К зимней улице →</a></header>
 <main>
 <small>白川郷　 /　 SHIRAKAWA　 /　 R1.37　 /　 R2.9</small>
 <h1>Зимняя Огимати</h1>

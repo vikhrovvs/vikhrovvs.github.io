@@ -1,0 +1,21 @@
+:root[data-theme="light"] {
+  body { background: #f3f7fa; color: #172e3b; }
+  a { color: #355a16; }
+  a.projects-back, figure label, figure button { background: #fffffff2; }
+  small, output, dt, footer { color: #4a6374; }
+  p { color: #324c5d; }
+  button { background: white; border-color: #b1c5d2; }
+  button:hover { border-color: #426073; }
+  button[aria-pressed=true], #play { background: var(--site-lime); }
+  input { accent-color: var(--site-accent); }
+  #phase, #legend span { color: #914203; }
+  #legend { color: #065e80; }
+  #profile text { fill: #4a6374; }
+  #profile path:first-child { stroke: #b3c5cd; }
+  #curve { stroke: #006a8c; }
+  #baseLine { stroke: #af5109; }
+}
+@media (max-width: 395px) {
+  figure section { top: 48px; }
+  aside nav small { font-size: 11px; }
+}

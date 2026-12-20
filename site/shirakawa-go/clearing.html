@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b25">
+<script src="../theme.js?v=1"></script>
+<link rel="stylesheet" href="../theme.css?v=1">
+<link rel="icon" href="data:,">
 <title>Колея и расчистка · Сиракава-го · H01</title>
+<link rel="stylesheet" href="../project-nav.css?v=2">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#172e3b;--muted:#516773;--line:#cdd9dd;--paper:#f6f8f8;--a:#00677b;--b:#a24424}
@@ -116,9 +121,11 @@ footer span{white-space:nowrap}
   .choice select{font-size:12px}
 }
 </style>
+<link rel="stylesheet" href="./studies.css?v=1">
 </head>
 <body>
 <header>
+ <span class="project-links"><a class="projects-back" href="../">← Проекты</a><span class="theme-picker"></span></span>
  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="crystal" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/><use href="#crystal" transform="rotate(60 12 12)"/><use href="#crystal" transform="rotate(120 12 12)"/></svg>Сиракава-го · H01</div>
  <a href="./gallery.html#clearing">← К галерее</a>
 </header>
@@ -216,9 +223,9 @@ const fields=[
 ]
 const number=(n,d=1)=>Number.isFinite(n)?(Math.abs(n)<.5*10**(-d)?0:n).toFixed(d).replace('.',',').replace('-','−').replace(/\B(?=(\d{3})+,)/g,' '):'—'
 const styles=[
- {color:'#00677b',dash:'7 4',width:2.4},
- {color:'#a24424',dash:'none',width:2.8},
- {color:'#5a4789',dash:'1 4',width:2.5}
+ {color:'var(--a)',dash:'7 4',width:2.4},
+ {color:'var(--b)',dash:'none',width:2.8},
+ {color:'var(--c)',dash:'1 4',width:2.5}
 ]
 let section='heel',field='height',mode='both',series=[]
 function choose(side){
@@ -274,13 +281,13 @@ function plot(){
  let marks=''
  // Blade edges at E = −8320 and −8064 mm, relative to E = −8190 mm.
  if(series.some(hasBlade))
-   marks+='<rect x="'+X(-130)+'" y="'+top+'" width="'+(X(126)-X(-130))+'" height="'+(bottom-top)+'" fill="#dfe9ee"/>'
+   marks+='<rect x="'+X(-130)+'" y="'+top+'" width="'+(X(126)-X(-130))+'" height="'+(bottom-top)+'" fill="var(--blade)"/>'
  for(let y=lo;y<=hi;y+=tick){
-   marks+=line(left,Y(y),right,Y(y),y===0?'#889da8':'#d7e1e4')
+   marks+=line(left,Y(y),right,Y(y),y===0?'#889da8':'var(--line)')
    marks+=text(left-8,Y(y)+4,number(y,0),'end')
  }
  for(const x of [-2*dx,-dx,0,dx,2*dx])marks+=text(X(x),bottom+21,number(x,0))
- marks+=line(X(0),top,X(0),bottom,'#c0d0d5')
+ marks+=line(X(0),top,X(0),bottom,'var(--line)')
  // Draw the solid line first so coincident dashed samples remain visible.
  for(const j of [1,0,2]){
    if(!curves[j])continue
