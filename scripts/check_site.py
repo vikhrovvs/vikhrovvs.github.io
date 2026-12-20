@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+import runpy
 import sys
 from datetime import date
 from html.parser import HTMLParser
@@ -115,6 +116,8 @@ def main() -> int:
         SITE / "ladder-graph" / "data" / "graph.json",
         SITE / "wren-japan" / "index.html",
         SITE / "wren-japan" / "data" / "coast.json",
+        SITE / "budapest-food" / "index.html",
+        SITE / "budapest-food" / "data" / "places.json",
         ROOT / ".github" / "workflows" / "pages.yml",
     ]
     missing = [str(path.relative_to(ROOT)) for path in required if not path.exists()]
@@ -127,6 +130,7 @@ def main() -> int:
     node_count, edge_count, word_count = check_graph()
     check_ladder_graph()
     check_wren_places()
+    runpy.run_path(str(ROOT / "scripts/budapest-food.py"))["audit"]()
     print(f"OK: {html_count} HTML files, {reference_count} local references")
     print(f"OK: graph has {node_count} nodes, {edge_count} edges, {word_count} unique words")
     return 0

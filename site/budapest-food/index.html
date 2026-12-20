@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111612">
+  <meta name="description" content="Где поесть в Будапеште. Рестораны, завтраки, стритфуд и кофе на карте по рекомендациям канала «В Будапеште есть».">
+  <title>Где поесть в Будапеште · Карта мест</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111612'/%3E%3Cpath d='M6 13h20a10 10 0 0 1-20 0M15 5v5M20 6v4M10 6v4' stroke='%23daf779' stroke-width='2' fill='%23daf779'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../project-nav.css?v=1">
+  <link rel="stylesheet" href="../wren-japan/vendor/leaflet.css">
+  <link rel="stylesheet" href="./styles.css?v=1">
+  <script defer src="../wren-japan/vendor/leaflet.js"></script>
+  <script defer src="./app.js?v=1"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-restaurant" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 1-5 5-5 11h5m0-11v18"/></symbol>
+    <symbol id="i-cafe" viewBox="0 0 24 24"><path d="M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Zm14 1h2a3 3 0 0 1 0 6h-2M3 21h15M7 5V3m6 2V3"/></symbol>
+    <symbol id="i-brunch" viewBox="0 0 24 24"><path d="M2 17h20M6 21h12m-12-4a6 6 0 0 1 12 0M12 3v3M4 7l2 2m14-2-2 2M2 12h1m18 0h1"/></symbol>
+    <symbol id="i-bakery" viewBox="0 0 24 24"><path d="M8 6c1-2 7-2 8 0l-2 9a5 5 0 0 1-4 0zM8 7c-2-1-5 2-5 4l5 6 2-2m6-8c2-1 5 2 5 4l-5 6-2-2M4 12c-2 1-2 5-2 6s1 2 2 1l4-2m12-5c2 1 2 5 2 6s-1 2-2 1l-4-2"/></symbol>
+    <symbol id="i-street" viewBox="0 0 24 24"><path d="M3 10a9 7 0 0 1 18 0zM2 14l5-1 5 3 5-3 5 1M3 17q0 4 4 4h10q4 0 4-4M9 7h.1m5-1h.1"/></symbol>
+    <symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 4h18l-9 10zM12 14v7M8 21h8M7 8h10"/></symbol>
+    <symbol id="i-market" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6q-2 6-6 0-3 6-6 0-4 6-6 0ZM5 13v7h14v-7M9 10l1-6m5 6-1-6"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l2 13H3zM9 10V6a3 3 0 0 1 6 0v4"/></symbol>
+    <symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 11 22 3l-4 18-7-5-4 3v-6Zm5 2 10-6-6 9"/></symbol>
+  </svg>
+  <header>
+    <a class="projects-back" href="../">← Проекты</a>
+    <a class="source" href="https://t.me/foodbudapest" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg> В Будапеште есть ↗</a>
+  </header>
+  <main>
+    <section class="cover" aria-labelledby="title">
+      <h1 id="title">Где поесть<br>в Будапеште</h1>
+      <p>Спасибо автору канала <a href="https://t.me/foodbudapest" target="_blank" rel="noopener">«В Будапеште есть»</a> за рекомендации</p>
+    </section>
+    <section class="tools" aria-label="Поиск и фильтры">
+      <div class="fields">
+        <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="q" placeholder="Место, блюдо или улица" aria-label="Поиск по названию, блюду, адресу и описанию" autocomplete="off">
+        </label>
+        <button id="filters" aria-expanded="false" aria-controls="more"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg> Фильтры <span></span></button>
+        <div id="more">
+          <select id="district" aria-label="Район Будапешта"><option value="">Все районы</option></select>
+          <select id="cuisine" aria-label="Кухня"><option value="">Все кухни</option></select>
+          <select id="price" aria-label="Цены по оценке канала на дату обзора" title="По оценке канала на дату обзора"><option value="">Любые цены</option></select>
+          <select id="year" aria-label="Год публикации"><option value="">Все годы</option></select>
+        </div>
+        <button id="near" title="Определить местоположение и отсортировать по расстоянию"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg> Рядом со мной</button>
+      </div>
+      <div id="categories" aria-label="Категории" role="group"></div>
+      <p id="message" role="status" hidden></p>
+    </section>
+    <div class="switch" role="group" aria-label="Режим просмотра">
+      <button data-view="map" aria-pressed="true">Карта</button><button data-view="list" aria-pressed="false">Список</button>
+    </div>
+    <section id="workspace" data-view="map" aria-label="Карта и список">
+      <section id="panel" aria-label="Места">
+        <div class="panel-top">
+          <h2 id="count" aria-live="polite">Загрузка…</h2>
+          <select id="sort" aria-label="Сортировка">
+            <option value="recent">Сначала свежие</option>
+            <option value="mentions">Чаще упоминались</option>
+            <option value="reviews">Больше отзывов</option>
+            <option value="reprints">Больше переизданий</option>
+            <option value="name">По алфавиту</option>
+            <option value="distance">По расстоянию</option>
+          </select>
+        </div>
+        <div id="results"></div>
+      </section>
+      <div id="canvas">
+        <div id="map" aria-label="Интерактивная карта Будапешта" role="region"></div>
+        <div class="map-tools">
+          <button id="bounds" aria-pressed="false">В границах карты</button>
+          <button id="fit" title="Показать все найденные места" aria-label="Показать все найденные места"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        </div>
+        <span id="tile-error" hidden>Подложка недоступна. Адреса есть в списке.</span>
+      </div>
+      <article id="details" aria-label="Карточка места" hidden></article>
+    </section>
+    <div class="summary"><span id="status" role="status"></span><button id="reset">Сбросить фильтры</button></div>
+  </main>
+  <footer>
+    <span>Отзывы и цены относятся к дате публикации. Перед визитом проверьте меню и часы работы.</span>
+    <a href="https://www.openstreetmap.org/copyright">Карта и данные © OpenStreetMap, ODbL</a>
+  </footer>
+</body>
+</html>
