@@ -130,7 +130,8 @@ select { padding: 0 26px 0 12px; appearance: none; background-image: url("data:i
 .pin .icon { width: 18px; height: 18px; stroke-width: 2; }
 .cluster { font: 600 1rem var(--display); background: #17261e; color: var(--lime); border: 2px solid var(--lime); box-shadow: 0 0 0 4px #17261e33, 0 2px 7px #0005; }
 .leaflet-marker-icon:is(:hover, :focus-visible) > span, .pin.active { transform: scale(1.17); box-shadow: 0 0 0 3px white, 0 4px 10px #0007; }
-.pin.active { outline: 6px solid #28392385; }
+.pin.active, .cluster.active { outline: 6px solid #28392385; }
+.cluster.active { background: var(--lime); color: var(--ink); border-color: white; }
 .leaflet-tooltip.food-tip { background: var(--ink); color: var(--paper); border: 0; border-radius: 7px; box-shadow: none; padding: 6px 9px; }
 .leaflet-tooltip.food-tip:before { display: none; }
 .choices { display: grid; gap: 5px; max-height: 170px; overflow-y: auto; }

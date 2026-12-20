@@ -1,4 +1,4 @@
-'use strict';
+import {CLUSTER, PIN, layoutPins} from './pins.js?v=1';
 
 const categories = {
   restaurant: ['Рестораны', '#ffa17f'],
@@ -199,7 +199,7 @@ function openPlace(p, fromMap) {
   rescale();
   if (map && $('map').clientWidth) {
     map.closePopup();
-    map.setView(coords(p), fromMap ? map.getZoom() : Math.max(16, map.getZoom()), {animate: false});
+    map.setView(coords(p), fromMap ? map.getZoom() : detailZoom(p), {animate: false});
     renderPins();
   }
   if (small.matches) $('workspace').scrollIntoView({block: 'start'});
@@ -314,31 +314,44 @@ function locate() {
   }, {timeout: 12000, maximumAge: 60000});
 }
 
+function pinGroups(center, zoom = map.getZoom()) {
+  const size = map.getSize();
+  const origin = center && map.project(center, zoom).subtract(size.divideBy(2)).round();
+  const bounds = center ? null : map.getBounds();
+  const points = filtered.filter(p => !bounds || bounds.contains(coords(p))).map(place => {
+    const {x, y} = origin ? map.project(coords(place), zoom).round().subtract(origin) :
+      map.latLngToContainerPoint(coords(place));
+    return {place, x, y};
+  });
+  return layoutPins(origin ? points.filter(p => p.x >= 0 && p.y >= 0 && p.x <= size.x && p.y <= size.y) : points, zoom, size);
+}
+
+function detailZoom(place) {
+  // Find the first clear view before asking Leaflet to fetch tiles.
+  let zoom = Math.max(16, map.getZoom());
+  while (zoom < map.getMaxZoom() && !pinGroups(coords(place), zoom)
+    .some(g => g.items.length === 1 && g.items[0].place === place)) zoom++;
+  return zoom;
+}
+
 function renderPins() {
   if (!pins || !filtered || !$('map').clientWidth) return;
   pins.clearLayers();
-  // Compare projected points instead of grid cells, so adjacent pins across a cell edge still cluster.
-  const groups = [];
-  const bounds = map.getBounds();
-  for (const p of filtered) {
-    if (!bounds.contains(coords(p))) continue;
-    const point = map.latLngToLayerPoint(coords(p));
-    const near = groups.find(g => !g.selected && p !== selected && point.distanceTo(g.center) < 44);
-    if (near) {
-      near.items.push(p);
-      near.center = near.center.add(point.subtract(near.center).divideBy(near.items.length));
-    } else groups.push({items: [p], center: point, selected: p === selected});
-  }
-  for (const {items, center} of groups) {
+  for (const {items: members, x, y} of pinGroups()) {
+    const items = members.map(m => m.place);
     const p = items[0];
     const group = items.length > 1;
-    const label = group ? count(items.length) + (map.getZoom() < map.getMaxZoom() ? ' · приблизить' : ' · открыть список') : p.name;
-    const size = group ? 40 : 32;
-    const html = group ? '<span class="cluster">' + items.length + '</span>' :
-      '<span class="pin' + (p === selected ? ' active' : '') + '" style="--tint:' + categories[p.category][1] + '">' + icon(p.category) + '</span>';
-    const marker = L.marker(group ? map.layerPointToLatLng(center) : coords(p), {
-      icon: L.divIcon({className: 'food-marker', iconSize: [size, size], html}),
-      keyboard: true, zIndexOffset: p === selected ? 1000 : 0
+    const active = items.includes(selected);
+    const label = group ? (active ? selected.name + ' · ' : '') + count(items.length) +
+      (map.getZoom() < map.getMaxZoom() ? ' · приблизить' : ' · открыть список') : p.name;
+    const size = group ? CLUSTER : PIN;
+    const offset = group ? L.point(0, 0) : L.point(x, y).subtract(members[0]).round();
+    const html = group ? '<span class="cluster' + (active ? ' active' : '') + '">' + items.length + '</span>' :
+      '<span class="pin' + (active ? ' active' : '') + '" style="--tint:' + categories[p.category][1] + '">' + icon(p.category) + '</span>';
+    const marker = L.marker(group ? map.containerPointToLatLng([x, y]) : coords(p), {
+      icon: L.divIcon({className: 'food-marker', iconSize: [size, size], html,
+        iconAnchor: L.point(size / 2, size / 2).subtract(offset), tooltipAnchor: offset}),
+      keyboard: true, zIndexOffset: active ? 1000 : 0
     }).addTo(pins);
     marker.getElement().setAttribute('aria-label', label);
     if (!group) marker.bindTooltip(node('span', '', p.name), {className: 'food-tip', direction: 'top', offset: [0, -16]});
