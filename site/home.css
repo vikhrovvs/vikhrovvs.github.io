@@ -31,10 +31,8 @@ body { min-height: 100%; margin: 0; background: var(--ink); color: var(--paper);
 .section-label { color: #858c80; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 
 main { padding: clamp(1.5rem, 4vh, 3rem) 0 1.75rem; }
-.intro { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: clamp(1.75rem, 4vh, 3rem); }
-.eyebrow { margin: 0 0 .8rem; color: #858c80; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.eyebrow span { display: inline-grid; place-items: center; width: 28px; height: 20px; margin-right: .55rem; border: 1px solid #464c41; border-radius: 5px; color: var(--accent); letter-spacing: 0; }
-h1 { margin: 0; font: 600 clamp(4rem, 8vw, 7.5rem)/.85 var(--display); letter-spacing: -.075em; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 
 .project-groups {
   display: grid;
@@ -102,8 +100,6 @@ footer { display: flex; justify-content: space-between; padding: 1.25rem 0 1.8re
 
 @media (min-width: 1200px) and (max-height: 820px) {
   main { padding: 1.25rem 0; }
-  .intro { margin-bottom: 1.25rem; }
-  h1 { font-size: 5rem; }
   footer { padding: .8rem 0; }
 }
 
@@ -122,7 +118,6 @@ footer { display: flex; justify-content: space-between; padding: 1.25rem 0 1.8re
 @media (max-width: 520px) {
   .page-shell { padding: 0 .75rem; }
   .section-label { max-width: 7rem; text-align: right; line-height: 1.35; }
-  .intro { display: block; }
   .projects { grid-template-columns: 1fr; }
   .project-card { grid-template-rows: 10rem 1fr; }
 }
@@ -142,8 +137,7 @@ footer { display: flex; justify-content: space-between; padding: 1.25rem 0 1.8re
 @media (max-width: 360px) { .identity { gap: 6px; } }
 
 :root[data-theme="light"] {
-  .section-label, .eyebrow, footer { color: var(--muted); }
-  .eyebrow span { border-color: #b7c59f; }
+  .section-label, footer { color: var(--muted); }
   .card-copy .description { color: #43503f; }
   .project-card:hover { border-color: #849b68; }
   .card-topline { color: #46523e; }
