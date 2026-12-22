@@ -11,9 +11,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d8ff43'/%3E%3Cpath d='M4 23 14 7l5 8 3-4 7 12z' fill='%2311130f'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../project-nav.css?v=2">
   <link rel="stylesheet" href="../wren-japan/vendor/leaflet.css">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=3">
   <script defer src="../wren-japan/vendor/leaflet.js"></script>
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -99,6 +99,14 @@
     <form method="dialog">
       <div class="row"><h2 id="filter-title">Фильтры</h2><button value="cancel" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
       <label>Когда зайти<select name="time"><option value="">Весь день</option><option value="breakfast">Завтрак</option><option value="lunch">Обед</option><option value="dinner">Ужин</option></select></label>
+      <label>Бронь столика<select name="booking">
+        <option value="">Любой вариант</option>
+        <option value="walk">Можно без брони</option>
+        <option value="bookable">Можно забронировать</option>
+        <option value="advised">Лучше заранее</option>
+        <option value="required">Бронь обязательна</option>
+        <option value="check">Нужно уточнить</option>
+      </select></label>
       <label>Цена заказа<select name="price"><option value="">Любая</option><option value="1500">До ¥1 500</option><option value="2000">До ¥2 000</option><option value="2500">До ¥2 500</option><option value="3000">До ¥3 000</option><option value="5000">До ¥5 000</option><option value="10000">До ¥10 000</option></select></label>
       <label>Сытность<select name="full"><option value="">Любая</option><option value="1">Перекус</option><option value="2">Умеренно</option><option value="3">Сытно</option></select></label>
       <label class="check"><input type="checkbox" name="picks" value="1"> Сытные варианты без острого</label>
@@ -108,6 +116,8 @@
   </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="row"><h2 id="guide-title">О карте</h2><button aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+    <p>Бронь проверяли для двоих зимой 2026/27. Фильтр учитывает выбранный приём пищи. Если есть и запись, и живая очередь, место попадает в обе выборки. Свободные столы карта не отслеживает.</p>
+    <p>«Лучше заранее» означает, что есть запись, а возможность прийти без неё не подтверждена. Сроки в советах — ориентиры для планирования. На Рождество, Новый год и Лунный Новый год <a href="https://guide.cotaru.co/en/post/niseko-winter-restaurant-booking" target="_blank" rel="noopener">популярные места заполняются за месяцы ↗</a>. Перед подтверждением сверьте условия отмены.</p>
     <p>Зима 2026/27 · Проверено 22 декабря 2026 года. Независимая подборка по меню ресторанов, сайтам курортов и местным обзорам. Ссылки и фотографии — в карточках.</p>
     <p>«На горе» и «У подъёмников» относятся к Grand Hirafu. «Хирафу» — посёлок и Идзумикё. «Соседи» — Hanazono, Niseko Village и Annupuri.</p>
     <p>Сытность оцениваем по составу заказа. Знак ≈ означает ориентир из старого меню или прайса сети. Бюджет на человека отмечен отдельно. Фотографии показывают заведение или примеры его кухни.</p>

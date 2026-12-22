@@ -170,8 +170,24 @@ def check_niseko() -> None:
         assert all(p[k].strip() for k in ("name", "dish", "why", "hours", "access", "tip", "alt")), p["id"]
         assert p["sources"], p["id"]
         links = [p["photo"], *p["sources"].values()]
-        if "archive" in menu:
-            links.append(menu["archive"])
+        booking = p["booking"]
+        assert date.fromisoformat(booking["asOf"]).isoformat() == booking["asOf"], p["id"]
+        assert booking["sources"] and set(booking["sources"]) <= p["sources"].keys(), p["id"]
+        assert booking["note"].strip() and booking["byMeal"].keys() == set(p["meals"]), p["id"]
+        policies = set(booking["byMeal"].values())
+        assert policies <= {"walk", "either", "advised", "required", "check"}, p["id"]
+        actions = booking.get("actions", {})
+        if policies & {"either", "advised", "required"}:
+            assert actions and booking["advice"].strip(), p["id"]
+        for label, href in actions.items():
+            assert label.strip(), p["id"]
+            if href.startswith("https:"):
+                assert href in p["sources"].values(), p["id"]
+            else:
+                assert re.fullmatch(r"tel:\+81\d{9,10}|mailto:[\w.+-]+@[\w.-]+\.\w+", href), p["id"]
+        for snapshot in (menu, booking):
+            if "archive" in snapshot:
+                links.append(snapshot["archive"])
         for link in links:
             url = urlsplit(link)
             assert url.scheme == "https" and url.hostname, p["id"]

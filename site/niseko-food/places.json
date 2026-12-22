@@ -56,6 +56,17 @@
           2600
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "Заходите с трассы в часы обеда. Столик заранее не выбирают.",
+      "advice": "Чтобы сократить ожидание, пообедайте до полудня.",
+      "sources": [
+        "Grand Hirafu"
+      ]
     }
   },
   {
@@ -129,6 +140,18 @@
           2800
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Заказ через автомат. Приходите в часы работы кухни, в дни вечернего катания можно и на ужин.",
+      "sources": [
+        "Grand Hirafu"
+      ]
     }
   },
   {
@@ -150,14 +173,15 @@
     "full": 3,
     "why": "В раменной из Асахикавы можно взять целую миску риса со свининой в панировке. Для второго заказа есть лапша на бульоне из свинины, курицы, овощей и морепродуктов.",
     "hours": "Зимой с 11 до 15 и с 17 часов. В справочниках расходятся время закрытия и дни работы.",
-    "tip": "Без брони, около 30 мест. Перед выходом проверьте часы в Maps или по +81 136-23-4549. У Ki Niseko осталась отметка о временном закрытии.",
+    "tip": "У Ki Niseko осталась отметка о временном закрытии. Перед выходом сверьте часы в Maps или позвоните по +81 136-23-4549.",
     "photo": "https://assets.nisade.com/restaurants/_1200x630_crop_center-center_82_none/Niseko-Tozanken-1.jpg?mtime=1727662431",
     "alt": "Фото · Tozanken Ramen",
     "sources": {
       "NISADE": "https://nisade.com/restaurants/tozanken",
       "EATS 26/27 · с. 12": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=12",
       "Ki Niseko": "https://www.kiniseko.com/concierge/other-services/restaurants/asahikawa-ramen-tozanken",
-      "Обзор Rizoba": "https://www.rizoba.com/guide/column/0103/"
+      "Обзор Rizoba": "https://www.rizoba.com/guide/column/0103/",
+      "Niseko Central": "https://www.nisekocentral.com/concierge/services/niseko-restaurants/asahikawa-ramen-tozanken"
     },
     "estimate": "old",
     "pick": true,
@@ -188,6 +212,19 @@
         ]
       ],
       "archive": "https://www.winedineniseko.com/niseko-restaurants/asahikawa-ramen-tozanken"
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Столики не бронируют. В зале около 30 мест.",
+      "advice": "Приходите к открытию на обед или к 17:00 на ужин.",
+      "sources": [
+        "Niseko Central",
+        "NISADE"
+      ]
     }
   },
   {
@@ -208,22 +245,24 @@
     "price": 2090,
     "full": 3,
     "why": "Дзингискан — местный способ готовить баранину на гриле. На человека считаем одну порцию лопатки и рис. Овощи можно взять на двоих.",
-    "hours": "12:00–15:00 и 16:00–22:30, кухня до 21:30. Выходные плавающие.",
-    "tip": "Если не хочется баранины, есть куриное бедро и свинина. Две порции ягнятины, две порции риса и общая тарелка овощей обойдутся в ¥5 060 до возможных сборов.",
+    "hours": "Зимой ежедневно 12:00–15:00 и 16:00–22:30, кухня до 21:30.",
+    "tip": "Вместо баранины можно заказать курицу или свинину. Две порции ягнятины, два риса и общие овощи обойдутся примерно в ¥5 465 с учётом обслуживания.",
     "photo": "https://media-01.cmosite.com/wp-content/uploads/sites/1515/2024/11/11115756/i00727445.jpg",
     "alt": "Фото · Yakiniku Genghis Khan · Yoteizan",
     "sources": {
       "Меню Yoteizan": "https://niseko-yoteizan.com/en_us/menu/",
       "EATS 26/27 · с. 51": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=51",
       "Зал и бронирование": "https://niseko-yoteizan.com/en_us",
-      "Powderlife": "https://www.powderlife.com/blog/japanese-bbq-genghis-khan-yoteizan/"
+      "Powderlife": "https://www.powderlife.com/blog/japanese-bbq-genghis-khan-yoteizan/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/yakiniku-yoteizan/reserve",
+      "Объявление Yoteizan": "https://niseko-yoteizan.com/blog/post-461/461/"
     },
-    "estimate": "",
+    "estimate": "service",
     "pick": true,
     "menu": {
       "asOf": "2026-12-22",
       "source": "Меню Yoteizan",
-      "note": "За отдельные порции, налог включён. В карточке сложены две позиции.",
+      "note": "За отдельные порции, налог включён. Зимой 2026/27 добавляют 8% за обслуживание.",
       "items": [
         [
           "Лопатка ягнёнка",
@@ -270,6 +309,23 @@
           1650
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "advised",
+        "dinner": "either"
+      },
+      "note": "С 16:00 часть мест отдают в порядке очереди, даже если онлайн всё занято. При брони нужна карта для гарантии ¥5 500 за гостя. Стол на час, вдвоём могут посадить за стойку.",
+      "advice": "На праздники бронируйте сразу после выбора дат. К брони приходите за 5 минут, без неё — к 16:00.",
+      "sources": [
+        "TableCheck",
+        "Объявление Yoteizan"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/yakiniku-yoteizan/reserve",
+        "Позвонить": "tel:+81136557744"
+      }
     }
   },
   {
@@ -299,7 +355,9 @@
       "Часы": "https://niseko.co.jp/shops/raku/",
       "Бюджет": "https://restaurantguru.com/Izakaya-Raku-Kutchan",
       "Experience Niseko": "https://www.experienceniseko.com/restaurants-bars/raku",
-      "Цены из отзыва 2024": "https://wanderlog.com/place/details/3030390/%E5%B1%85%E9%85%92%E5%B1%8B%E6%A5%BD-izakaya-raku"
+      "Отзывы гостей": "https://wanderlog.com/place/details/3030390/%E5%B1%85%E9%85%92%E5%B1%8B%E6%A5%BD-izakaya-raku",
+      "Best Niseko": "https://www.bestniseko.com/eat/izakaya-raku",
+      "Сайт Raku": "https://www.izakaya-raku.com/"
     },
     "estimate": "budget",
     "pick": false,
@@ -357,6 +415,22 @@
           2750
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "walk"
+      },
+      "note": "По отзывам, в 18:00 пускают в порядке очереди. Best Niseko советует звонить, но само заведение не подтверждает предварительную запись.",
+      "advice": "Приходите немного до 18:00. Если время критично, сначала позвоните.",
+      "sources": [
+        "Отзывы гостей",
+        "Best Niseko",
+        "Сайт Raku"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136226638"
+      }
     }
   },
   {
@@ -416,6 +490,18 @@
           "Тэндон с темпурой",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "На обычный обед в горную столовую заходят с трассы.",
+      "advice": "В снежный день выбирайте начало обеда, пока лыжники ещё на склоне.",
+      "sources": [
+        "Блюда в обзоре",
+        "EATS 26/27 · с. 15"
       ]
     }
   },
@@ -489,6 +575,17 @@
           "Картошка фри",
           1000
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Завтрак и обед без записи. Онигири можно забрать с собой.",
+      "sources": [
+        "Grand Hirafu"
       ]
     }
   },
@@ -567,6 +664,18 @@
           450
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Фудтрак. Заказывайте на месте, столиков для брони нет. На улице мало сидячих мест.",
+      "sources": [
+        "Setsu Niseko",
+        "Меню"
+      ]
     }
   },
   {
@@ -621,6 +730,18 @@
           387
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Это магазин. Горячую еду берут с витрины, столик не нужен.",
+      "sources": [
+        "Магазин"
+      ]
     }
   },
   {
@@ -648,7 +769,8 @@
     "sources": {
       "AFURI": "https://setsuniseko.com/en/dining/afuri/",
       "Меню 2026/27": "https://setsuniseko.com/wp-content/uploads/2026-2027-AFURI-Food-Menu.pdf",
-      "Фото AFURI": "https://afuri.com/wp/press/640"
+      "Фото AFURI": "https://afuri.com/wp/press/640",
+      "TableCheck": "https://www.tablecheck.com/en/shops/afuri-niseko/reserve"
     },
     "estimate": "",
     "pick": true,
@@ -682,6 +804,22 @@
           1100
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "either",
+        "dinner": "either"
+      },
+      "note": "По информации Setsu Niseko, онлайн можно записаться вплоть до 30 минут до визита. Без записи возможна долгая очередь или отказ, если зал полон.",
+      "advice": "Если хотите поесть сразу после катания, выберите время ещё утром.",
+      "sources": [
+        "TableCheck",
+        "AFURI"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/afuri-niseko/reserve"
+      }
     }
   },
   {
@@ -709,7 +847,9 @@
       "Меню 26/27": "https://jam-niseko.com/food-menu",
       "Сайт": "https://jam-niseko.com",
       "EATS 26/27 · с. 19": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=19",
-      "Powderlife": "https://www.powderlife.com/blog/jam-cafebar/"
+      "Powderlife": "https://www.powderlife.com/blog/jam-cafebar/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/jamniseko/reserve",
+      "Анонс JAM": "https://jam-niseko.com/news/"
     },
     "estimate": "",
     "pick": true,
@@ -767,6 +907,22 @@
           660
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Запись на зиму открыли 1 октября 2026. С 12 ноября по 31 марта нужна бронь. Ресторан просит не планировать визит на день приезда в Нисеко.",
+      "advice": "На новогодние даты попробуйте забронировать в день открытия записи.",
+      "sources": [
+        "TableCheck",
+        "Анонс JAM",
+        "EATS 26/27 · с. 19"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/jamniseko/reserve"
+      }
     }
   },
   {
@@ -795,7 +951,8 @@
       "Меню TAMASHII": "https://tamashii-niseko.com/lunch/",
       "Часы": "https://tamashii-niseko.com",
       "EATS 26/27 · с. 68": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=68",
-      "Powderlife": "https://www.powderlife.com/blog/tamashii/"
+      "Powderlife": "https://www.powderlife.com/blog/tamashii/",
+      "NISADE": "https://www.nisade.com/restaurants/tamashii"
     },
     "estimate": "",
     "pick": true,
@@ -845,6 +1002,19 @@
           700
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "По данным NISADE, здесь обслуживают в порядке очереди. За столиком приходите лично.",
+      "advice": "На ужин не откладывайте визит до позднего вечера. Кухня закрывается раньше бара.",
+      "sources": [
+        "NISADE",
+        "EATS 26/27 · с. 68"
+      ]
     }
   },
   {
@@ -872,7 +1042,8 @@
     "sources": {
       "Меню An Dining": "https://andining.com/menu/lunch",
       "Зимний прайс": "https://d17lca4jrfslmn.cloudfront.net/general/261211_AD_LunchB4-updated-menu_2026-12-15-005732_pnmx.pdf",
-      "EATS 26/27 · с. 10": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=10"
+      "EATS 26/27 · с. 10": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=10",
+      "TableCheck": "https://www.tablecheck.com/en/shops/kiniseko-andining/reserve"
     },
     "estimate": "",
     "pick": true,
@@ -922,6 +1093,21 @@
           2500
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "advised"
+      },
+      "note": "Обед и апре-ски только по живой очереди. На ужин можно записаться онлайн, стол на 2 часа. Опоздание на 15 минут может стоить брони.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/kiniseko-andining/reserve"
+      }
     }
   },
   {
@@ -949,7 +1135,9 @@
       "Wine & Dine 24/25": "https://issuu.com/powderlife/docs/_2024ebook_",
       "EATS 26/27 · с. 13": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=13",
       "Ki Niseko": "https://www.kiniseko.com/concierge/other-services/restaurants/bang-bang",
-      "Powderlife": "https://www.powderlife.com/blog/bang-bang/"
+      "Powderlife": "https://www.powderlife.com/blog/bang-bang/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/nisekobangbang/reserve",
+      "Niseko Central": "https://www.nisekocentral.com/concierge/services/niseko-restaurants/bang-bang"
     },
     "estimate": "old",
     "pick": false,
@@ -983,6 +1171,21 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "Запись онлайн открывают за 90 дней, каждый день добавляют новую дату. На день приезда в Нисеко запись не принимают. На стол отводят 2 часа, нужна карта.",
+      "advice": "Для ужина в праздники поставьте напоминание ровно за 90 дней.",
+      "sources": [
+        "TableCheck",
+        "Niseko Central"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/nisekobangbang/reserve"
+      }
     }
   },
   {
@@ -996,26 +1199,29 @@
     "access": "Хирафу · рядом с Welcome Center",
     "kind": "meal",
     "meals": [
-      "lunch"
+      "lunch",
+      "dinner"
     ],
     "dish": "Курица нанбан с рисом",
     "price": 3000,
     "full": 3,
     "why": "Жареная курица под соусом тартар, рис и мисо-суп. Удобный обед в тепле рядом с подъёмниками, особенно если один из вас уже снял ботинки.",
-    "hours": "Обед с 11:30 до 15:00, заказы до 14:30. Без предварительной брони.",
+    "hours": "Обед 11:30–15:00, вход до 14:30. Ужин 17:30–23:00, кухня до 21:30.",
     "tip": "Можно взять бутадон со свиной грудинкой и яйцом онсэн за ¥3 300 или стейк из тофу с овощами и киноа за ¥2 400. Налоги и обслуживание включены.",
     "photo": "https://dmugsrhxjp73d.cloudfront.net/restaurant/_480x369_crop_center-center_60_line/89447/Kumo_011225_Kumo-Lunch-Menu-Photography_DSC04124.jpg",
     "alt": "Обед в Kumo",
     "sources": {
       "Kumo": "https://www.kumoniseko.com/menu/lunch",
-      "Обеденное меню": "https://dmugsrhxjp73d.cloudfront.net/documents/261124_KR_LunchFoodB4-2-compressed.pdf"
+      "Обеденное меню": "https://dmugsrhxjp73d.cloudfront.net/documents/261124_KR_LunchFoodB4-2-compressed.pdf",
+      "TableCheck": "https://www.tablecheck.com/en/shops/skyeniseko-kumorestaurant/reserve",
+      "Часы и запись Kumo": "https://www.kumoniseko.com/location"
     },
     "estimate": "",
     "pick": true,
     "menu": {
       "asOf": "2026-12-22",
       "source": "Обеденное меню",
-      "note": "В Nanban и бутадон включены рис и мисо-суп.",
+      "note": "Обеденное меню. В нанбан и бутадон включены рис и мисо-суп.",
       "items": [
         [
           "Курица нанбан",
@@ -1046,6 +1252,23 @@
           600
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "either"
+      },
+      "note": "До 17:00 только живая очередь. Вечером принимают и без записи, и по брони на 2 часа. Для записи на сегодня звоните в ресторан.",
+      "advice": "На вечер после катания проверьте столики за несколько дней.",
+      "sources": [
+        "TableCheck",
+        "Часы и запись Kumo"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/skyeniseko-kumorestaurant/reserve",
+        "На сегодня": "tel:+81136556421"
+      }
     }
   },
   {
@@ -1072,7 +1295,8 @@
     "alt": "Сэндвичи NEST813",
     "sources": {
       "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/nest813/",
-      "Обеденное меню": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/21/1500x_ea1e9d427fb5664c32c517a73e421e58_c38b2e975e8b1153b7309b92b7af0b4951417444.jpg"
+      "Обеденное меню": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/21/1500x_ea1e9d427fb5664c32c517a73e421e58_c38b2e975e8b1153b7309b92b7af0b4951417444.jpg",
+      "Setsu Niseko · обед": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
     },
     "estimate": "",
     "pick": false,
@@ -1113,6 +1337,18 @@
           "Картофельные моти с сыром",
           600
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Для обычного завтрака и обеда в общем зале запись не нужна. У отдельной комнаты свои условия.",
+      "sources": [
+        "Grand Hirafu",
+        "Setsu Niseko · обед"
       ]
     }
   },
@@ -1189,6 +1425,16 @@
           1250
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "Заказ через автомат в зале. Заходите с трассы в часы работы.",
+      "sources": [
+        "Grand Hirafu"
+      ]
     }
   },
   {
@@ -1215,7 +1461,8 @@
     "sources": {
       "Меню Kamado": "https://www.kamado-niseko.com/menu",
       "Ресторан": "https://kamado-niseko.com",
-      "EATS 26/27 · с. 21": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=21"
+      "EATS 26/27 · с. 21": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=21",
+      "TableCheck": "https://www.tablecheck.com/en/shops/kamado-niseko/reserve"
     },
     "estimate": "",
     "pick": true,
@@ -1273,6 +1520,20 @@
           1000
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "Форма показывает только столы под выбранное число гостей. При опоздании на 15 минут без предупреждения бронь могут снять.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/kamado-niseko/reserve"
+      }
     }
   },
   {
@@ -1299,7 +1560,8 @@
     "alt": "Завтрак с яйцами в Green Farm Cafe",
     "sources": {
       "Меню Green Farm": "https://www.greenfarmcafe.com/menu-1",
-      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
+      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/",
+      "Niseko Central": "https://www.nisekocentral.com/concierge/services/niseko-restaurants/green-farm"
     },
     "estimate": "",
     "pick": true,
@@ -1336,6 +1598,18 @@
           "Чизбургер вагю и фри",
           2600
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Принимают в порядке очереди на завтрак и обед, заранее столик не закрепляют.",
+      "sources": [
+        "Niseko Central",
+        "Setsu Niseko"
       ]
     }
   },
@@ -1411,6 +1685,16 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "walk"
+      },
+      "note": "В зале живая очередь. Через сайт можно заказать пиццу навынос, столик так не бронируют.",
+      "sources": [
+        "Зал"
+      ]
     }
   },
   {
@@ -1438,7 +1722,9 @@
     "sources": {
       "Меню ресторана": "https://niseko-soupcurry.com/",
       "Выбор остроты": "https://hokkaido-enjoy32.blog/tsubara-tsubara-soup-curry-niseko-en/",
-      "Ki Niseko": "https://www.kiniseko.com/ja/concierge/in-house-services/restaurants/tsubara-tsubara"
+      "Ki Niseko": "https://www.kiniseko.com/ja/concierge/in-house-services/restaurants/tsubara-tsubara",
+      "Ki Niseko · запись": "https://www.kiniseko.com/concierge/other-services/restaurants/tsubara-tsubara",
+      "NISADE": "https://www.nisade.com/restaurants/tsubara-tsubara"
     },
     "estimate": "",
     "pick": false,
@@ -1480,6 +1766,23 @@
           150
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "either",
+        "dinner": "either"
+      },
+      "note": "Запись открывают за месяц и принимают только на 11:30 и 18:00. Позже в каждую смену сажают в порядке очереди.",
+      "advice": "Если важен первый сеанс, свяжитесь с рестораном за месяц.",
+      "sources": [
+        "Ki Niseko · запись",
+        "NISADE"
+      ],
+      "actions": {
+        "Забронировать по телефону": "tel:+81136231116",
+        "Написать": "mailto:tsubarabooking@gmail.com"
+      }
     }
   },
   {
@@ -1557,6 +1860,22 @@
           220
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "advised",
+        "dinner": "advised"
+      },
+      "note": "По справочнику Wine & Dine столик можно запросить по телефону. Номер подтверждён сайтом Niseko Village.",
+      "advice": "Позвоните за несколько дней, особенно если приедете из Хирафу специально на ужин.",
+      "sources": [
+        "Niseko Village"
+      ],
+      "actions": {
+        "Забронировать по телефону": "tel:+81136442379"
+      },
+      "archive": "https://www.winedineniseko.com/niseko-restaurants/tonkatsu-yamato"
     }
   },
   {
@@ -1585,7 +1904,8 @@
     "sources": {
       "Кафе": "https://cafecubanos.jp/",
       "Меню Niseko": "https://cafecubanos.jp/wp-content/uploads/2024/12/20241220-Niseko-A3_EngJpn.pdf",
-      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
+      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/",
+      "NISADE": "https://nisade.com/restaurants/cafe-cubanos"
     },
     "estimate": "old",
     "pick": false,
@@ -1635,6 +1955,19 @@
           750
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "В кафе приходят без записи. Можно взять сэндвич с собой.",
+      "sources": [
+        "NISADE",
+        "Setsu Niseko"
+      ]
     }
   },
   {
@@ -1661,7 +1994,8 @@
     "alt": "Набор с тонкацу в WA-R 2",
     "sources": {
       "Меню и часы": "https://www.rniseko.com/news-wa-r2",
-      "Бронирование": "https://www.tablecheck.com/ja/shops/izakayawa-r2/reserve"
+      "Бронирование": "https://www.tablecheck.com/ja/shops/izakayawa-r2/reserve",
+      "TableCheck": "https://www.tablecheck.com/en/shops/izakayawa-r2/reserve"
     },
     "estimate": "tax",
     "pick": false,
@@ -1703,6 +2037,21 @@
           2800
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Выбирайте WA-R 2. Днём подают только обеденные наборы. Вечером за столом каждый взрослый заказывает минимум один напиток. Для записи нужна карта.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/izakayawa-r2/reserve"
+      }
     }
   },
   {
@@ -1731,7 +2080,9 @@
       "Фото Niseko Tourism": "https://www.nisekotourism.com/listing/meli-melo--yuki-no-koe",
       "Ресторан": "https://setsuniseko.com/en/dining/meli-melo/",
       "Обеденное меню": "https://setsuniseko.com/wp-content/uploads/melimelo_2026冬_Lunch-Menu_20261119.pdf",
-      "Ужин": "https://setsuniseko.com/wp-content/uploads/melimelo_2026冬_Dinner-Menu_LO-20時半_20261123.pdf"
+      "Ужин": "https://setsuniseko.com/wp-content/uploads/melimelo_2026冬_Dinner-Menu_LO-20時半_20261123.pdf",
+      "TableCheck": "https://www.tablecheck.com/en/shops/meli-melo/reserve",
+      "Setsu Niseko · обед": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
     },
     "estimate": "",
     "pick": false,
@@ -1777,6 +2128,23 @@
           1600
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "either",
+        "dinner": "required"
+      },
+      "note": "В обед можно прийти без записи или забронировать только места. Зимой на ужин бронь обязательна. Сеты нужно заказывать минимум за 2 дня.",
+      "advice": "На праздничный ужин смотрите места за несколько недель, не дожидаясь крайнего срока.",
+      "sources": [
+        "TableCheck",
+        "Ресторан",
+        "Setsu Niseko · обед"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/meli-melo/reserve"
+      }
     }
   },
   {
@@ -1803,7 +2171,9 @@
     "alt": "Здание Hanazono EDGE у склона",
     "sources": {
       "Hanazono": "https://hanazononiseko.com/en/winter/resort/restaurants",
-      "Меню 2026/27": "https://hanazononiseko.com/en/winter/resort/restaurants/hanazono-edge-menu#lunch"
+      "Меню 2026/27": "https://hanazononiseko.com/en/winter/resort/restaurants/hanazono-edge-menu#lunch",
+      "Setsu Niseko · обед": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/",
+      "Best Niseko": "https://www.bestniseko.com/eat/hanazono-edge"
     },
     "estimate": "",
     "pick": false,
@@ -1849,6 +2219,20 @@
           2900
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Общий зал у трасс. Приходите без записи, выбирайте зону и стойку заказа.",
+      "advice": "Чтобы обойти обеденную очередь, приходите до 12:00 или после 13:30.",
+      "sources": [
+        "Hanazono",
+        "Setsu Niseko · обед",
+        "Best Niseko"
+      ]
     }
   },
   {
@@ -1875,7 +2259,8 @@
     "sources": {
       "Niseko Village": "https://niseko-dining.com/restaurants/lookout-cafe?lang=en",
       "Меню Hilton": "https://nisekovillage.hiltonjapan.co.jp/pdf/restaurants/menu/lookout-20260901152945.pdf",
-      "Галерея": "https://nisekovillage.hiltonjapan.co.jp/restaurants/lookout/gallery"
+      "Галерея": "https://nisekovillage.hiltonjapan.co.jp/restaurants/lookout/gallery",
+      "Best Niseko": "https://www.bestniseko.com/eat/lookout-cafe"
     },
     "estimate": "",
     "pick": false,
@@ -1912,6 +2297,17 @@
           "Печенье, 2 шт.",
           500
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "Заказывают у стойки. В обеденный пик может быть очередь.",
+      "sources": [
+        "Niseko Village",
+        "Best Niseko"
       ]
     }
   },
@@ -1984,6 +2380,16 @@
           650
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "В зону отдыха и за обедом заходят свободно. Иногда зал занимают группы.",
+      "sources": [
+        "Annupuri"
+      ]
     }
   },
   {
@@ -2011,7 +2417,8 @@
     "sources": {
       "Annupuri": "https://annupuri.info/restaurant/",
       "Обед": "https://annupuri.info/restaurant/pdf/nook_menu2627.pdf",
-      "Гриль": "https://annupuri.info/restaurant/pdf/yakiniku_menu2627.pdf"
+      "Гриль": "https://annupuri.info/restaurant/pdf/yakiniku_menu2627.pdf",
+      "Best Niseko": "https://www.bestniseko.com/eat/nook-annupuri"
     },
     "estimate": "",
     "pick": false,
@@ -2053,6 +2460,22 @@
           3800
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "В обед работает столовая. Вечером с 19 декабря по 28 февраля открыт гриль на 44 места. По справочнику здесь живая очередь.",
+      "advice": "На гриль лучше прийти к 17:00. Перед отдельной поездкой уточните, есть ли места.",
+      "sources": [
+        "Annupuri",
+        "Best Niseko"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136556685"
+      }
     }
   },
   {
@@ -2081,7 +2504,9 @@
       "Бюджет NISADE": "https://nisade.com/restaurants/akaru",
       "Ресторан": "https://nisekoakaru.wixsite.com/akaru",
       "EATS 26/27 · с. 12": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=12",
-      "Powderlife": "https://www.powderlife.com/blog/akaru/"
+      "Powderlife": "https://www.powderlife.com/blog/akaru/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/niseko-akaru/reserve",
+      "Анонс Akaru": "https://nisekoakaru.wixsite.com/akaru/about-us"
     },
     "estimate": "range",
     "pick": false,
@@ -2119,6 +2544,22 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "По объявлению ресторана запись на зиму открывается 1 октября. На стол отводят 2 часа. Опоздание без предупреждения на 10 минут может стоить брони.",
+      "advice": "На каникулы загляните в календарь в день открытия записи.",
+      "sources": [
+        "TableCheck",
+        "Анонс Akaru",
+        "EATS 26/27 · с. 12"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/niseko-akaru/reserve"
+      }
     }
   },
   {
@@ -2172,6 +2613,17 @@
           "Маффины",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Кофейный киоск. За напитками и выпечкой подходят к стойке.",
+      "sources": [
+        "Niseko Snow"
       ]
     }
   },
@@ -2229,6 +2681,20 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "В форме есть два варианта. На сет отводят 2 часа, при брони только мест дают 1 час. Во втором случае предоплата задаёт минимальный чек.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "Условия брони"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/genghis-khan-eijin-bettei/reserve"
+      }
     }
   },
   {
@@ -2250,14 +2716,17 @@
     "price": 1300,
     "full": 2,
     "why": "У Original внутри бекон, сыр, скрэмбл и помидор. Выбирают не только начинку, но и хлеб, от багета до бейгла. Есть и сладкие кроффлы из круассанного теста.",
-    "hours": "Завтрак с 08:00 до 10:00. На вечер лучше договориться заранее.",
+    "hours": "В декабре 08:00–18:00, 23–25 декабря с 10:00. Со 2 января по 31 марта кафе до 18:00, затем ужин до 21:00, кухня до 20:00.",
     "tip": "Если нужна более плотная порция, добавьте яйцо или курицу. Утром есть отдельная страница завтраков.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2019/12/niseko-restaurants-graubunden-01.jpg",
     "alt": "Фото · Graubünden",
     "sources": {
       "Меню Graubünden": "https://graubunden.jp/menu",
       "EATS 26/27 · с. 73": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=73",
-      "Powderlife": "https://www.powderlife.com/blog/graubu%cc%88nden/"
+      "Powderlife": "https://www.powderlife.com/blog/graubu%cc%88nden/",
+      "NISADE": "https://nisade.com/restaurants/graub%C3%BCnden",
+      "Часы на зиму": "https://graubunden.jp/news/37629/",
+      "Объявления Graubünden": "https://graubunden.jp/topics/"
     },
     "estimate": "old",
     "pick": false,
@@ -2303,6 +2772,24 @@
           400
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "advised"
+      },
+      "note": "В кафе можно зайти днём. Для отдельного вечернего меню ресторан принимает заявки по телефону. В декабре ужинов нет.",
+      "advice": "На январь и февраль уточните вечерний столик за несколько дней.",
+      "sources": [
+        "NISADE",
+        "Часы на зиму",
+        "Объявления Graubünden"
+      ],
+      "actions": {
+        "Позвонить на ужин": "tel:+81136233371"
+      }
     }
   },
   {
@@ -2331,7 +2818,8 @@
       "Меню и самовывоз": "https://www.rniseko.com/",
       "Бюджет": "https://www.tablecheck.com/en/r-niseko",
       "Бронь": "https://www.tablecheck.com/ja/shops/r-niseko/reserve",
-      "EATS 26/27 · с. 38": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=38"
+      "EATS 26/27 · с. 38": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=38",
+      "TableCheck": "https://www.tablecheck.com/en/shops/r-niseko/reserve"
     },
     "estimate": "budget",
     "pick": false,
@@ -2353,6 +2841,22 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "В Pizzeria R бронируют места без предзаказа блюд. Выберите обед, апре-ски или ужин. Нужна карта. На самовывоз стол не нужен.",
+      "advice": "На вечер смотрите места за неделю. Если зал занят, проверьте самовывоз.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 38"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/r-niseko/reserve"
+      }
     }
   },
   {
@@ -2379,7 +2883,8 @@
     "sources": {
       "Меню Kougetsu": "https://kougetsuniseko.com",
       "EATS 26/27 · с. 59": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=59",
-      "Powderlife": "https://www.powderlife.com/blog/kougetsu/"
+      "Powderlife": "https://www.powderlife.com/blog/kougetsu/",
+      "Запись Kougetsu": "https://kougetsuniseko.com/en/reservations/"
     },
     "estimate": "",
     "pick": true,
@@ -2429,6 +2934,21 @@
           950
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Выберите день, время и число гостей на сайте ресторана. Завершите запись в TableCheck. По понедельникам закрыто.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "Запись Kougetsu",
+        "EATS 26/27 · с. 59"
+      ],
+      "actions": {
+        "Забронировать": "https://kougetsuniseko.com/en/reservations/"
+      }
     }
   },
   {
@@ -2449,14 +2969,15 @@
     "price": 5000,
     "full": 2,
     "why": "Здесь делают шпажки из филе курицы с умэ и листьями сисо. Можно собрать ужин из горячего и суши, а к ним попробовать местного краба.",
-    "hours": "Обед и ужин. После 20:00 есть возрастные ограничения для детей.",
+    "hours": "Обед и ужин. После 19:00 не пускают с детьми.",
     "tip": "Это первый филиал. За тонкацу из свинины Русуцу выбирайте WA-R 2 в Идзумикё.",
     "photo": "https://www.rniseko.com/images/izakaya/wa-r_yakitori.jpg",
     "alt": "Фото · Izakaya WA-R · Hirafu",
     "sources": {
       "Блюда WA-R": "https://www.rniseko.com/",
       "TableCheck": "https://www.tablecheck.com/en/izakaya-wa-r",
-      "EATS 26/27 · с. 60": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=60"
+      "EATS 26/27 · с. 60": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=60",
+      "Условия TableCheck": "https://www.tablecheck.com/en/shops/izakaya-wa-r/reserve"
     },
     "estimate": "budget",
     "pick": false,
@@ -2490,6 +3011,22 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Выбирайте первый WA-R. На обед бронируют места без предзаказа. Вечером каждый взрослый заказывает минимум один напиток. Нужна карта.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "Условия TableCheck",
+        "EATS 26/27 · с. 60"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/izakaya-wa-r/reserve"
+      }
     }
   },
   {
@@ -2517,7 +3054,8 @@
       "Меню Temporada": "https://www.temporada-niseko.com/menu",
       "Часы": "https://temporada-niseko.com",
       "EATS 26/27 · с. 47": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=47",
-      "Powderlife": "https://www.powderlife.com/blog/temporada/"
+      "Powderlife": "https://www.powderlife.com/blog/temporada/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/temporada-niseko/reserve"
     },
     "estimate": "",
     "pick": true,
@@ -2563,6 +3101,20 @@
           1200
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "По правилам TableCheck столик можно забронировать ещё за 2 часа до визита. Депозит ¥3 000 возвращают при визите.",
+      "advice": "Вечером лучше иметь запас в несколько дней. Не рассчитывайте на свободный стол за два часа.",
+      "sources": [
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/temporada-niseko/reserve"
+      }
     }
   },
   {
@@ -2583,13 +3135,14 @@
     "full": 3,
     "why": "Домашняя пицца с томатом, базиликом и моцареллой. Для любителей острого есть отдельный вариант с халапеньо и сальсой.",
     "hours": "Ужин. По вопросам доставки звоните +81 136-21-2239.",
-    "tip": "Телефон бронирования зала другой, +81 50-1722-0278. Уточните время ожидания до заказа.",
+    "tip": "В конце зимы 2026/27 пиццерия планирует закрыться. Уточните время ожидания до заказа.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2025/03/Yummys-01_2024-12-04-102533_mbbf1.jpg",
     "alt": "Фото · Yummy’s Pizza",
     "sources": {
       "Меню Yummy’s": "https://yummysniseko.jimdofree.com/menu/",
       "EATS 26/27 · с. 71": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=71",
-      "Powderlife": "https://www.powderlife.com/blog/yummys/"
+      "Powderlife": "https://www.powderlife.com/blog/yummys/",
+      "Телефон ресторана": "https://yummysniseko.jimdofree.com/"
     },
     "estimate": "",
     "pick": true,
@@ -2611,6 +3164,21 @@
           3100
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Для столика есть отдельная линия бронирования. Номер для доставки отличается.",
+      "advice": "Позвоните за несколько дней до ужина, на праздники — раньше.",
+      "sources": [
+        "Телефон ресторана",
+        "EATS 26/27 · с. 71"
+      ],
+      "actions": {
+        "Забронировать по телефону": "tel:+815017220278"
+      }
     }
   },
   {
@@ -2663,6 +3231,21 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Заполните заявку на сайте, указав число порций и время. Для двоих укажите две порции и дождитесь подтверждения.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "Набор и бронь",
+        "EATS 26/27 · с. 54"
+      ],
+      "actions": {
+        "Запросить столик": "https://niseko-grandpapa.com/fondue"
+      }
     }
   },
   {
@@ -2690,7 +3273,8 @@
       "Меню Koharuya": "https://niseko-izakaya.com/menu.html",
       "Бюджет и бронь": "https://www.tablecheck.com/en/niseko-koharuya",
       "EATS 26/27 · с. 59": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=59",
-      "Powderlife": "https://www.powderlife.com/blog/izakaya-koharuya/"
+      "Powderlife": "https://www.powderlife.com/blog/izakaya-koharuya/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/niseko-koharuya/reserve"
     },
     "estimate": "budget",
     "pick": false,
@@ -2732,6 +3316,20 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "На двоих дают места за стойкой на 2 часа. Заказы принимают первые 90 минут. При опоздании на 10 минут можно потерять бронь.",
+      "advice": "Проверьте даты за несколько недель. Ресторан просит выбрать вечер после дня приезда.",
+      "sources": [
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/niseko-koharuya/reserve"
+      }
     }
   },
   {
@@ -2758,7 +3356,8 @@
     "alt": "Фото · Fuji Sushi · Fujizushi",
     "sources": {
       "Блюда Powderlife": "https://www.powderlife.com/blog/fujizushi-niseko/",
-      "Филиал и часы": "https://www.fujizushi.co.jp/niseko.php"
+      "Филиал и часы": "https://www.fujizushi.co.jp/niseko.php",
+      "Niseko Central": "https://www.nisekocentral.com/concierge/services/niseko-restaurants/fuji-sushi"
     },
     "estimate": "",
     "pick": false,
@@ -2787,6 +3386,19 @@
           "Рамен",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "В этом филиале, по данным Niseko Central, столики не бронируют. Приходите в порядке очереди.",
+      "advice": "На ужин попробуйте прийти пораньше, до основной волны после катания.",
+      "sources": [
+        "Niseko Central",
+        "Филиал и часы"
       ]
     }
   },
@@ -2851,6 +3463,17 @@
         ]
       ],
       "archive": "https://www.winedineniseko.com/niseko-restaurants/tam-tam-ramen"
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "По данным Tabelog, предварительной записи нет. Заходите на обед или ужин.",
+      "sources": [
+        "Tabelog"
+      ]
     }
   },
   {
@@ -2864,20 +3487,21 @@
     "access": "Идзумикё · 5-jo 2-6-15",
     "kind": "cafe",
     "meals": [
-      "lunch",
-      "dinner"
+      "lunch"
     ],
     "dish": "Бургер с беконом и коулслоу",
     "price": null,
     "full": 3,
     "why": "В говяжий бургер добавляют хрустящий бекон и капустный салат. Сюда же можно заехать за молочным коктейлем.",
-    "hours": "Обед и ужин, круглый год по EATS.",
+    "hours": "Niseko Tourism указывает 11:00–16:00, заказы до 15:30. В EATS упомянут ужин, на него лучше не рассчитывать без звонка.",
     "tip": "В стороне от центрального перекрёстка, на пути к My Eco Lodge. Телефон +81 136-23-3334.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2019/12/niseko-restaurants-seven-stars-01.jpg",
     "alt": "Фото · Seven Star’s Café",
     "sources": {
       "EATS 26/27 · с. 79": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=79",
-      "Powderlife": "https://www.powderlife.com/blog/seven-stars-coffee-bar/"
+      "Powderlife": "https://www.powderlife.com/blog/seven-stars-coffee-bar/",
+      "Niseko Tourism": "https://www.nisekotourism.com/listing/seven-stars-cafe-niseko",
+      "Tabelog": "https://tabelog.com/hokkaido/A0106/A010603/1041541/"
     },
     "estimate": "",
     "pick": true,
@@ -2903,6 +3527,21 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "advised"
+      },
+      "note": "По данным Tabelog, столик можно забронировать. Уточняйте по телефону, особенно если рассчитываете поесть после 15:30.",
+      "advice": "Позвоните накануне, чтобы сверить часы и договориться о столике.",
+      "sources": [
+        "Niseko Tourism",
+        "Tabelog"
+      ],
+      "actions": {
+        "Позвонить в кафе": "tel:+81136233334"
+      }
     }
   },
   {
@@ -2960,6 +3599,22 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "TableCheck принимает заявки, но в условиях остались две даты открытия записи, 1 и 15 октября, и упомянут прошлый сезон. Проверьте нужный день в календаре.",
+      "advice": "На зиму проверьте календарь в начале октября. Если нет доступных дат, позвоните.",
+      "sources": [
+        "Бронирование",
+        "EATS 26/27 · с. 55"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/nisekoebisutei/reserve",
+        "Уточнить по телефону": "tel:+81136226544"
+      }
     }
   },
   {
@@ -3017,6 +3672,25 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "check",
+        "dinner": "required"
+      },
+      "note": "Завтрак доступен без записи. Обед зависит от работы подъёмника Family, условия пока не опубликованы. На ужин нужна бронь. У отеля есть ссылка AYA Kitchen Booking, но JapanTicket иногда не открывается.",
+      "advice": "Проверьте даты за 1–2 недели. Если форма недоступна, позвоните.",
+      "sources": [
+        "Тарифы AYA",
+        "EATS 26/27 · с. 13"
+      ],
+      "actions": {
+        "Запись через отель": "https://www.ayaniseko.com/amenities/ayakichen-restaurant",
+        "Уточнить по телефону": "tel:+81136556625"
+      },
+      "archive": "https://e.japanticket.com/shops/4879"
     }
   },
   {
@@ -3045,7 +3719,8 @@
       "Состав Journey": "https://www.tablecheck.com/en/musu",
       "Сайт": "https://musuniseko.com",
       "EATS 26/27 · с. 30": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=30",
-      "Powderlife": "https://www.powderlife.com/blog/musu-bar-bistro/"
+      "Powderlife": "https://www.powderlife.com/blog/musu-bar-bistro/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/musu/reserve"
     },
     "estimate": "",
     "pick": false,
@@ -3075,6 +3750,21 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "either"
+      },
+      "note": "Отдельные блюда и днём, и вечером заказывают без брони. Запись на ужин предполагает сет Journey на 2 часа, выбор блюд указывают заранее.",
+      "advice": "На Journey посмотрите места за 1–2 недели. Если хотите выбрать на месте, приходите без записи.",
+      "sources": [
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать сет": "https://www.tablecheck.com/en/shops/musu/reserve"
+      }
     }
   },
   {
@@ -3102,7 +3792,8 @@
       "Сеты": "https://www.tablecheck.com/en/alpinistniseko",
       "Даты и условия": "https://alpinistniseko.com",
       "EATS 26/27 · с. 48": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=48",
-      "Powderlife": "https://www.powderlife.com/blog/the-alpinist/"
+      "Powderlife": "https://www.powderlife.com/blog/the-alpinist/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/alpinistniseko/reserve"
     },
     "estimate": "",
     "pick": false,
@@ -3136,6 +3827,22 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "На ужин бронируйте сет. С 23 декабря по 2 января включительно подают только праздничное меню. При отмене менее чем за 24 часа удерживают всю цену сета.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "Даты и условия",
+        "EATS 26/27 · с. 48"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/alpinistniseko/reserve"
+      }
     }
   },
   {
@@ -3162,7 +3869,8 @@
     "sources": {
       "Курсы Kobetei": "https://kobetei-niseko.com/course/",
       "EATS 26/27 · с. 62": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=62",
-      "Powderlife": "https://www.powderlife.com/blog/kobe-tei/"
+      "Powderlife": "https://www.powderlife.com/blog/kobe-tei/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/koubetei/reserve"
     },
     "estimate": "service",
     "pick": false,
@@ -3188,6 +3896,21 @@
           66000
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Зимняя запись требует карту. Рассчитывайтесь за ужин в ресторане. Время за столом ограничено двумя часами с начала брони.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 62"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/koubetei/reserve"
+      }
     }
   },
   {
@@ -3207,21 +3930,22 @@
     "price": 13200,
     "full": 3,
     "why": "Общая кастрюля с бульоном долгой варки. В Momiji входят два вида чёрной свинины, курица из Сирэтоко и ассорти сашими.",
-    "hours": "Ужин по записи. Цена относится к прошлому сезону.",
+    "hours": "Зимой ежедневно с 17:00, последний заказ в 20:30.",
     "tip": "Набор минимум на двоих. Взрослым за одним столом нужно выбрать один и тот же курс. Заранее уточните остроту бульона.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2025/03/NISEKO_SAKURA-011.jpg",
     "alt": "Фото · Niseko Sakura",
     "sources": {
       "Курсы Sakura": "https://niseko-sakura-hokkaidou.com/course/",
       "EATS 26/27 · с. 64": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=64",
-      "Powderlife": "https://www.powderlife.com/blog/niseko-sakura/"
+      "Powderlife": "https://www.powderlife.com/blog/niseko-sakura/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/niseko-sakura/reserve"
     },
-    "estimate": "old",
+    "estimate": "service",
     "pick": false,
     "menu": {
       "asOf": "2026-12-22",
-      "source": "Курсы Sakura",
-      "note": "На сайте пока даты до апреля 2026 года. За человека с налогом, плюс 10% за обслуживание.",
+      "source": "TableCheck",
+      "note": "Зима 2026/27. За человека с налогом, плюс 10% за обслуживание.",
       "items": [
         [
           "Momiji, свинина и курица",
@@ -3236,6 +3960,21 @@
           27500
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "При записи выберите один курс на двоих. На карте блокируют сумму меню, в день визита поменять курс уже нельзя. На ужин дают до 2 часов.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 64"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/niseko-sakura/reserve"
+      }
     }
   },
   {
@@ -3263,7 +4002,8 @@
       "Сезонные сеты": "https://www.tablecheck.com/en/thebarnniseko",
       "Ресторан": "https://nisekobarn.com",
       "EATS 26/27 · с. 70": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=70",
-      "Powderlife": "https://www.powderlife.com/blog/the-barn/"
+      "Powderlife": "https://www.powderlife.com/blog/the-barn/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/thebarnniseko/reserve"
     },
     "estimate": "",
     "pick": false,
@@ -3293,6 +4033,21 @@
           20000
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "Для подтверждения нужен депозит. Столик дают на 2 часа. С 23 декабря по 2 января включительно можно заказать только праздничный сет.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "Ресторан"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/thebarnniseko/reserve"
+      }
     }
   },
   {
@@ -3319,7 +4074,8 @@
     "sources": {
       "Зимнее меню": "https://www.kitchen-niseko.com/menu",
       "EATS 26/27 · с. 22": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=22",
-      "Powderlife": "https://www.powderlife.com/blog/kitchen/"
+      "Powderlife": "https://www.powderlife.com/blog/kitchen/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/kitchen/reserve"
     },
     "estimate": "",
     "pick": false,
@@ -3337,6 +4093,21 @@
           27500
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Календарь на месяц открывается за 3 месяца, первого числа в 10:00 по Японии. Например, на весь январь запись начинается 1 октября.",
+      "advice": "Для Early Bird в 17:30 проверьте места сразу при открытии записи.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 22"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/kitchen/reserve"
+      }
     }
   },
   {
@@ -3364,7 +4135,9 @@
     "sources": {
       "Зимние курсы": "https://www.tablecheck.com/en/sushi-shin",
       "EATS 26/27 · с. 45": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=45",
-      "Powderlife": "https://www.powderlife.com/blog/sushi-shin/"
+      "Powderlife": "https://www.powderlife.com/blog/sushi-shin/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/sushi-shin/reserve",
+      "Запись Sushi Shin": "https://www.sushishin-niseko.jp/"
     },
     "estimate": "",
     "pick": false,
@@ -3386,6 +4159,23 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Для двоих выбирайте основную стойку. Для отдельной нужно оплатить минимум 4 омакасэ. При отмене за 7 дней удерживают 30%, за 3 дня — 50%, за 2 дня — 100%.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "Запись Sushi Shin",
+        "EATS 26/27 · с. 45"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/sushi-shin/reserve"
+      }
     }
   },
   {
@@ -3414,7 +4204,8 @@
       "Курсы TableCheck": "https://www.tablecheck.com/en/sushi-hashimoto",
       "Сайт": "https://sushi-hashimoto-hirafu.netlify.app",
       "EATS 26/27 · с. 44": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=44",
-      "Powderlife": "https://www.powderlife.com/blog/sushi-hashimoto/"
+      "Powderlife": "https://www.powderlife.com/blog/sushi-hashimoto/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/sushi-hashimoto/reserve"
     },
     "estimate": "service",
     "pick": false,
@@ -3440,6 +4231,23 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Обед в 12:00 или 14:00, ужин каждый час с 17:00 до 21:00. На сегодня записывают по телефону.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 44"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/sushi-hashimoto/reserve",
+        "На сегодня": "tel:+81136557555"
+      }
     }
   },
   {
@@ -3466,7 +4274,8 @@
     "sources": {
       "Меню и запись": "https://www.tablecheck.com/shops/sushi-niseko-r/reserve",
       "Сайт": "https://www.rniseko.com/",
-      "EATS 26/27 · с. 58": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=58"
+      "EATS 26/27 · с. 58": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=58",
+      "TableCheck": "https://www.tablecheck.com/en/shops/sushi-niseko-r/reserve"
     },
     "estimate": "service",
     "pick": false,
@@ -3492,6 +4301,21 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Восемь мест у стойки и два вечерних сеанса. Если опоздать больше чем на 15 минут, визит засчитают как отмену в тот же день.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 58"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/sushi-niseko-r/reserve"
+      }
     }
   },
   {
@@ -3518,7 +4342,8 @@
     "alt": "Фото · Kaigetsu",
     "sources": {
       "EATS 26/27 · с. 20": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=20",
-      "Бюджет": "https://www.powderlife.com/blog/kaigetsu/"
+      "Бюджет": "https://www.powderlife.com/blog/kaigetsu/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/kaigetsu/reserve"
     },
     "estimate": "budget",
     "pick": false,
@@ -3548,6 +4373,23 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Бронь оформляется в TableCheck. При задержке предупредите ресторан, иначе через 15 минут бронь могут отменить.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 20"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/kaigetsu/reserve",
+        "Позвонить": "tel:+81136557822"
+      }
     }
   },
   {
@@ -3574,7 +4416,8 @@
     "alt": "Фото · Yakiniku Kuroushiya",
     "sources": {
       "EATS 26/27 · с. 53": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=53",
-      "Бюджет": "https://www.powderlife.com/blog/yakiniku-kuroushiya/"
+      "Бюджет": "https://www.powderlife.com/blog/yakiniku-kuroushiya/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/yakiniku-kuroushiya/reserve"
     },
     "estimate": "budget",
     "pick": false,
@@ -3592,6 +4435,23 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Заранее записывайтесь в TableCheck. Для брони на сегодня ресторан просит позвонить. Если опаздываете, предупредите до истечения 20 минут.",
+      "advice": "На обычный зимний вечер начните искать столик за 1–2 недели.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 53"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/yakiniku-kuroushiya/reserve",
+        "На сегодня": "tel:+81136556638"
+      }
     }
   },
   {
@@ -3665,6 +4525,19 @@
           1210
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "По данным Wine & Dine, столики не бронируют. Время работы и перерыв сверяйте у Niseko Village.",
+      "advice": "Если идёте вечером за блюдами идзакаи, попробуйте прийти к 17:30.",
+      "sources": [
+        "Время и формат"
+      ],
+      "archive": "https://www.winedineniseko.com/ja/niseko-restaurants/gogyo-powered-by-ippudo-2"
     }
   },
   {
@@ -3722,6 +4595,18 @@
           4500
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "В общий зал паба можно зайти после катания. По данным Wine & Dine, места занимают в порядке очереди.",
+      "sources": [
+        "Страница Hilton"
+      ],
+      "archive": "https://www.winedineniseko.com/niseko-restaurants/ezo-pub"
     }
   },
   {
@@ -3775,6 +4660,17 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Пиццу берут по кусочкам у стойки. Записываться за столик не нужно.",
+      "sources": [
+        "Формат и часы"
+      ]
     }
   },
   {
@@ -3801,7 +4697,8 @@
     "alt": "Фото · Hana1 Café",
     "sources": {
       "Кафе Hanazono": "https://hanazononiseko.com/en/winter/resort/restaurants",
-      "Бюджет": "https://www.powderlife.com/blog/hana-1-cafe/"
+      "Бюджет": "https://www.powderlife.com/blog/hana-1-cafe/",
+      "Best Niseko": "https://www.bestniseko.com/eat/hana1-cafe"
     },
     "estimate": "budget",
     "pick": false,
@@ -3826,6 +4723,18 @@
           "Горячий шоколад",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Подходите к окну у подъёмника. Заказ с собой, без записи.",
+      "sources": [
+        "Кафе Hanazono",
+        "Best Niseko"
       ]
     }
   },
@@ -3852,7 +4761,8 @@
     "photo": "https://cdn.hanazononiseko.com/uploads/integral/image/file/1202/cafe_308.jpg",
     "alt": "Фото · Café 308 by SPROUT",
     "sources": {
-      "Кафе Hanazono": "https://hanazononiseko.com/en/winter/resort/restaurants"
+      "Кафе Hanazono": "https://hanazononiseko.com/en/winter/resort/restaurants",
+      "Best Niseko": "https://www.bestniseko.com/eat/cafe-hanazono-308"
     },
     "estimate": "",
     "pick": false,
@@ -3869,6 +4779,18 @@
           "Домашняя выпечка",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "За кофе и выпечкой приходят к стойке без записи. В час пик придётся подождать.",
+      "sources": [
+        "Кафе Hanazono",
+        "Best Niseko"
       ]
     }
   },
@@ -3922,6 +4844,21 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "lunch": "advised",
+        "dinner": "advised"
+      },
+      "note": "С 22 по 26 декабря 2026, с 30 декабря по 3 января и 5–6 февраля 2027 ужин бронируют только для гостей Park Hyatt Niseko. Для подтверждения нужна карта.",
+      "advice": "На бранч с димсамами смотрите запись за 1–2 недели. Для праздничного ужина сначала сверьте даты ограничений.",
+      "sources": [
+        "Цены и состав"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-china-kitchen/reserve"
+      }
     }
   },
   {
@@ -4004,6 +4941,18 @@
           null
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Кофе, выпечку и сэндвичи берут с собой в лобби. Бронь не нужна.",
+      "sources": [
+        "Кафе"
+      ]
     }
   },
   {
@@ -4031,7 +4980,8 @@
     "sources": {
       "Меню KOKO": "https://kokoniseko.com/",
       "EATS 26/27 · с. 22": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=22",
-      "Отзыв о цене": "https://www.tripadvisor.com/Restaurant_Review-g1025639-d11643870-Reviews-Koko-Kutchan_cho_Abuta_gun_Hokkaido.html"
+      "Отзыв о цене": "https://www.tripadvisor.com/Restaurant_Review-g1025639-d11643870-Reviews-Koko-Kutchan_cho_Abuta_gun_Hokkaido.html",
+      "NISADE": "https://www.nisade.com/restaurants/koko-bakery-coffee"
     },
     "estimate": "old",
     "pick": false,
@@ -4064,6 +5014,18 @@
           "Свежие соки",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Для завтрака или кофе заходите без записи. NISADE указывает живую очередь.",
+      "sources": [
+        "NISADE",
+        "Меню KOKO"
       ]
     }
   },
@@ -4116,6 +5078,17 @@
           "Домашние напитки",
           null
         ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "walk"
+      },
+      "note": "На сайте ресторана прямо указана живая очередь. Столик заранее не закрепляют.",
+      "advice": "Приходите к открытию в 16:00, если хотите сесть вдвоём без долгого ожидания.",
+      "sources": [
+        "Ресторан Koya"
       ]
     }
   },
@@ -4177,6 +5150,21 @@
           25000
         ]
       ]
+    },
+    "booking": {
+      "asOf": "2026-12-22",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Выберите сет при бронировании. На карте временно блокируют ¥10 000 с человека. Изменить мясо или курс можно не позднее чем за 48 часов.",
+      "advice": "На популярное время закладывайте несколько недель, на праздники — несколько месяцев.",
+      "sources": [
+        "Выбор курсов",
+        "EATS 26/27 · с. 66"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/shabushabumori/reserve"
+      }
     }
   }
 ]

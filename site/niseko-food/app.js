@@ -29,7 +29,12 @@ const picture = (p,large=false) => `<span class="picture">${icon(p.kind)}
 const plurals = new Intl.PluralRules('ru');
 const count = n => n+' '+({one:'место',few:'места',many:'мест'}[plurals.select(n)] || 'мест');
 const normalize = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const fields = ['price','time','full','picks'];
+const fields = ['price','time','booking','full','picks'];
+const mealNames = {breakfast:'Завтрак', lunch:'Обед', dinner:'Ужин'};
+const bookingNames = {
+  walk:'Без брони', either:'Бронь или очередь', advised:'Лучше заранее',
+  required:'Бронь обязательна', check:'Нужно уточнить'
+};
 const state = new URLSearchParams(location.search);
 const presets = {
   all: [[42.843,140.644],[42.894,140.724]],
@@ -150,6 +155,48 @@ function showMenu(p) {
   $('#menu').showModal();
   $('#menu').scrollTop=0;
 }
+function matchesBooking(status,filter) {
+  if (filter==='bookable') return ['either','advised','required'].includes(status);
+  if (filter==='walk') return status==='walk' || status==='either';
+  return !filter || status===filter;
+}
+
+function bookingSummary(booking,compact=false) {
+  const all=Object.entries(booking.byMeal);
+  const mixed=new Set(Object.values(booking.byMeal)).size>1;
+  const groups=new Map();
+  for (const [meal,status] of all) {
+    if (compact && state.get('time') && meal!==state.get('time')) continue;
+    if (compact && !matchesBooking(status,state.get('booking'))) continue;
+    if (!groups.has(status)) groups.set(status,[]);
+    groups.get(status).push(mealNames[meal]);
+  }
+  return [...groups].map(([status,meals])=>{
+    const label=mixed?meals.join(' / ')+' · '+bookingNames[status].toLowerCase():bookingNames[status];
+    return `<span class="policy ${status}">${label}</span>`;
+  }).join('');
+}
+
+function bookingCard(p) {
+  const b=p.booking;
+  const actions=Object.entries(b.actions || {}).map(([label,href])=>{
+    const online=href.startsWith('https:');
+    const number=href.startsWith('tel:')?href.slice(4).replace(/(\+81)(136|50)(\d+)(\d{4})$/,'$1 $2 $3-$4'):'';
+    return `<a href="${href}" ${online?'target="_blank" rel="noopener"':''}>${label}${online?' ↗':''}${number?`<span>${number}</span>`:''}</a>`;
+  });
+  return `<section class="booking" aria-label="Бронь столика">
+    ${bookingSummary(b)}
+    <p>${b.note}</p>
+    ${b.advice?`<p class="advice"><strong>Совет</strong> · ${b.advice}</p>`:''}
+    ${actions.length?`<div class="booking-actions">${actions.join('')}</div>`:''}
+    <div class="checked">Проверено <time datetime="${b.asOf}">${dateLabel(b)}</time> · ${sourceLinks(p,b.sources)}</div>
+  </section>`;
+}
+
+function sourceLinks(p,labels) {
+  return labels.map(label=>`<a href="${p.sources[label]}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ');
+}
+
 function openPlace(p,fromList) {
   if (document.body.classList.contains('expanded')) toggleMap();
   if (!selected) {
@@ -168,12 +215,13 @@ function openPlace(p,fromList) {
     <h2>${p.name}</h2><div class="muted">${p.access}</div>
     <h3>${p.dish}</h3>${stats(p)}
     <button class="show-menu" aria-haspopup="dialog"><strong>Меню</strong><span>Снимок ${dateLabel(p.menu)}</span><span aria-hidden="true">→</span></button>
+    ${bookingCard(p)}
     <p>${p.why}</p>
     <div class="hours">${icon('clock')} <span>${p.hours}</span></div>
     <p>${p.tip}</p>
     <a class="primary" href="${url}" target="_blank" rel="noopener">Открыть в Google Maps ↗</a>
     <h3>Источники</h3>
-    <div class="refs">${Object.entries(p.sources).map(([label,href])=>`<a href="${href}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}</div>`;
+    <div class="refs">${sourceLinks(p,Object.keys(p.sources))}</div>`;
   $('.back').onclick=closePlace;
   $('.show-menu').onclick=()=>showMenu(p);
   $('.share').onclick=async e=>{
@@ -223,7 +271,7 @@ function venue(p,q='',near=false) {
     <span class="copy"><b>${p.name}</b><small>${distance}${p.access}</small>
     <span class="dish">${p.dish}</span>
     ${hit?`<small class="match">В меню · ${hit[0]}${hit[1]?' · '+yen(hit[1]):''}</small>`:''}
-    ${stats(p)}</span></button>`;
+    ${stats(p)}${bookingSummary(p.booking,true)}</span></button>`;
 }
 function render(fit=false) {
   const q=normalize($('#query').value);
@@ -235,7 +283,8 @@ function render(fit=false) {
     (near ? p.distance<=350 : !area || p.area===area) &&
     (!val('picks') || p.pick) &&
     (!val('full') || p.full===Number(val('full'))) &&
-    (!val('time') || p.meals.includes(val('time'))) &&
+    p.meals.some(meal=>(!val('time') || meal===val('time')) &&
+      matchesBooking(p.booking.byMeal[meal],val('booking'))) &&
     (!val('price') || orderPrice(p)<=Number(val('price'))) &&
     (!q || p.search.includes(q)));
   if (near) visible.sort((a,b)=>a.distance-b.distance);
@@ -347,7 +396,7 @@ async function start() {
     }
   },true);
   const json=async path=>{
-    const r=await fetch('./'+path+'.json?v='+(path==='places'?2:1));
+    const r=await fetch('./'+path+'.json?v='+(path==='places'?3:1));
     if (!r.ok) throw new Error(path+' '+r.status);
     return r.json();
   };

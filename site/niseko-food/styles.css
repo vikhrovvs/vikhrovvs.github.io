@@ -90,6 +90,22 @@ h3 { font-size: 18px; letter-spacing: -.025em; margin: 16px 0 0 }
 .show-menu { width: 100%; padding: 11px 14px; border: 1px solid var(--site-line); border-radius: 12px; background: var(--card); color: var(--accent); margin: 4px 0 }
 .show-menu span:first-of-type { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--soft) }
 .show-menu:hover { border-color: var(--accent) }
+.policy { display: flex; align-items: baseline; gap: 7px; font-weight: 650 }
+.policy::before { content: ''; width: 7px; height: 7px; border-radius: 50%; align-self: flex-start; margin-top: .45em; flex: none; background: var(--soft) }
+.policy.walk::before,.policy.either::before { background: var(--accent) }
+.policy.advised::before { background: #e8a13f }
+.policy.required::before { background: #e76d6b }
+.copy .policy { font-size: 13px; font-weight: 500; color: var(--soft) }
+.booking { padding: 14px; margin: 8px 0 15px; background: var(--card); border-radius: 12px }
+.booking p { font-size: 14px }
+.booking .advice { color: var(--soft) }
+.booking-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 }
+.booking-actions a { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: auto; min-height: 44px; padding: 8px 12px; font-size: 14px; font-weight: 650; color: var(--accent); text-decoration: none; border: 1px solid var(--site-line); border-radius: 10px }
+.booking-actions span { color: var(--soft); font-size: 13px; font-weight: 500; white-space: nowrap }
+.booking-actions a:first-child { background: color-mix(in srgb,var(--accent) 10%,var(--card)); border-color: color-mix(in srgb,var(--accent) 45%,var(--card)) }
+.booking-actions a:hover { border-color: var(--accent) }
+.checked { font-size: 12px; color: var(--soft); line-height: 1.8 }
+.checked a { margin-right: 5px }
 body:has(dialog[open]) { overflow: hidden }
 #menu,#cluster { padding: 0 20px 20px; overscroll-behavior: contain }
 :is(#menu,#cluster) .row { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 14px 0 8px }
@@ -110,6 +126,13 @@ dialog::backdrop { background: #07121490 }
 .row button { min-height: 36px; min-width: 36px }
 dialog label { display: block; margin-top: 16px }
 dialog select { width: 100%; margin-top: 5px }
+#filters label { margin-top: 10px }
+#filters select { margin-top: 3px }
+@media(max-height:700px) {
+  #filters { padding: 12px 18px 0 }
+  #filters .row:last-child { position: sticky; bottom: 0; background: var(--bg) }
+  #filters .primary { margin-block: 10px }
+}
 dialog p { color: var(--soft); margin: 14px 0 0; font-size: 14px }
 .check { display: flex; align-items: center; gap: 7px }
 .check input { width: 18px; height: 18px; accent-color: var(--accent) }
