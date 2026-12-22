@@ -70,7 +70,7 @@
 - `site/word-grid/` — статический интерфейс конструктора и точный Python-решатель, запускаемый через Pyodide в Web Worker. `solver.py` хранит публичные сценарии, `csp.py` — точный поиск, `grid_model.py` — модель поля и ввод, `complexity.py` — маршруты и запутанность, `subset_selection.py` — кандидаты максимального подмножества.
 - `scripts/build-data.mjs` — пересборка графа из частотного CSV DetCorpus.
 - `scripts/check_site.py` — быстрая проверка структуры, локальных ссылок и инвариантов графа.
-- `.github/workflows/pages.yml` — публикация содержимого `site/` через GitHub Pages.
+- `.github/workflows/pages.yml` — публикация содержимого `site/` через GitHub Pages. После загрузки архива workflow ждёт 10 секунд перед `deploy-pages`. При немедленном запуске публикации GitHub несколько раз возвращал пустой список уже загруженных артефактов (22.12.2026).
 
 Production-сборка нужна только графу лесенок: workflow восстанавливает приватный исходник из Secrets и запускает `scripts/build-ladder-graph.mjs`, без production-зависимостей. Локально этот скрипт требует `data/ladder-graph/archive.json`. Локальный сервер запускается командой `python3 -m http.server 4173 --directory site`.
 

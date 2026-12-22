@@ -60,6 +60,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      # The upload can finish before deploy-pages sees the artifact in the run index.
+      - name: Allow time for Pages artifact indexing
+        run: sleep 10
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
