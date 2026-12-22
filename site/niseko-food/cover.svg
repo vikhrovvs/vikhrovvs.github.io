@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#285679"/><stop offset="1" stop-color="#b4e5e9"/></linearGradient>
+    <linearGradient id="bowl"><stop stop-color="#842e2c"/><stop offset=".64" stop-color="#e2593b"/><stop offset="1" stop-color="#aa302c"/></linearGradient>
+    <path id="pine" d="M0 0-23 42-10 38-35 77-15 71-46 116 46 116 15 71 35 77 10 38 23 42Z"/>
+    <g id="cabin" stroke="#1b3646" stroke-width="6">
+      <path d="M0 2v22l11 6v14" fill="none"/>
+      <rect x="-16" y="39" width="56" height="43" rx="14" fill="#ec6440"/>
+      <path d="M-16 51h56v17h-56z" fill="#bce6ed"/><path d="M1 51v17m19-17v17"/>
+    </g>
+    <pattern id="snow" width="243" height="125" patternUnits="userSpaceOnUse" fill="#fff">
+      <circle cx="32" cy="27" r="2"/><circle cx="136" cy="86" r="3"/><circle cx="104" cy="18" r="3"/>
+      <circle cx="210" cy="54" r="2"/><circle cx="222" cy="114" r="3"/><circle cx="82" cy="110" r="1.5"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1000v420H0z"/>
+  <circle cx="613" cy="125" r="97" fill="#ffe1a0"/>
+  <path fill="#96bdcd" d="m0 226 202-105 123 67L486 65l64 3q100 116 276 173l174-78v257H0Z"/>
+  <path fill="#f3f8f6" d="M170 292Q344 207 486 65l64 3q74 95 235 161l-103-27 56 48-130-91 35 57-122-98 9 44-37-23-61 61 24-62-132 107 71-83Z"/>
+  <path fill="#467591" d="M0 170Q168 259 468 290L1000 151v269H0Z"/>
+  <path fill="#deefed" d="M0 192q202 110 476 123L1000 213v207H0Z"/>
+  <g fill="#234e61">
+    <use href="#pine" transform="translate(50 168) scale(2)"/><use href="#pine" transform="translate(134 201) scale(1.7)"/>
+    <use href="#pine" transform="translate(214 252)"/><use href="#pine" transform="translate(840 216) scale(1.6)"/>
+    <use href="#pine" transform="translate(935 140) scale(2.4)"/>
+  </g>
+  <path fill="#112d3b" d="M0 286q285 100 579 72t421-102v164H0Z"/>
+  <path fill="none" stroke="#193546" stroke-width="5" d="M-15 9Q283 91 468 112"/>
+  <use href="#cabin" transform="translate(158 51) scale(1.35)"/><use href="#cabin" transform="translate(323 87) scale(.8)"/>
+  <path fill="url(#snow)" d="M0 0h1000v420H0z" opacity=".8"/>
+  <g stroke="#fffaf0" stroke-linecap="round" fill="none" stroke-width="9" opacity=".84">
+    <path d="M438 200c18-25-30-45 0-73M501 178c28-32-37-50 1-101M551 202c34-43-23-42 6-84"/>
+  </g>
+  <ellipse cx="506" cy="395" rx="208" ry="15" fill="#0b222d"/>
+  <path fill="url(#bowl)" d="M322 248q12 96 118 130v15q60 13 123 0v-15q95-31 117-130Z"/>
+  <ellipse cx="501" cy="246" rx="179" ry="49" fill="#f9edda"/>
+  <ellipse cx="501" cy="250" rx="160" ry="35" fill="#db853a"/>
+  <path fill="none" stroke="#fdd278" stroke-width="9" d="M385 259q25-42 63-13t67 0q42-44 66-9m-148 32q26-37 59-21t69-10q19-19 53 24m-155 6q41 13 77-9t60 8"/>
+  <ellipse cx="415" cy="235" rx="44" ry="34" fill="#fff6cb" transform="rotate(-20 415 235)"/>
+  <circle cx="417" cy="234" r="20" fill="#ffa028"/>
+  <path fill="#234936" d="m477 218-4-48 65-10 10 62z"/>
+  <path stroke="#522920" stroke-linecap="round" stroke-width="12" d="m555 247 205-143M588 246l220-122"/>
+  <path fill="none" stroke="#96c230" stroke-width="15" stroke-dasharray="14 8" d="m480 236 77-5m-60 26 74-8"/>
+  <path fill="none" stroke="#ffdb88" stroke-width="6" d="M340 296q167 63 322 0"/>
+</svg>

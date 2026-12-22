@@ -24,6 +24,13 @@ The cake page bundles [SuperSplat Viewer 1.44.0](https://github.com/playcanvas/s
 - Иллюстрация на обложке создана специально для проекта с помощью ImageGen.
 - Слой территорий [areas.geojson](site/wren-japan/data/areas.geojson) распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Он включает упрощённые контуры © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) и редакционные приближения. Исходные идентификаторы картографических контуров указаны в свойстве `osm`.
 
+## Где поесть в Niseko
+
+- [Leaflet 1.9.4](https://leafletjs.com/) использует [лицензию BSD-2-Clause](site/wren-japan/vendor/LICENSE.txt).
+- [Данные схемы](site/niseko-food/map.json) © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), доступны по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Из снимка от 22.12.2026 выбраны линии трасс, подъёмников, водотоков, улиц и контуры зданий. Координаты округлены, классы объединены, подписи сокращены и уточнены по [Niseko United](https://www.niseko.ne.jp/en/niseko-lift-status/).
+- [Рельеф](site/niseko-food/relief.webp) рассчитан по данным высот DEM10B [地理院タイル · 国土地理院](https://maps.gsi.go.jp/development/ichiran.html) с собственным затенением и горизонталями. [Условия использования GSI](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html).
+- Фотографии загружаются напрямую с внешних сайтов. Ссылки на снимки, сайты заведений и публикации перечислены в [каталоге](site/niseko-food/places.json) и в карточках.
+
 ## Shirakawa-go
 
 - Three.js r180 is bundled locally with its [MIT license](site/shirakawa-go/LICENSE.txt).

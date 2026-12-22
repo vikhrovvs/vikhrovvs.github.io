@@ -139,10 +139,36 @@ def main() -> int:
     node_count, edge_count, word_count = check_graph()
     check_ladder_graph()
     check_wren_places()
+    check_niseko()
     runpy.run_path(str(ROOT / "scripts/budapest-food.py"))["audit"]()
     print(f"OK: {html_count} HTML files, {reference_count} local references")
     print(f"OK: graph has {node_count} nodes, {edge_count} edges, {word_count} unique words")
     return 0
+
+
+def check_niseko() -> None:
+    directory = SITE / "niseko-food"
+    places = json.loads((directory / "places.json").read_text(encoding="utf-8"))
+    assert places and len({p["id"] for p in places}) == len(places), "Duplicate Niseko ID"
+    for p in places:
+        assert re.fullmatch(r"[a-z0-9-]+", p["id"]), p["id"]
+        lat, lon = p["point"]
+        assert 42.836 < lat < 42.903 and 140.634 < lon < 140.724, p["id"]
+        assert p["area"] in {"hill", "base", "town", "other"}, p["id"]
+        assert p["kind"] in {"meal", "cafe", "snack", "noodles"}, p["id"]
+        assert p["meals"] and set(p["meals"]) <= {"breakfast", "lunch", "dinner"}, p["id"]
+        assert p["price"] > 0 and p["full"] in (1, 2, 3), p["id"]
+        assert p["estimate"] in {"", "old", "tax", "network"}, p["id"]
+        assert all(p[k].strip() for k in ("name", "dish", "why", "hours", "access", "tip", "alt")), p["id"]
+        assert p["sources"], p["id"]
+        for link in [p["photo"], *p["sources"].values()]:
+            url = urlsplit(link)
+            assert url.scheme == "https" and url.hostname, p["id"]
+    geometry = json.loads((directory / "map.json").read_text(encoding="utf-8"))
+    assert all(geometry[k] for k in ("pistes", "lifts", "streets", "streams", "buildings"))
+    assert {"Ace Gondola", "King Gondola"} <= {name for name, *_ in geometry["lifts"]}
+    assert (directory / "relief.webp").is_file()
+    print(f"OK: Niseko has {len(places)} places, {len(geometry['lifts'])} lifts")
 
 
 def check_wren_places() -> None:

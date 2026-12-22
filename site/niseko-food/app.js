@@ -1,0 +1,337 @@
+import {layoutPins, PIN, CLUSTER} from '../budapest-food/pins.js?v=1';
+import {slopes} from './slopes.js?v=1';
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const mobile = matchMedia('(max-width: 800px)');
+const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const price = p => (['old','network'].includes(p.estimate) ? '≈ ' : '') + '¥' + p.price.toLocaleString('ru-RU') + (p.estimate==='tax' ? ' + налог' : '');
+const stats = p => `<span class="stats"><span class="price">${price(p)}</span>
+  <span class="satiety" title="Оценка сытности по составу блюда">${[1,2,3].map(n=>`<i class="${p.full>=n?'on':''}"></i>`).join('')}
+  ${['','Перекус','Умеренно','Сытно'][p.full]}</span></span>`;
+const picture = (p,large=false) => `<span class="picture">${icon(p.kind)}
+  <img src="${p.photo}" alt="${large?p.alt:''}" loading="${large?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">
+  ${large?'<small>'+p.alt+' ↗</small>':''}</span>`;
+const count = n => n+' '+(n===1?'место':n>=2 && n<=4?'места':'мест');
+const normalize = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/ё/g,'е').trim();
+const fields = ['price','time','full','picks'];
+const state = new URLSearchParams(location.search);
+const presets = {
+  all: [[42.843,140.644],[42.894,140.715]],
+  hirafu: [[42.8566,140.6588],[42.8755,140.713]],
+  town: [[42.8582,140.6975],[42.8647,140.713]]
+};
+let places, visible, selected, preset, map, draw, group, lastView;
+let markerFor = new Map();
+let scroll=0;
+
+function updateURL() {
+  for (const [k,v] of [...state]) if (!v) state.delete(k);
+  history.replaceState(null,'',location.pathname+(state.size?'?'+state:''));
+}
+function setView(key) {
+  preset=key;
+  const small=mobile.matches;
+  const hill=small && key==='hirafu';
+  // Focus the phone view on both gondolas. The full resort and village have their own views.
+  map.fitBounds(hill ? [[42.856,140.669],[42.873,140.703]] : presets[key],{
+    paddingTopLeft:[small?21:40,small?62:64],
+    paddingBottomRight:[small?(hill?26:64):56,small?53:65],
+    animate:false
+  });
+  setActiveView(key);
+}
+function setActiveView(key) {
+  preset=key;
+  for (const b of $$('.views button')) b.setAttribute('aria-pressed',String(b.value===key));
+}
+function pinsAt(zoom,center) {
+  const size=map.getSize();
+  const origin=map.project(center,zoom).subtract(size.divideBy(2)).round();
+  return layoutPins(visible.map(place => {
+    const {x,y}=map.project(place.point,zoom).subtract(origin);
+    return {x,y,place};
+  }), zoom, size);
+}
+function reveal(items) {
+  const center=L.latLngBounds(items.map(i => i.place.point)).getCenter();
+  // Expand to individual places in one tap if they still fit the viewport together.
+  let z=map.getZoom();
+  const size=map.getSize();
+  while (z<map.getMaxZoom()) {
+    z=Math.min(map.getMaxZoom(),z+.5);
+    const pins=pinsAt(z,center).filter(g=>items.some(i=>g.items.some(p=>p.place===i.place)));
+    if (pins.length>1 && pins.some(p=>p.x<25 || p.x>size.x-60 || p.y<65 || p.y>size.y-65)) {
+      z=Math.max(map.getZoom()+.5,z-.5);
+      break;
+    }
+    if (pins.every(g=>g.items.length===1)) break;
+  }
+  setActiveView('');
+  map.setView(center,z,{animate:false});
+}
+function redraw() {
+  const pins=pinsAt(map.getZoom(),map.getCenter());
+  draw(pins);
+  const focused = document.activeElement?.dataset.place;
+  const frame=map.getContainer().getBoundingClientRect();
+  const controls=$$('.tools,.views,.credits,.legend').map(el=>el.getBoundingClientRect());
+  group.clearLayers();
+  markerFor.clear();
+  for (const {x,y,items} of pins) {
+    if (x<0 || y<0 || x>map.getSize().x || y>map.getSize().y) continue;
+    // Keep keyboard focus off markers hidden behind a floating control.
+    const covered=controls.some(r=>x+frame.left>r.left && x+frame.left<r.right &&
+      y+frame.top>r.top && y+frame.top<r.bottom);
+    const multi=items.length>1, size=multi ? CLUSTER : PIN;
+    const active=items.some(i=>i.place===selected);
+    const p=items[0].place;
+    const title=items.map(i=>i.place.name).join(' · ');
+    const marker=L.marker(map.containerPointToLatLng([x,y]), {
+      icon:L.divIcon({className:'venue-marker',iconSize:[size,size],
+        html:`<span class="mark ${multi?'multi':p.kind} ${active?'active':''}">${multi?items.length:icon(p.kind)}</span>`}),
+      zIndexOffset:active?1000:0, riseOnHover:true, autoPanOnFocus:false,keyboard:!covered
+    }).addTo(group);
+    const el=marker.getElement();
+    el.dataset.place=p.id;
+    el.setAttribute('aria-label',multi?'Приблизить группу из '+count(items.length)+' — '+title:p.name+' · '+price(p));
+    el.addEventListener('keydown',e=>{
+      if (e.key===' ') { e.preventDefault(); marker.fire('click'); }
+    });
+    if (matchMedia('(hover:hover)').matches) marker.bindTooltip(multi && items.length<=3 ? title : multi?count(items.length):p.name+' · '+price(p),{direction:'top',offset:[0,-16]});
+    for (const {place} of items) markerFor.set(place.id,el.firstElementChild);
+    marker.on('click',()=>multi?reveal(items):openPlace(p,false));
+    if (focused && items.some(i=>i.place.id===focused)) el.focus({preventScroll:true});
+  }
+  $('#plus').disabled=map.getZoom()>=map.getMaxZoom();
+  $('#minus').disabled=map.getZoom()<=map.getMinZoom();
+}
+function focusPlace(p) {
+  let z=Math.max(15,map.getZoom());
+  while (z<map.getMaxZoom() && pinsAt(z,p.point).some(g=>g.items.length>1 && g.items.some(i=>i.place===p))) z+=.5;
+  setActiveView('');
+  map.setView(p.point,Math.min(map.getMaxZoom(),z),{animate:false});
+}
+function openPlace(p,fromList) {
+  if (document.body.classList.contains('expanded')) toggleMap();
+  if (!selected) {
+    scroll=mobile.matches?window.scrollY:$('#list').scrollTop;
+    lastView={center:map.getCenter(),zoom:map.getZoom(),preset};
+  }
+  selected=p;
+  state.set('place',p.id);
+  updateURL();
+  const url='https://www.google.com/maps/search/?api=1&query='+p.point.join(',');
+  const detail=$('#detail');
+  detail.innerHTML=`<div class="detail-tools"><button class="back">${icon('arrow')} К списку</button>
+    <button class="share">Скопировать ссылку</button></div>
+    <input class="link-field" aria-label="Ссылка на место" readonly hidden>
+    <a target="_blank" rel="noopener" href="${p.photo}">${picture(p,true)}</a>
+    <h2>${p.name}</h2><div class="muted">${p.access}</div>
+    <h3>${p.dish}</h3>${stats(p)}
+    <p>${p.why}</p>
+    <div class="hours">${icon('clock')} <span>${p.hours}</span></div>
+    <p>${p.tip}</p>
+    <a class="primary" href="${url}" target="_blank" rel="noopener">Открыть в Google Maps ↗</a>
+    <h3>Источники</h3>
+    <div class="refs">${Object.entries(p.sources).map(([label,href])=>`<a href="${href}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}</div>`;
+  $('.back').onclick=closePlace;
+  $('.share').onclick=async e=>{
+    const button=e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      button.textContent='Ссылка скопирована';
+      setTimeout(()=>button.textContent='Скопировать ссылку',2000);
+    } catch {
+      const input=$('.link-field');
+      input.hidden=false;
+      input.value=location.href;
+      input.select();
+    }
+  };
+  $('#browse').hidden=true;
+  detail.hidden=false;
+  detail.scrollTop=0;
+  document.body.classList.add('selected');
+  map.invalidateSize({pan:false,animate:false});
+  if (fromList) focusPlace(p);
+  else if (mobile.matches) map.setView(p.point,map.getZoom(),{animate:false});
+  redraw();
+  $('.back').focus({preventScroll:true});
+  if (mobile.matches) window.scrollTo(0,0);
+}
+function closePlace() {
+  const id=selected.id;
+  selected=null;
+  state.delete('place');
+  updateURL();
+  $('#detail').hidden=true;
+  $('#browse').hidden=false;
+  document.body.classList.remove('selected');
+  map.invalidateSize({pan:false,animate:false});
+  map.setView(lastView.center,lastView.zoom,{animate:false});
+  setActiveView(lastView.preset);
+  redraw();
+  if (mobile.matches) window.scrollTo(0,scroll);
+  else $('#list').scrollTop=scroll;
+  $('#list [data-id="'+id+'"]')?.focus({preventScroll:true});
+}
+function render(fit=false) {
+  const q=normalize($('#query').value);
+  const val=k=>state.get(k);
+  const area=val('area')||'';
+  visible=places.filter(p=>
+    (!area || p.area===area) &&
+    (!val('picks') || p.pick) &&
+    (!val('full') || p.full===Number(val('full'))) &&
+    (!val('time') || p.meals.includes(val('time'))) &&
+    (!val('price') || p.price<=Number(val('price'))) &&
+    (!q || normalize([p.name,p.access,p.dish,p.why,p.tip].join(' ')).includes(q)));
+  if (val('sort')==='price') visible.sort((a,b)=>a.price-b.price);
+  if (val('sort')==='full') visible.sort((a,b)=>b.full-a.full || a.price-b.price);
+  for (const b of $$('#areas button')) b.setAttribute('aria-pressed',String(b.value===area));
+  const filtered=fields.some(val);
+  $('#filter').classList.toggle('active',filtered);
+  $('#reset').hidden=!(filtered || q || area);
+  $('#count').textContent=count(visible.length);
+  $('#list').innerHTML=visible.map(p=>`<button class="venue" data-id="${p.id}">${picture(p)}
+    <span class="copy"><b>${p.name}</b><small>${p.access}</small>
+    <span class="dish">${p.dish}</span>${stats(p)}</span></button>`).join('') ||
+    '<p>По этим условиям мест нет. Попробуйте убрать один из фильтров.</p>';
+  $('#list').scrollTop=0;
+  for (const btn of $$('.venue')) {
+    const id=btn.dataset.id;
+    btn.onclick=()=>openPlace(places.find(p=>p.id===id),true);
+    btn.onmouseenter=()=>markerFor.get(id)?.classList.add('lit');
+    btn.onmouseleave=()=>markerFor.get(id)?.classList.remove('lit');
+  }
+  if (fit && visible.length) {
+    if (area==='town') setView('town');
+    else if (area==='hill' || area==='base' || q || filtered) {
+      setActiveView('');
+      map.fitBounds(visible.map(p=>p.point),{padding:[65,78],maxZoom:16,animate:false});
+    } else setView('all');
+  }
+  redraw();
+  updateURL();
+}
+function notice(text) {
+  const box=$('#notice');
+  box.hidden=false;
+  box.textContent=text;
+  clearTimeout(notice.timer);
+  notice.timer=setTimeout(()=>box.hidden=true,5500);
+}
+function locate() {
+  if (!navigator.geolocation) return notice('Геолокация недоступна');
+  $('#loc').disabled=true;
+  navigator.geolocation.getCurrentPosition(({coords})=>{
+    $('#loc').disabled=false;
+    const here=L.latLng(coords.latitude,coords.longitude);
+    if (!map.options.maxBounds.contains(here)) return notice('Вы за пределами карты Niseko');
+    if (!locate.dot) locate.dot=L.circleMarker(here,{radius:8,color:'white',fillColor:'#1474fa',fillOpacity:1}).addTo(map);
+    locate.dot.setLatLng(here);
+    setActiveView('');
+    map.setView(here,16);
+  },()=>{
+    $('#loc').disabled=false;
+    notice('Не удалось получить геопозицию. Проверьте доступ в браузере.');
+  },{timeout:10000,maximumAge:30000,enableHighAccuracy:true});
+}
+function toggleMap() {
+  const full=document.body.classList.toggle('expanded');
+  const button=$('#expand');
+  button.setAttribute('aria-pressed',String(full));
+  button.title=full?'Свернуть карту':'Развернуть карту';
+  button.setAttribute('aria-label',button.title);
+  button.innerHTML=icon(full?'close':'fit');
+  $('header').inert=$('.panel').inert=full;
+  map.invalidateSize({animate:false});
+  redraw();
+}
+function controls() {
+  $('#expand').onclick=toggleMap;
+  for (const b of $$('.views button')) b.onclick=()=>setView(b.value);
+  $('#plus').onclick=()=>map.zoomIn();
+  $('#minus').onclick=()=>map.zoomOut();
+  $('#loc').onclick=locate;
+  $('#about').onclick=()=>$('#guide').showModal();
+  $('#guide button').onclick=()=>$('#guide').close();
+  for (const b of $$('#areas button')) b.onclick=()=>{state.set('area',b.value);render(true);};
+  $('#query').oninput=e=>{state.set('q',e.target.value);render(true);};
+  $('#sort').onchange=e=>{state.set('sort',e.target.value);render();};
+  $('#reset').onclick=()=>{
+    for (const k of [...fields,'q','area']) state.delete(k);
+    $('#query').value='';
+    render(true);
+  };
+  const dialog=$('#filters'), form=$('form');
+  $('#filter').onclick=()=>{
+    for (const key of fields) {
+      const field=form.elements[key];
+      if (field.type==='checkbox') field.checked=state.has(key);
+      else field.value=state.get(key)||'';
+    }
+    dialog.showModal();
+  };
+  form.onsubmit=e=>{
+    if (e.submitter.value!=='apply') return;
+    const filters=new FormData(form);
+    for (const key of fields) state.set(key,filters.get(key)||'');
+    render(true);
+  };
+  document.addEventListener('keydown',e=>{
+    if (e.key!=='Escape' || $('dialog[open]')) return;
+    if (document.body.classList.contains('expanded')) toggleMap();
+    else if (selected) closePlace();
+  });
+}
+
+async function start() {
+  document.addEventListener('error',e=>{
+    if (e.target.matches?.('.picture img')) {
+      const label=e.target.parentElement.querySelector('small');
+      if (label) label.textContent='Фото в источнике ↗';
+      e.target.remove();
+    }
+  },true);
+  const json=async path=>{
+    const r=await fetch('./'+path+'.json?v=1');
+    if (!r.ok) throw new Error(path+' '+r.status);
+    return r.json();
+  };
+  const [catalog,geometry]=await Promise.all([json('places'),json('map')]);
+  places=catalog;
+  visible=places;
+  map=L.map('map',{
+    minZoom:12,maxZoom:18,zoomSnap:.25,zoomDelta:.75,
+    zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,
+    maxBounds:L.latLngBounds([[42.836,140.634],[42.903,140.724]]),maxBoundsViscosity:1
+  });
+  group=L.layerGroup().addTo(map);
+  setView('hirafu');
+  draw=slopes(map,geometry);
+  controls();
+  map.on('zoomstart dragstart',()=>setActiveView(''));
+  map.on('moveend',redraw);
+  map.on('resize',()=>{if (preset && !selected) setView(preset);});
+  document.fonts.ready.then(redraw);
+  window.addEventListener('themechange',redraw);
+  for (const key of [...fields,'sort','area']) {
+    const options=key==='area'?$$('#areas button'):key==='picks'?[$('input[name=picks]')]:
+      Array.from((key==='sort'?$('#sort'):$('select[name="'+key+'"]')).options);
+    if (!options.some(o=>o.value===state.get(key))) state.delete(key);
+  }
+  $('#query').value=state.get('q')||'';
+  $('#sort').value=state.get('sort')||'';
+  const id=state.get('place');
+  state.delete('place');
+  render(Boolean(state.get('area') || state.get('q') || fields.some(k=>state.get(k))));
+  const initial=visible.find(p=>p.id===id);
+  if (initial) openPlace(initial,true);
+}
+start().catch(error=>{
+  console.error(error);
+  $('#count').textContent='Ошибка загрузки';
+  $('#list').innerHTML='<p>Не удалось загрузить карту. Проверьте соединение и обновите страницу.</p>';
+});

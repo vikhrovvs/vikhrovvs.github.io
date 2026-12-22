@@ -1,0 +1,532 @@
+[
+  {
+    "id": "king",
+    "name": "King Bell",
+    "point": [
+      42.870622,
+      140.680683
+    ],
+    "area": "hill",
+    "access": "Grand Hirafu · верх King Gondola",
+    "kind": "meal",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Омурайсу с тонкацу",
+    "price": 3200,
+    "full": 3,
+    "why": "Рис под омлетом, сверху свиная отбивная в хрустящей панировке. Хороший вариант, когда к обеду уже накатались, а спускаться в посёлок ещё рано.",
+    "hours": "10:00–15:30, заказы до 15:00. С 5 декабря по 4 апреля.",
+    "tip": "Если хочется карри, здесь есть вариант с говядиной за ¥2 700. На двоих удобно выбирать из разных разделов меню, от удона до тунца с рисом.",
+    "photo": "https://www.grand-hirafu.jp/datas/cache/images/2026/10/24/1500x_ea1e9d427fb5664c32c517a73e421e58_ac3ef273ab24eef9eec5f97a8bd714ab22f5546b.jpg",
+    "alt": "Омурайсу с тонкацу в King Bell",
+    "sources": {
+      "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/king-bell/",
+      "Меню": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/09/1500x_ea1e9d427fb5664c32c517a73e421e58_d62ffdf6fbc5bb9d372881dee0b6d97de6cc2483.jpg"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "powder",
+    "name": "Powderhood",
+    "point": [
+      42.861164,
+      140.699144
+    ],
+    "area": "base",
+    "access": "Alpen Node · низ Ace Gondola",
+    "kind": "meal",
+    "meals": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Карри с тонкацу · Mild",
+    "price": 2800,
+    "full": 3,
+    "why": "Свиная отбивная с рисом и соусом карри. В автомате выбирайте Mild. Есть и Spicy, так что можно взять два одинаковых блюда с разной остротой.",
+    "hours": "Завтрак с 08:00, обед 10:30–15:00. При вечернем катании еду готовят до 20:00, в остальные дни до 16:00.",
+    "tip": "Альтернатива за ¥2 600 — карри с хрустящей курицей дзанги. Смотрите и вечернее меню, состав блюд меняется.",
+    "photo": "https://www.grand-hirafu.jp/datas/cache/images/2026/10/24/1500x_ea1e9d427fb5664c32c517a73e421e58_cc370f53e83de2baf33b61c5ed1a2b78972b61f6.jpg",
+    "alt": "Стейк и чесночный рис в Powderhood",
+    "sources": {
+      "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/powderhood/",
+      "Меню": "https://www.grand-hirafu.jp/datas/cache/images/2026/11/18/1500x_ea1e9d427fb5664c32c517a73e421e58_860f766b848ff93205fa57e8790a4137d1ae5800.jpg"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "san",
+    "name": "sanshoku",
+    "point": [
+      42.864167,
+      140.701393
+    ],
+    "area": "base",
+    "access": "Mountain Center · 2-й этаж у King Gondola",
+    "kind": "snack",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Два онигири с курицей",
+    "price": 1600,
+    "full": 2,
+    "why": "Рисовые треугольники с жареной курицей и майонезом по ¥800. Удобно взять один перед первым подъёмом или пару на завтрак. Есть и лосось за ¥850.",
+    "hours": "Онигири 08:00–10:30. Обед 11:00–15:00, затем закуски до 19:00, без вечернего катания до 17:00.",
+    "tip": "В обед здесь уже другой выбор. За ¥2 900 можно взять тарелку с жареной курицей или пиццу терияки.",
+    "photo": "https://www.grand-hirafu.jp/datas/cache/images/2026/10/24/1500x_ea1e9d427fb5664c32c517a73e421e58_c15a808b2c9630305641e9899ac9c289080391cf.jpg",
+    "alt": "Онигири с курицей дзанги",
+    "sources": {
+      "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/sanshoku/",
+      "Завтрак": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/08/1500x_ea1e9d427fb5664c32c517a73e421e58_fc84bb30d01dbb8c31258840a52328527719b9dd.jpg",
+      "Обед": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/08/1500x_ea1e9d427fb5664c32c517a73e421e58_aa5d50945c4f764aa0012835dc3db95e3b47b443.jpg"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "taj",
+    "name": "Taj Express № 1",
+    "point": [
+      42.859292,
+      140.705463
+    ],
+    "area": "town",
+    "access": "Хирафу · фудтраки у Seicomart",
+    "kind": "snack",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Мягкое куриное карри с рисом",
+    "price": 1900,
+    "full": 3,
+    "why": "У фудтрака берите Chicken Curry за ¥1 400 и рис с куркумой за ¥500. Курица кусочками, в меню соус обозначен как mild.",
+    "hours": "11:00–22:00. Еда навынос.",
+    "tip": "Вместо риса можно взять горячий наан за ¥600. Посадочных мест на улице мало, в снегопад лучше заранее решить, куда пойдёте с едой.",
+    "photo": "https://cdn.sanity.io/images/fyrboju4/production/0325344c0ae5fd5e59f5c92f0333a6860a1bce14-2400x1600.png?w=640&fit=max&auto=format&q=75&bg=FDF6EC",
+    "alt": "Chicken Curry из меню Taj Express",
+    "sources": {
+      "Меню": "https://www.tajmahalgroup.com/menu/taj-express-food-truck-no1/",
+      "Адрес и часы": "https://www.tajmahalgroup.com/en/locations/",
+      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "seico",
+    "name": "Seicomart Hirafu",
+    "point": [
+      42.859133,
+      140.704951
+    ],
+    "area": "town",
+    "access": "Хирафу · у перекрёстка с Route 343",
+    "kind": "snack",
+    "meals": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Кацудон из Hot Chef",
+    "price": 662,
+    "full": 3,
+    "why": "Ищите у горячей витрины надпись カツ丼. В коробке рис, свинина в панировке, яйцо и соус. Практичный ужин навынос, если в ресторанах нет столиков.",
+    "hours": "Зимние часы магазина с 12 декабря — 06:30–00:00. Горячая еда бывает не весь день.",
+    "tip": "Цена сети для Хоккайдо с налогом, в части магазинов около ¥723. На месте проверьте ценник и наличие свежей партии.",
+    "photo": "https://www.seicomart.co.jp/images/instore/hc/hc_1.jpg",
+    "alt": "Кацудон Hot Chef из каталога Seicomart",
+    "sources": {
+      "Магазин": "https://store.seicomart.co.jp/detail.php?nbr=21821",
+      "Цены Hot Chef": "https://www.seicomart.co.jp/instore/hotchef.html",
+      "Обзор филиала": "https://hokkaidodecoded.com/seicomart-niseko-hirafu/"
+    },
+    "estimate": "network",
+    "pick": true
+  },
+  {
+    "id": "afu",
+    "name": "AFURI",
+    "point": [
+      42.861176,
+      140.707055
+    ],
+    "area": "town",
+    "access": "Хирафу · Setsu Niseko",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Кацудон со свининой из Русуцу",
+    "price": 3080,
+    "full": 3,
+    "why": "В раменной есть и полноценный кацудон. Под панировкой свинина из Русуцу, к ней рис, яйцо и сладковатый соус на даси.",
+    "hours": "09:00–22:30, заказы до 22:00. Оплата только кредитной картой.",
+    "tip": "Второй вариант — фирменный Yuzu Shio за ¥2 750. В курином бульоне тонкая лапша, свинина, яйцо и цитрусовая цедра. Оба ценника с налогом.",
+    "photo": "https://afuri.com/wp/wp-content/uploads/2023/05/L1000157-e1685240982425.jpg",
+    "alt": "Интерьер AFURI в Setsu Niseko",
+    "sources": {
+      "AFURI": "https://setsuniseko.com/en/dining/afuri/",
+      "Меню 2026/27": "https://setsuniseko.com/wp-content/uploads/2026-2027-AFURI-Food-Menu.pdf",
+      "Фото AFURI": "https://afuri.com/wp/press/640"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "kumo",
+    "name": "Kumo",
+    "point": [
+      42.862899,
+      140.698209
+    ],
+    "area": "base",
+    "access": "Хирафу · рядом с Welcome Center",
+    "kind": "meal",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Курица нанбан с рисом",
+    "price": 3000,
+    "full": 3,
+    "why": "Жареная курица под соусом тартар, рис и мисо-суп. Удобный обед в тепле рядом с подъёмниками, особенно если один из вас уже снял ботинки.",
+    "hours": "Обед с 11:30 до 15:00, заказы до 14:30. Без предварительной брони.",
+    "tip": "Можно взять бутадон со свиной грудинкой и яйцом онсэн за ¥3 300 или стейк из тофу с овощами и киноа за ¥2 400. Налоги и обслуживание включены.",
+    "photo": "https://dmugsrhxjp73d.cloudfront.net/restaurant/_480x369_crop_center-center_60_line/89447/Kumo_011225_Kumo-Lunch-Menu-Photography_DSC04124.jpg",
+    "alt": "Обед в Kumo",
+    "sources": {
+      "Kumo": "https://www.kumoniseko.com/menu/lunch",
+      "Обеденное меню": "https://dmugsrhxjp73d.cloudfront.net/documents/261124_KR_LunchFoodB4-2-compressed.pdf"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "nest",
+    "name": "NEST813",
+    "point": [
+      42.867762,
+      140.680149
+    ],
+    "area": "hill",
+    "access": "Grand Hirafu · верх Ace Gondola, 2-й этаж",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Сэндвич с яйцом",
+    "price": 1400,
+    "full": 1,
+    "why": "На верхней станции можно сделать короткую паузу с выпечкой и кофе. В ясную погоду из окон виден вулкан Ётэй. Цена указана за обеденный сэндвич без напитка.",
+    "hours": "Завтрак 09:00–11:00, обед 11:00–16:00. Вне вечернего катания заказы до 15:00.",
+    "tip": "Для плотного обеда есть тонкацу с соусом болоньезе за ¥3 300. Рядом, в отдельном здании, находится Ace Hill с раменом.",
+    "photo": "https://www.grand-hirafu.jp/datas/cache/images/2026/10/26/1500x_ea1e9d427fb5664c32c517a73e421e58_49cfe6bbf1b293ef301c2d3e7d349a04e6e67127.jpg",
+    "alt": "Сэндвичи NEST813",
+    "sources": {
+      "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/nest813/",
+      "Обеденное меню": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/21/1500x_ea1e9d427fb5664c32c517a73e421e58_c38b2e975e8b1153b7309b92b7af0b4951417444.jpg"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "ace",
+    "name": "Ace Hill",
+    "point": [
+      42.868328,
+      140.680111
+    ],
+    "area": "hill",
+    "access": "Grand Hirafu · рядом с верхом Ace Gondola",
+    "kind": "noodles",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Рамен с тонкацу",
+    "price": 3000,
+    "full": 3,
+    "why": "Вместо обычных ломтиков свинины поверх лапши кладут целую отбивную. Есть три варианта бульона. Для мягкого вкуса выбирайте Soy Sauce, для острого — Spicy Miso.",
+    "hours": "10:00–15:30, заказы до 15:00. С 12 декабря по 14 марта.",
+    "tip": "Заказ через автомат. Классический рамен с соевым соусом без отбивной стоит ¥2 600. Для разнообразия можно разделить пять гёдза за ¥1 250.",
+    "photo": "https://www.grand-hirafu.jp/datas/cache/images/2026/10/27/1500x_ea1e9d427fb5664c32c517a73e421e58_4847484319317ff49eb750089d77b1531754bcb3.jpg",
+    "alt": "Рамен с тонкацу в Ace Hill",
+    "sources": {
+      "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/ace-hill/",
+      "Меню": "https://www.grand-hirafu.jp/datas/cache/images/2026/12/11/1500x_ea1e9d427fb5664c32c517a73e421e58_1113f5312205e3d6a755091c99c81e3567998a9d.png"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "green",
+    "name": "Green Farm Cafe",
+    "point": [
+      42.860125,
+      140.705969
+    ],
+    "area": "town",
+    "access": "Хирафу · рядом с перекрёстком Route 343",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Большой завтрак",
+    "price": 2400,
+    "full": 3,
+    "why": "Два яйца, тост на закваске, бекон и свиная колбаска. Гарнир здесь тоже основательный — картофельное гнездо из местного картофеля, шпинат и капуста.",
+    "hours": "Бранч ежедневно 07:30–15:00, обед с 11:00 до 15:00.",
+    "tip": "Если идёте вдвоём и хочется разного, в те же часы есть банановые панкейки за ¥1 950. После 11:00 добавляется чизбургер с вагю и фри за ¥2 600.",
+    "photo": "https://static.wixstatic.com/media/d53439_db4905450e3a45c6b45d855228a6cfc4~mv2.jpeg/v1/fill/w_684,h_456,al_c,q_80,usm_0.66_1.00_0.01,enc_auto/d53439_db4905450e3a45c6b45d855228a6cfc4~mv2.jpeg",
+    "alt": "Завтрак с яйцами в Green Farm Cafe",
+    "sources": {
+      "Меню Green Farm": "https://www.greenfarmcafe.com/menu-1",
+      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
+    },
+    "estimate": "",
+    "pick": true
+  },
+  {
+    "id": "soup",
+    "name": "Tsubara Tsubara",
+    "point": [
+      42.864258,
+      140.712778
+    ],
+    "area": "town",
+    "access": "Идзумикё · восточнее центра Хирафу",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Суп-карри с фрикадельками",
+    "price": 2400,
+    "full": 2,
+    "why": "Хоккайдский суп-карри на даси с крупными кусками овощей и рисом отдельно. Куриные фрикадельки удобнее есть, чем вариант с ножкой на кости.",
+    "hours": "Ориентир по Ki Niseko — 11:30–15:00 и 18:00–21:00. Зимой выходные во вторую и четвёртую среду месяца.",
+    "tip": "Цена из обеденного меню. Можно выбрать остроту отдельно для каждого. Если не любите жгучее, попросите самый мягкий вариант. Вечером меню отличается.",
+    "photo": "https://niseko-soupcurry.com/img/wahuu.jpg",
+    "alt": "Суп-карри с куриными фрикадельками",
+    "sources": {
+      "Меню ресторана": "https://niseko-soupcurry.com/",
+      "Выбор остроты": "https://hokkaido-enjoy32.blog/tsubara-tsubara-soup-curry-niseko-en/",
+      "Ki Niseko": "https://www.kiniseko.com/ja/concierge/in-house-services/restaurants/tsubara-tsubara"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "cube",
+    "name": "Cafe Cubanos",
+    "point": [
+      42.859416,
+      140.70582
+    ],
+    "area": "town",
+    "access": "Хирафу · угол Route 343 и Momiji-zaka",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Сэндвич The Cubanos",
+    "price": 2200,
+    "full": 2,
+    "why": "Горячий прессованный сэндвич с томлёной свининой, ветчиной, сыром и маринованными огурцами. В соусе есть горчица. Удобно забрать с собой к автобусу.",
+    "hours": "07:00–20:00, с 10 декабря по 10 апреля. Сэндвичи весь день.",
+    "tip": "Тост с ветчиной и сыром стоит ¥1 250. На сайте всё ещё размещено меню 2024 года, итоговую цену проверьте у стойки.",
+    "photo": "https://cafecubanos.jp/wp-content/uploads/2024/10/1-2-980x980.png",
+    "alt": "Cafe Cubanos",
+    "sources": {
+      "Кафе": "https://cafecubanos.jp/",
+      "Меню Niseko": "https://cafecubanos.jp/wp-content/uploads/2024/12/20241220-Niseko-A3_EngJpn.pdf",
+      "Setsu Niseko": "https://setsuniseko.com/en/blog/top-ten-lunch-options-niseko/"
+    },
+    "estimate": "old",
+    "pick": false
+  },
+  {
+    "id": "war",
+    "name": "Izakaya WA-R 2",
+    "point": [
+      42.864725,
+      140.711661
+    ],
+    "area": "town",
+    "access": "Идзумикё · Hirafu 5-jō, 4-4-11",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Обед с тонкацу из корейки",
+    "price": 3600,
+    "full": 3,
+    "why": "Здесь специализируются на свинине Русуцу и угре. Днём удобнее заказать набор с тонкацу. Если хочется сравнить отрубы, есть сет с корейкой и филе за ¥4 200.",
+    "hours": "11:30–14:30 и 17:30–22:30. Последний заказ еды в 14:00 и 21:30. Зимой ежедневно.",
+    "tip": "Цены до налога. Вечером корейку подают отдельно за ¥3 200. Проверьте номер 2 в брони, первый WA-R находится в другой части Хирафу.",
+    "photo": "https://www.rniseko.com/images/press/wa-r2_tonkatsu.jpg",
+    "alt": "Набор с тонкацу в WA-R 2",
+    "sources": {
+      "Меню и часы": "https://www.rniseko.com/news-wa-r2",
+      "Бронирование": "https://www.tablecheck.com/ja/shops/izakayawa-r2/reserve"
+    },
+    "estimate": "tax",
+    "pick": false
+  },
+  {
+    "id": "mmi",
+    "name": "Méli Mélo",
+    "point": [
+      42.861655,
+      140.707648
+    ],
+    "area": "town",
+    "access": "Хирафу · Setsu Niseko, Yuki No Koe",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Пицца «Маргарита»",
+    "price": 2600,
+    "full": 2,
+    "why": "Итальянская пауза после нескольких дней японской кухни. В обед можно поставить на двоих пиццу и заказать ещё одно горячее, например спагетти с моллюсками за ¥2 400.",
+    "hours": "Обед с 12:00, последний заказ в 14:30. Зимой на ужин с 17:00 нужна бронь.",
+    "tip": "Дневные цены включают налог. Более плотный вариант — мягкое карри с говядиной вагю и рисом за ¥3 200. На праздники проверьте отдельные меню.",
+    "photo": "https://cdn.prod.website-files.com/682fb84de237296e1a6d6b77/682fb84de237296e1a6d6df6_meli-melo-Yuki-No-Koe-.jpeg",
+    "alt": "Зал Méli Mélo",
+    "sources": {
+      "Фото Niseko Tourism": "https://www.nisekotourism.com/listing/meli-melo--yuki-no-koe",
+      "Ресторан": "https://setsuniseko.com/en/dining/meli-melo/",
+      "Обеденное меню": "https://setsuniseko.com/wp-content/uploads/melimelo_2026冬_Lunch-Menu_20261119.pdf",
+      "Ужин": "https://setsuniseko.com/wp-content/uploads/melimelo_2026冬_Dinner-Menu_LO-20時半_20261123.pdf"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "edge",
+    "name": "Hanazono EDGE",
+    "point": [
+      42.891729,
+      140.699649
+    ],
+    "area": "other",
+    "access": "Hanazono · у нижней станции Hanazono #1",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Тонкацу с рисом и мисо-супом",
+    "price": 2800,
+    "full": 3,
+    "why": "Свиная отбивная, капуста, рис и мисо-суп. В зале два этажа и 600 мест, можно заходить в горнолыжных ботинках. Удобная точка встречи после разных спусков.",
+    "hours": "Ресторан с 10:00, вечернее меню с 15:30. Закрытие в 20:30, без вечернего катания в 16:00. Заказ за полчаса до закрытия.",
+    "tip": "За те же ¥2 800 в обед есть кацу-карри. Если хочется разделить закуску, пять гёдза обойдутся в ¥1 500.",
+    "photo": "https://cdn.hanazononiseko.com/uploads/integral/image/file/1201/edge_image.jpg",
+    "alt": "Здание Hanazono EDGE у склона",
+    "sources": {
+      "Hanazono": "https://hanazononiseko.com/en/winter/resort/restaurants",
+      "Меню 2026/27": "https://hanazononiseko.com/en/winter/resort/restaurants/hanazono-edge-menu#lunch"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "look",
+    "name": "The Lookout Café",
+    "point": [
+      42.8619,
+      140.666286
+    ],
+    "area": "other",
+    "access": "Niseko Village · верхняя часть склона",
+    "kind": "meal",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Кацу-карри Premium",
+    "price": 3000,
+    "full": 3,
+    "why": "Горячий рис, свиная отбивная, японское карри и соленья. Удобно остановиться на стороне Niseko Village до длинного спуска к отелям.",
+    "hours": "10:30–15:00, заказы до 14:30. С 15 декабря по 31 марта.",
+    "tip": "Вместо карри можно взять рамен с кукурузой и сливочным маслом за ¥2 300 или панини с тремя сырами за ¥2 400.",
+    "photo": "https://nisekovillage.hiltonjapan.co.jp/img/restaurants/up_img/option/lookout-gallery_20160715172901.jpg",
+    "alt": "Фото из галереи The Lookout Café",
+    "sources": {
+      "Niseko Village": "https://niseko-dining.com/restaurants/lookout-cafe?lang=en",
+      "Меню Hilton": "https://nisekovillage.hiltonjapan.co.jp/pdf/restaurants/menu/lookout-20260901152945.pdf",
+      "Галерея": "https://nisekovillage.hiltonjapan.co.jp/restaurants/lookout/gallery"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "rest",
+    "name": "Annupuri Rest House",
+    "point": [
+      42.848524,
+      140.646058
+    ],
+    "area": "other",
+    "access": "Annupuri · у подножия, под треугольной вывеской",
+    "kind": "meal",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Рис с говядиной и луком",
+    "price": 1650,
+    "full": 2,
+    "why": "В столовой у склона стоит искать Beef Bowl with Calbi Beef. Альтернатива — карри со свиной отбивной за ¥2 100. В бесплатной зоне отдыха можно есть своё бэнто.",
+    "hours": "Зал с 08:30, кафе 10:00–15:00. Рис, рамен и карри 11:00–14:30. С 12 декабря по 22 марта.",
+    "tip": "Иногда весь зал отдают школьным группам. Запасной вариант поблизости — Nook на втором этаже Center House.",
+    "photo": "https://annupuri.info/restaurant/img/restaurant-02_02.jpg",
+    "alt": "Стойки заказа в Annupuri Rest House",
+    "sources": {
+      "Annupuri": "https://annupuri.info/restaurant/",
+      "Меню 2026/27": "https://annupuri.info/restaurant/pdf/resthouse_menu2627.pdf"
+    },
+    "estimate": "",
+    "pick": false
+  },
+  {
+    "id": "nook",
+    "name": "Nook Annupuri",
+    "point": [
+      42.84908,
+      140.645217
+    ],
+    "area": "other",
+    "access": "Annupuri · Center House, 2-й этаж",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Карри с курицей",
+    "price": 1750,
+    "full": 2,
+    "why": "Куриное карри с рисом у самого склона. Удобно для компании, где один хочет простой обед, а второй — морепродукты. Например, рамен с камчатским крабом стоит ¥4 800.",
+    "hours": "Обед 11:00–16:00, заказы до 15:00. Вечером отдельный гриль 17:00–20:00, заказы до 19:00.",
+    "tip": "Ресторан на втором этаже. Для вечернего гриля проверьте сезонные даты и свободные места заранее.",
+    "photo": "https://annupuri.info/restaurant/img/restaurant-01_02.webp",
+    "alt": "Обеденный зал Nook Annupuri",
+    "sources": {
+      "Annupuri": "https://annupuri.info/restaurant/",
+      "Обед": "https://annupuri.info/restaurant/pdf/nook_menu2627.pdf",
+      "Гриль": "https://annupuri.info/restaurant/pdf/yakiniku_menu2627.pdf"
+    },
+    "estimate": "",
+    "pick": false
+  }
+]
