@@ -150,6 +150,7 @@ def check_niseko() -> None:
     directory = SITE / "niseko-food"
     places = json.loads((directory / "places.json").read_text(encoding="utf-8"))
     assert places and len({p["id"] for p in places}) == len(places), "Duplicate Niseko ID"
+    assert "tozanken" in {p["id"] for p in places}, "Missing Niseko distance origin"
     for p in places:
         assert re.fullmatch(r"[a-z0-9-]+", p["id"]), p["id"]
         lat, lon = p["point"]
@@ -157,11 +158,21 @@ def check_niseko() -> None:
         assert p["area"] in {"hill", "base", "town", "other"}, p["id"]
         assert p["kind"] in {"meal", "cafe", "snack", "noodles"}, p["id"]
         assert p["meals"] and set(p["meals"]) <= {"breakfast", "lunch", "dinner"}, p["id"]
-        assert p["price"] > 0 and p["full"] in (1, 2, 3), p["id"]
-        assert p["estimate"] in {"", "old", "tax", "network"}, p["id"]
+        assert p["full"] in (1, 2, 3), p["id"]
+        assert p["price"] is None or isinstance(p["price"], int) and p["price"] > 0, p["id"]
+        assert p["estimate"] in {"", "old", "tax", "network", "service", "budget", "range"}, p["id"]
+        menu = p["menu"]
+        assert date.fromisoformat(menu["asOf"]).isoformat() == menu["asOf"], p["id"]
+        assert menu["source"] in p["sources"] and len(menu["items"]) >= 2, p["id"]
+        assert isinstance(menu["note"], str), p["id"]
+        for dish, cost in menu["items"]:
+            assert dish.strip() and (cost is None or isinstance(cost, int) and cost > 0), p["id"]
         assert all(p[k].strip() for k in ("name", "dish", "why", "hours", "access", "tip", "alt")), p["id"]
         assert p["sources"], p["id"]
-        for link in [p["photo"], *p["sources"].values()]:
+        links = [p["photo"], *p["sources"].values()]
+        if "archive" in menu:
+            links.append(menu["archive"])
+        for link in links:
             url = urlsplit(link)
             assert url.scheme == "https" and url.hostname, p["id"]
     geometry = json.loads((directory / "map.json").read_text(encoding="utf-8"))

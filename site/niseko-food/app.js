@@ -5,21 +5,36 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const mobile = matchMedia('(max-width: 800px)');
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-const price = p => (['old','network'].includes(p.estimate) ? '≈ ' : '') + '¥' + p.price.toLocaleString('ru-RU') + (p.estimate==='tax' ? ' + налог' : '');
+const yen = n => '¥'+n.toLocaleString('ru-RU');
+const price = p => {
+  if (p.price===null) return 'Цена не указана';
+  const amount=yen(p.price);
+  switch (p.estimate) {
+    case 'tax': return amount+' + налог';
+    case 'service': return amount+' + сервис';
+    case 'budget': return 'Бюджет от '+amount+' / чел.';
+    case 'range': return 'Блюда от '+amount;
+    case 'old': case 'network': return '≈ '+amount;
+    default: return amount;
+  }
+};
+const orderPrice = p => ['budget','range'].includes(p.estimate) ? Infinity : p.price ?? Infinity;
+const dateLabel = menu => menu.asOf.split('-').reverse().join('.');
 const stats = p => `<span class="stats"><span class="price">${price(p)}</span>
   <span class="satiety" title="Оценка сытности по составу блюда">${[1,2,3].map(n=>`<i class="${p.full>=n?'on':''}"></i>`).join('')}
   ${['','Перекус','Умеренно','Сытно'][p.full]}</span></span>`;
 const picture = (p,large=false) => `<span class="picture">${icon(p.kind)}
   <img src="${p.photo}" alt="${large?p.alt:''}" loading="${large?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">
   ${large?'<small>'+p.alt+' ↗</small>':''}</span>`;
-const count = n => n+' '+(n===1?'место':n>=2 && n<=4?'места':'мест');
-const normalize = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/ё/g,'е').trim();
+const plurals = new Intl.PluralRules('ru');
+const count = n => n+' '+({one:'место',few:'места',many:'мест'}[plurals.select(n)] || 'мест');
+const normalize = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const fields = ['price','time','full','picks'];
 const state = new URLSearchParams(location.search);
 const presets = {
-  all: [[42.843,140.644],[42.894,140.715]],
+  all: [[42.843,140.644],[42.894,140.724]],
   hirafu: [[42.8566,140.6588],[42.8755,140.713]],
-  town: [[42.8582,140.6975],[42.8647,140.713]]
+  town: [[42.8554,140.6975],[42.8648,140.714]]
 };
 let places, visible, selected, preset, map, draw, group, lastView;
 let markerFor = new Map();
@@ -54,6 +69,17 @@ function pinsAt(zoom,center) {
   }), zoom, size);
 }
 function reveal(items) {
+  if (map.getZoom()>=map.getMaxZoom() || items.every(i=>L.latLng(i.place.point).equals(items[0].place.point))) {
+    const dialog=$('#cluster');
+    $('#nearby').innerHTML=items.map(({place:p})=>venue(p)).join('');
+    for (const btn of $$('#nearby .venue')) btn.onclick=()=>{
+      dialog.close();
+      openPlace(places.find(p=>p.id===btn.dataset.id),true);
+    };
+    dialog.showModal();
+    dialog.scrollTop=0;
+    return;
+  }
   const center=L.latLngBounds(items.map(i => i.place.point)).getCenter();
   // Expand to individual places in one tap if they still fit the viewport together.
   let z=map.getZoom();
@@ -94,7 +120,7 @@ function redraw() {
     }).addTo(group);
     const el=marker.getElement();
     el.dataset.place=p.id;
-    el.setAttribute('aria-label',multi?'Приблизить группу из '+count(items.length)+' — '+title:p.name+' · '+price(p));
+    el.setAttribute('aria-label',multi?'Выбрать место · '+count(items.length)+' — '+title:p.name+' · '+price(p));
     el.addEventListener('keydown',e=>{
       if (e.key===' ') { e.preventDefault(); marker.fire('click'); }
     });
@@ -111,6 +137,18 @@ function focusPlace(p) {
   while (z<map.getMaxZoom() && pinsAt(z,p.point).some(g=>g.items.length>1 && g.items.some(i=>i.place===p))) z+=.5;
   setActiveView('');
   map.setView(p.point,Math.min(map.getMaxZoom(),z),{animate:false});
+}
+function showMenu(p) {
+  const {menu}=p;
+  const q=normalize($('#query').value);
+  $('#menu-title').textContent=p.name;
+  $('#dishes').innerHTML=`<div class="muted">Выборка из меню · снимок <time datetime="${menu.asOf}">${dateLabel(menu)}</time></div>
+    ${menu.note?`<p>${menu.note}</p>`:''}
+    <ul>${menu.items.map(([dish,cost])=>`<li class="${q && normalize(dish).includes(q)?'match':''}">
+      <span>${dish}</span><b>${cost===null?'':yen(cost)}</b></li>`).join('')}</ul>
+    <a target="_blank" rel="noopener" href="${p.sources[menu.source]}">${menu.source} ↗</a>`;
+  $('#menu').showModal();
+  $('#menu').scrollTop=0;
 }
 function openPlace(p,fromList) {
   if (document.body.classList.contains('expanded')) toggleMap();
@@ -129,6 +167,7 @@ function openPlace(p,fromList) {
     <a target="_blank" rel="noopener" href="${p.photo}">${picture(p,true)}</a>
     <h2>${p.name}</h2><div class="muted">${p.access}</div>
     <h3>${p.dish}</h3>${stats(p)}
+    <button class="show-menu" aria-haspopup="dialog"><strong>Меню</strong><span>Снимок ${dateLabel(p.menu)}</span><span aria-hidden="true">→</span></button>
     <p>${p.why}</p>
     <div class="hours">${icon('clock')} <span>${p.hours}</span></div>
     <p>${p.tip}</p>
@@ -136,6 +175,7 @@ function openPlace(p,fromList) {
     <h3>Источники</h3>
     <div class="refs">${Object.entries(p.sources).map(([label,href])=>`<a href="${href}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}</div>`;
   $('.back').onclick=closePlace;
+  $('.show-menu').onclick=()=>showMenu(p);
   $('.share').onclick=async e=>{
     const button=e.currentTarget;
     try {
@@ -176,27 +216,38 @@ function closePlace() {
   else $('#list').scrollTop=scroll;
   $('#list [data-id="'+id+'"]')?.focus({preventScroll:true});
 }
+function venue(p,q='',near=false) {
+  const hit=q && !normalize(p.dish).includes(q) && p.menu.items.find(([item])=>normalize(item).includes(q));
+  const distance=near ? Math.round(p.distance)+' м · ' : '';
+  return `<button class="venue" data-id="${p.id}">${picture(p)}
+    <span class="copy"><b>${p.name}</b><small>${distance}${p.access}</small>
+    <span class="dish">${p.dish}</span>
+    ${hit?`<small class="match">В меню · ${hit[0]}${hit[1]?' · '+yen(hit[1]):''}</small>`:''}
+    ${stats(p)}</span></button>`;
+}
 function render(fit=false) {
   const q=normalize($('#query').value);
   const val=k=>state.get(k);
   const area=val('area')||'';
+  const near=area==='near';
+  $('#radius').hidden=!near;
   visible=places.filter(p=>
-    (!area || p.area===area) &&
+    (near ? p.distance<=350 : !area || p.area===area) &&
     (!val('picks') || p.pick) &&
     (!val('full') || p.full===Number(val('full'))) &&
     (!val('time') || p.meals.includes(val('time'))) &&
-    (!val('price') || p.price<=Number(val('price'))) &&
-    (!q || normalize([p.name,p.access,p.dish,p.why,p.tip].join(' ')).includes(q)));
-  if (val('sort')==='price') visible.sort((a,b)=>a.price-b.price);
-  if (val('sort')==='full') visible.sort((a,b)=>b.full-a.full || a.price-b.price);
+    (!val('price') || orderPrice(p)<=Number(val('price'))) &&
+    (!q || p.search.includes(q)));
+  if (near) visible.sort((a,b)=>a.distance-b.distance);
+  if (val('sort')==='price') visible.sort((a,b)=>orderPrice(a)-orderPrice(b));
+  if (val('sort')==='full') visible.sort((a,b)=>b.full-a.full || orderPrice(a)-orderPrice(b));
+  $('#sort').options[0].textContent=near?'Сначала ближе':'По подборке';
   for (const b of $$('#areas button')) b.setAttribute('aria-pressed',String(b.value===area));
   const filtered=fields.some(val);
   $('#filter').classList.toggle('active',filtered);
   $('#reset').hidden=!(filtered || q || area);
   $('#count').textContent=count(visible.length);
-  $('#list').innerHTML=visible.map(p=>`<button class="venue" data-id="${p.id}">${picture(p)}
-    <span class="copy"><b>${p.name}</b><small>${p.access}</small>
-    <span class="dish">${p.dish}</span>${stats(p)}</span></button>`).join('') ||
+  $('#list').innerHTML=visible.map(p=>venue(p,q,near)).join('') ||
     '<p>По этим условиям мест нет. Попробуйте убрать один из фильтров.</p>';
   $('#list').scrollTop=0;
   for (const btn of $$('.venue')) {
@@ -206,10 +257,9 @@ function render(fit=false) {
     btn.onmouseleave=()=>markerFor.get(id)?.classList.remove('lit');
   }
   if (fit && visible.length) {
-    if (area==='town') setView('town');
-    else if (area==='hill' || area==='base' || q || filtered) {
+    if (area || q || filtered) {
       setActiveView('');
-      map.fitBounds(visible.map(p=>p.point),{padding:[65,78],maxZoom:16,animate:false});
+      map.fitBounds(visible.map(p=>p.point),{paddingTopLeft:[32,72],paddingBottomRight:[64,66],maxZoom:17,animate:false});
     } else setView('all');
   }
   redraw();
@@ -256,7 +306,8 @@ function controls() {
   $('#minus').onclick=()=>map.zoomOut();
   $('#loc').onclick=locate;
   $('#about').onclick=()=>$('#guide').showModal();
-  $('#guide button').onclick=()=>$('#guide').close();
+  for (const dialog of $$('#guide,#menu,#cluster')) dialog.querySelector('button').onclick=()=>dialog.close();
+  $('#cluster').onclose=()=>$('#nearby').replaceChildren();
   for (const b of $$('#areas button')) b.onclick=()=>{state.set('area',b.value);render(true);};
   $('#query').oninput=e=>{state.set('q',e.target.value);render(true);};
   $('#sort').onchange=e=>{state.set('sort',e.target.value);render();};
@@ -296,17 +347,19 @@ async function start() {
     }
   },true);
   const json=async path=>{
-    const r=await fetch('./'+path+'.json?v=1');
+    const r=await fetch('./'+path+'.json?v='+(path==='places'?2:1));
     if (!r.ok) throw new Error(path+' '+r.status);
     return r.json();
   };
   const [catalog,geometry]=await Promise.all([json('places'),json('map')]);
-  places=catalog;
+  const origin=L.latLng(catalog.find(p=>p.id==='tozanken').point);
+  places=catalog.map(p=>({...p,distance:origin.distanceTo(p.point),
+    search:normalize([p.name,p.access,p.dish,p.why,p.tip,...p.menu.items.map(([dish])=>dish)].join(' '))}));
   visible=places;
   map=L.map('map',{
     minZoom:12,maxZoom:18,zoomSnap:.25,zoomDelta:.75,
     zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,
-    maxBounds:L.latLngBounds([[42.836,140.634],[42.903,140.724]]),maxBoundsViscosity:1
+    maxBounds:L.latLngBounds([[42.836,140.634],[42.903,140.733]]),maxBoundsViscosity:1
   });
   group=L.layerGroup().addTo(map);
   setView('hirafu');

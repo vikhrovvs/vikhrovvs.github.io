@@ -29,7 +29,7 @@ The cake page bundles [SuperSplat Viewer 1.44.0](https://github.com/playcanvas/s
 - [Leaflet 1.9.4](https://leafletjs.com/) использует [лицензию BSD-2-Clause](site/wren-japan/vendor/LICENSE.txt).
 - [Данные схемы](site/niseko-food/map.json) © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), доступны по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Из снимка от 22.12.2026 выбраны линии трасс, подъёмников, водотоков, улиц и контуры зданий. Координаты округлены, классы объединены, подписи сокращены и уточнены по [Niseko United](https://www.niseko.ne.jp/en/niseko-lift-status/).
 - [Рельеф](site/niseko-food/relief.webp) рассчитан по данным высот DEM10B [地理院タイル · 国土地理院](https://maps.gsi.go.jp/development/ichiran.html) с собственным затенением и горизонталями. [Условия использования GSI](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html).
-- Фотографии загружаются напрямую с внешних сайтов. Ссылки на снимки, сайты заведений и публикации перечислены в [каталоге](site/niseko-food/places.json) и в карточках.
+- Фотографии загружаются напрямую с внешних сайтов. Ссылки на снимки, сайты заведений и публикации перечислены в [каталоге](site/niseko-food/places.json) и в карточках. Для подбора блюд и проверки филиалов использованы меню ресторанов, [Experience Niseko EATS 2026/27](https://www.experienceniseko.com/magazine/eats-2026-27-2), [Powderlife](https://www.powderlife.com/niseko-japan/restaurant-bar-guide/) и другие местные справочники. В карточках приведена выборка названий и цен на русском языке.
 
 ## Shirakawa-go
 
