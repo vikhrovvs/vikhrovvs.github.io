@@ -155,9 +155,23 @@ def check_niseko() -> None:
         assert re.fullmatch(r"[a-z0-9-]+", p["id"]), p["id"]
         lat, lon = p["point"]
         assert 42.836 < lat < 42.903 and 140.634 < lon < 140.724, p["id"]
-        assert p["area"] in {"hill", "base", "town", "other"}, p["id"]
+        assert p["area"] in {"hill", "base", "town"}, p["id"]
+        assert p["sector"] in {"hirafu", "village", "annupuri", "hanazono"}, p["id"]
+        assert isinstance(p["ski"], bool) and p["approach"].strip(), p["id"]
+        assert p["area"] != "hill" or p["ski"], p["id"]
         assert p["kind"] in {"meal", "cafe", "snack", "noodles"}, p["id"]
         assert p["meals"] and set(p["meals"]) <= {"breakfast", "lunch", "dinner"}, p["id"]
+        assert isinstance(p["schedule"], list), p["id"]
+        for slot in p["schedule"]:
+            assert slot["meal"] in p["meals"], p["id"]
+            start, end = slot["start"], slot["end"]
+            assert all(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d|24:00", t) for t in (start, end)), p["id"]
+            assert start < end, p["id"]
+            first, last = slot["from"], slot["until"]
+            assert all(date.fromisoformat(d).isoformat() == d for d in (first, last)), p["id"]
+            assert first <= last and set(slot.get("off", [])) <= set(range(7)), p["id"]
+            for d in slot.get("skip", []):
+                assert date.fromisoformat(d).isoformat() == d and first <= d <= last, p["id"]
         assert p["full"] in (1, 2, 3), p["id"]
         assert p["price"] is None or isinstance(p["price"], int) and p["price"] > 0, p["id"]
         assert p["estimate"] in {"", "old", "tax", "network", "service", "budget", "range"}, p["id"]
@@ -194,6 +208,8 @@ def check_niseko() -> None:
     geometry = json.loads((directory / "map.json").read_text(encoding="utf-8"))
     assert all(geometry[k] for k in ("pistes", "lifts", "streets", "streams", "buildings"))
     assert {"Ace Gondola", "King Gondola"} <= {name for name, *_ in geometry["lifts"]}
+    lift_names = {name for name, *_ in geometry["lifts"]}
+    assert all(p["station"] in lift_names for p in places if p["area"] == "hill")
     assert (directory / "relief.webp").is_file()
     print(f"OK: Niseko has {len(places)} places, {len(geometry['lifts'])} lifts")
 

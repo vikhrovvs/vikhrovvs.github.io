@@ -1,5 +1,6 @@
 import {layoutPins, PIN, CLUSTER} from '../budapest-food/pins.js?v=1';
 import {slopes} from './slopes.js?v=1';
+import {alternatives,japanTime,matchesArea,matchesBooking,matchesMeal,service} from './dining.js?v=1';
 
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -29,7 +30,8 @@ const picture = (p,large=false) => `<span class="picture">${icon(p.kind)}
 const plurals = new Intl.PluralRules('ru');
 const count = n => n+' '+({one:'место',few:'места',many:'мест'}[plurals.select(n)] || 'мест');
 const normalize = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const fields = ['price','time','booking','full','picks'];
+const fields = ['sector','price','time','booking','full','picks'];
+const quick = ['now','ski'];
 const mealNames = {breakfast:'Завтрак', lunch:'Обед', dinner:'Ужин'};
 const bookingNames = {
   walk:'Без брони', either:'Бронь или очередь', advised:'Лучше заранее',
@@ -44,6 +46,9 @@ const presets = {
 let places, visible, selected, preset, map, draw, group, lastView;
 let markerFor = new Map();
 let scroll=0;
+let clock=japanTime();
+const distance=(a,b)=>L.latLng(a).distanceTo(b);
+const current=p=>service(p,clock,state.get('time'),state.get('booking'));
 
 function updateURL() {
   for (const [k,v] of [...state]) if (!v) state.delete(k);
@@ -68,7 +73,8 @@ function setActiveView(key) {
 function pinsAt(zoom,center) {
   const size=map.getSize();
   const origin=map.project(center,zoom).subtract(size.divideBy(2)).round();
-  return layoutPins(visible.map(place => {
+  const points=selected && !visible.includes(selected)?[...visible,selected]:visible;
+  return layoutPins(points.map(place => {
     const {x,y}=map.project(place.point,zoom).subtract(origin);
     return {x,y,place};
   }), zoom, size);
@@ -155,18 +161,13 @@ function showMenu(p) {
   $('#menu').showModal();
   $('#menu').scrollTop=0;
 }
-function matchesBooking(status,filter) {
-  if (filter==='bookable') return ['either','advised','required'].includes(status);
-  if (filter==='walk') return status==='walk' || status==='either';
-  return !filter || status===filter;
-}
-
-function bookingSummary(booking,compact=false) {
+function bookingSummary(booking,compact=false,activeMeal='') {
   const all=Object.entries(booking.byMeal);
   const mixed=new Set(Object.values(booking.byMeal)).size>1;
   const groups=new Map();
   for (const [meal,status] of all) {
-    if (compact && state.get('time') && meal!==state.get('time')) continue;
+    const time=activeMeal || state.get('time');
+    if (compact && time && meal!==time) continue;
     if (compact && !matchesBooking(status,state.get('booking'))) continue;
     if (!groups.has(status)) groups.set(status,[]);
     groups.get(status).push(mealNames[meal]);
@@ -181,7 +182,7 @@ function bookingCard(p) {
   const b=p.booking;
   const actions=Object.entries(b.actions || {}).map(([label,href])=>{
     const online=href.startsWith('https:');
-    const number=href.startsWith('tel:')?href.slice(4).replace(/(\+81)(136|50)(\d+)(\d{4})$/,'$1 $2 $3-$4'):'';
+    const number=href.startsWith('tel:')?href.slice(4).replace(/(\+81)(136|50|80)(\d+)(\d{4})$/,'$1 $2 $3-$4'):'';
     return `<a href="${href}" ${online?'target="_blank" rel="noopener"':''}>${label}${online?' ↗':''}${number?`<span>${number}</span>`:''}</a>`;
   });
   return `<section class="booking" aria-label="Бронь столика">
@@ -195,6 +196,36 @@ function bookingCard(p) {
 
 function sourceLinks(p,labels) {
   return labels.map(label=>`<a href="${p.sources[label]}" target="_blank" rel="noopener">${label} ↗</a>`).join(' ');
+}
+
+function fitsPreferences(p) {
+  const val=k=>state.get(k);
+  return (!val('sector') || p.sector===val('sector')) &&
+    (!val('ski') || p.ski) &&
+    (!val('picks') || p.pick) &&
+    (!val('full') || p.full===Number(val('full'))) &&
+    (!val('price') || orderPrice(p)<=Number(val('price')));
+}
+
+function refreshDetail(p) {
+  const active=state.has('now')?clock:null;
+  const slot=active && service(p,clock,state.get('time'));
+  $('#service').textContent=active
+    ? `Нисеко · ${clock.time} · `+(slot?`По расписанию до ${slot.end}`:'Сейчас вне выбранных часов')
+    : '';
+  const options=alternatives(p,places.filter(fitsPreferences),distance,state.get('time'),active);
+  const box=$('#alternatives');
+  box.hidden=!options.length;
+  const key=options.map(o=>o.p.id+o.meal+o.end).join(',');
+  if (box.dataset.options===key) return;
+  box.dataset.options=key;
+  box.innerHTML=`<h3>Рядом без брони</h3>`+options.map(({p,metres,meal,end})=>
+    `<button data-id="${p.id}"><span><strong>${p.name}</strong>
+      <small>${metres<1?'В том же здании':Math.round(metres)+' м по прямой'} · ${mealNames[meal]}${end?' до '+end:''}</small>
+      <small>${p.dish} · ${price(p)}</small></span> →</button>`).join('');
+  for (const btn of box.querySelectorAll('button')) {
+    btn.onclick=()=>openPlace(places.find(place=>place.id===btn.dataset.id),true);
+  }
 }
 
 function openPlace(p,fromList) {
@@ -213,6 +244,8 @@ function openPlace(p,fromList) {
     <input class="link-field" aria-label="Ссылка на место" readonly hidden>
     <a target="_blank" rel="noopener" href="${p.photo}">${picture(p,true)}</a>
     <h2>${p.name}</h2><div class="muted">${p.access}</div>
+    <div class="approach"><strong>${p.ski?'На лыжах':'Пешком'}</strong> · ${p.approach}</div>
+    <div id="service"></div>
     <h3>${p.dish}</h3>${stats(p)}
     <button class="show-menu" aria-haspopup="dialog"><strong>Меню</strong><span>Снимок ${dateLabel(p.menu)}</span><span aria-hidden="true">→</span></button>
     ${bookingCard(p)}
@@ -220,8 +253,10 @@ function openPlace(p,fromList) {
     <div class="hours">${icon('clock')} <span>${p.hours}</span></div>
     <p>${p.tip}</p>
     <a class="primary" href="${url}" target="_blank" rel="noopener">Открыть в Google Maps ↗</a>
+    <section id="alternatives"></section>
     <h3>Источники</h3>
     <div class="refs">${sourceLinks(p,Object.keys(p.sources))}</div>`;
+  refreshDetail(p);
   $('.back').onclick=closePlace;
   $('.show-menu').onclick=()=>showMenu(p);
   $('.share').onclick=async e=>{
@@ -262,16 +297,18 @@ function closePlace() {
   redraw();
   if (mobile.matches) window.scrollTo(0,scroll);
   else $('#list').scrollTop=scroll;
-  $('#list [data-id="'+id+'"]')?.focus({preventScroll:true});
+  ($('#list [data-id="'+id+'"]') || $('#query')).focus({preventScroll:true});
 }
 function venue(p,q='',near=false) {
+  const slot=state.has('now') && current(p);
   const hit=q && !normalize(p.dish).includes(q) && p.menu.items.find(([item])=>normalize(item).includes(q));
   const distance=near ? Math.round(p.distance)+' м · ' : '';
   return `<button class="venue" data-id="${p.id}">${picture(p)}
     <span class="copy"><b>${p.name}</b><small>${distance}${p.access}</small>
     <span class="dish">${p.dish}</span>
     ${hit?`<small class="match">В меню · ${hit[0]}${hit[1]?' · '+yen(hit[1]):''}</small>`:''}
-    ${stats(p)}${bookingSummary(p.booking,true)}</span></button>`;
+    ${stats(p)}${slot?`<small class="until">По расписанию до ${slot.end}</small>`:''}
+    ${bookingSummary(p.booking,true,slot?.meal)}</span></button>`;
 }
 function render(fit=false) {
   const q=normalize($('#query').value);
@@ -279,25 +316,34 @@ function render(fit=false) {
   const area=val('area')||'';
   const near=area==='near';
   $('#radius').hidden=!near;
+  const now=val('now')?clock:null;
+  $('#local-time').textContent=clock.time+' JST';
+  $('#now-hint').hidden=!now;
+  if (now) {
+    $('#now-date').textContent='Нисеко · '+clock.date.split('-').reverse().join('.');
+    $('#walk-now').textContent=val('booking')==='walk'?'Все условия брони':'Только без брони';
+  }
+  for (const key of quick) $('#'+key).setAttribute('aria-pressed',String(Boolean(val(key))));
   visible=places.filter(p=>
-    (near ? p.distance<=350 : !area || p.area===area) &&
-    (!val('picks') || p.pick) &&
-    (!val('full') || p.full===Number(val('full'))) &&
-    p.meals.some(meal=>(!val('time') || meal===val('time')) &&
-      matchesBooking(p.booking.byMeal[meal],val('booking'))) &&
-    (!val('price') || orderPrice(p)<=Number(val('price'))) &&
+    matchesArea(p,area) && fitsPreferences(p) &&
+    matchesMeal(p,val('time'),val('booking'),now) &&
     (!q || p.search.includes(q)));
   if (near) visible.sort((a,b)=>a.distance-b.distance);
+  if (now && !near) {
+    const rank=p=>matchesBooking(current(p).policy,'walk')?0:1;
+    visible.sort((a,b)=>rank(a)-rank(b));
+  }
   if (val('sort')==='price') visible.sort((a,b)=>orderPrice(a)-orderPrice(b));
   if (val('sort')==='full') visible.sort((a,b)=>b.full-a.full || orderPrice(a)-orderPrice(b));
-  $('#sort').options[0].textContent=near?'Сначала ближе':'По подборке';
+  $('#sort').options[0].textContent=near?'Сначала ближе':now?'Сначала без брони':'По подборке';
   for (const b of $$('#areas button')) b.setAttribute('aria-pressed',String(b.value===area));
   const filtered=fields.some(val);
   $('#filter').classList.toggle('active',filtered);
-  $('#reset').hidden=!(filtered || q || area);
+  $('#reset').hidden=!(filtered || q || area || quick.some(val));
   $('#count').textContent=count(visible.length);
   $('#list').innerHTML=visible.map(p=>venue(p,q,near)).join('') ||
-    '<p>По этим условиям мест нет. Попробуйте убрать один из фильтров.</p>';
+    (now?'<p>Сейчас подходящих мест с известными часами нет. Отключите «Сейчас», чтобы посмотреть все варианты и уточнить время работы.</p>':
+      '<p>По этим условиям мест нет. Попробуйте убрать один из фильтров.</p>');
   $('#list').scrollTop=0;
   for (const btn of $$('.venue')) {
     const id=btn.dataset.id;
@@ -306,13 +352,32 @@ function render(fit=false) {
     btn.onmouseleave=()=>markerFor.get(id)?.classList.remove('lit');
   }
   if (fit && visible.length) {
-    if (area || q || filtered) {
+    if (area || q || filtered || quick.some(val)) {
       setActiveView('');
       map.fitBounds(visible.map(p=>p.point),{paddingTopLeft:[32,72],paddingBottomRight:[64,66],maxZoom:17,animate:false});
     } else setView('all');
   }
   redraw();
   updateURL();
+}
+
+function tick() {
+  const next=japanTime();
+  if (clock.date===next.date && clock.time===next.time) return;
+  const previous=clock;
+  clock=next;
+  $('#local-time').textContent=clock.time+' JST';
+  if (!state.has('now')) return;
+  if (selected) refreshDetail(selected);
+  // Keep the list, open cluster and keyboard focus intact between changes of service.
+  if (previous.date===clock.date && !places.some(p=>p.schedule.some(s=>
+    [s.start,s.end].some(t=>(t<=previous.time)!==(t<=clock.time))))) return;
+  const list=$('#list');
+  const top=list.scrollTop, focus=document.activeElement.closest('#list .venue')?.dataset.id;
+  if ($('#cluster').open) $('#cluster').close();
+  render();
+  list.scrollTop=top;
+  if (focus) (list.querySelector('[data-id="'+focus+'"]') || $('#now')).focus({preventScroll:true});
 }
 function notice(text) {
   const box=$('#notice');
@@ -355,13 +420,24 @@ function controls() {
   $('#minus').onclick=()=>map.zoomOut();
   $('#loc').onclick=locate;
   $('#about').onclick=()=>$('#guide').showModal();
+  $('#walk-now').onclick=()=>{
+    if (state.get('booking')==='walk') state.delete('booking');
+    else state.set('booking','walk');
+    render(true);
+  };
   for (const dialog of $$('#guide,#menu,#cluster')) dialog.querySelector('button').onclick=()=>dialog.close();
   $('#cluster').onclose=()=>$('#nearby').replaceChildren();
   for (const b of $$('#areas button')) b.onclick=()=>{state.set('area',b.value);render(true);};
+  for (const key of quick) $('#'+key).onclick=()=>{
+    clock=japanTime();
+    if (state.has(key)) state.delete(key);
+    else state.set(key,'1');
+    render(true);
+  };
   $('#query').oninput=e=>{state.set('q',e.target.value);render(true);};
   $('#sort').onchange=e=>{state.set('sort',e.target.value);render();};
   $('#reset').onclick=()=>{
-    for (const k of [...fields,'q','area']) state.delete(k);
+    for (const k of [...fields,...quick,'q','area']) state.delete(k);
     $('#query').value='';
     render(true);
   };
@@ -396,14 +472,14 @@ async function start() {
     }
   },true);
   const json=async path=>{
-    const r=await fetch('./'+path+'.json?v='+(path==='places'?3:1));
+    const r=await fetch('./'+path+'.json?v='+(path==='places'?4:1));
     if (!r.ok) throw new Error(path+' '+r.status);
     return r.json();
   };
   const [catalog,geometry]=await Promise.all([json('places'),json('map')]);
   const origin=L.latLng(catalog.find(p=>p.id==='tozanken').point);
   places=catalog.map(p=>({...p,distance:origin.distanceTo(p.point),
-    search:normalize([p.name,p.access,p.dish,p.why,p.tip,...p.menu.items.map(([dish])=>dish)].join(' '))}));
+    search:normalize([p.name,p.access,p.approach,p.dish,p.why,p.tip,...p.menu.items.map(([dish])=>dish)].join(' '))}));
   visible=places;
   map=L.map('map',{
     minZoom:12,maxZoom:18,zoomSnap:.25,zoomDelta:.75,
@@ -419,6 +495,7 @@ async function start() {
   map.on('resize',()=>{if (preset && !selected) setView(preset);});
   document.fonts.ready.then(redraw);
   window.addEventListener('themechange',redraw);
+  for (const key of quick) if (state.get(key)!=='1') state.delete(key);
   for (const key of [...fields,'sort','area']) {
     const options=key==='area'?$$('#areas button'):key==='picks'?[$('input[name=picks]')]:
       Array.from((key==='sort'?$('#sort'):$('select[name="'+key+'"]')).options);
@@ -428,9 +505,11 @@ async function start() {
   $('#sort').value=state.get('sort')||'';
   const id=state.get('place');
   state.delete('place');
-  render(Boolean(state.get('area') || state.get('q') || fields.some(k=>state.get(k))));
-  const initial=visible.find(p=>p.id===id);
+  render(Boolean(state.get('area') || state.get('q') || [...fields,...quick].some(k=>state.get(k))));
+  const initial=places.find(p=>p.id===id);
   if (initial) openPlace(initial,true);
+  setInterval(tick,15000);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) tick();});
 }
 start().catch(error=>{
   console.error(error);

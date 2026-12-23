@@ -67,7 +67,20 @@
       "sources": [
         "Grand Hirafu"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "К верхней станции King Gondola. Столовая у выхода на трассы.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "10:00",
+        "end": "15:00",
+        "from": "2026-12-05",
+        "until": "2027-04-04"
+      }
+    ],
+    "station": "King Gondola"
   },
   {
     "id": "powder",
@@ -152,7 +165,40 @@
       "sources": [
         "Grand Hirafu"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До нижней станции Ace Gondola. Дальше пешком к Alpen Node.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "08:00",
+        "end": "10:30",
+        "from": "2026-11-28",
+        "until": "2027-04-04"
+      },
+      {
+        "meal": "lunch",
+        "start": "10:30",
+        "end": "15:00",
+        "from": "2026-11-28",
+        "until": "2027-04-04"
+      },
+      {
+        "meal": "dinner",
+        "start": "15:00",
+        "end": "16:00",
+        "from": "2026-11-28",
+        "until": "2027-04-04"
+      },
+      {
+        "meal": "dinner",
+        "start": "16:00",
+        "end": "20:00",
+        "from": "2026-12-12",
+        "until": "2027-03-22"
+      }
+    ]
   },
   {
     "id": "tozanken",
@@ -225,7 +271,11 @@
         "Niseko Central",
         "NISADE"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "yoteizan",
@@ -234,7 +284,7 @@
       42.85946,
       140.702992
     ],
-    "area": "town",
+    "area": "base",
     "access": "Хирафудзака · 1-jo 4-2-4",
     "kind": "meal",
     "meals": [
@@ -326,7 +376,26 @@
         "Забронировать": "https://www.tablecheck.com/en/shops/yakiniku-yoteizan/reserve",
         "Позвонить": "tel:+81136557744"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "От Ace Family Quad пешком по улицам Хирафу. Закладывайте время на подъём по улице.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "15:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "16:00",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "raku",
@@ -431,7 +500,19 @@
       "actions": {
         "Уточнить по телефону": "tel:+81136226638"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "18:00",
+        "end": "23:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "boyoso",
@@ -503,7 +584,12 @@
         "Блюда в обзоре",
         "EATS 26/27 · с. 15"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "По склону к верхней станции King Holiday. Ищите отдельный домик.",
+    "schedule": [],
+    "station": "King Holiday"
   },
   {
     "id": "san",
@@ -587,7 +673,26 @@
       "sources": [
         "Grand Hirafu"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До нижней станции King Gondola. Дальше пешком на второй этаж Mountain Center.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "08:00",
+        "end": "10:30",
+        "from": "2026-12-12",
+        "until": "2027-04-04"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "15:00",
+        "from": "2026-12-12",
+        "until": "2027-04-04"
+      }
+    ]
   },
   {
     "id": "taj",
@@ -676,7 +781,26 @@
         "Setsu Niseko",
         "Меню"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "22:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "seico",
@@ -742,7 +866,33 @@
       "sources": [
         "Магазин"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "06:30",
+        "end": "11:00",
+        "from": "2026-12-12",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-12",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "24:00",
+        "from": "2026-12-12",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "afu",
@@ -820,7 +970,26 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/afuri-niseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "09:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "22:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "jam",
@@ -923,7 +1092,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/jamniseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-11-12",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "tamashii",
@@ -1015,7 +1196,26 @@
         "NISADE",
         "EATS 26/27 · с. 68"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "20:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "an",
@@ -1035,7 +1235,7 @@
     "price": 3200,
     "full": 3,
     "why": "В отеле рядом с нижней станцией можно взять горячий рис с отбивной или обед в коробке бэнто. Есть и дзанги — хрустящая курица на рисе.",
-    "hours": "Обед 11:30–15:00, кухня до 14:30. Есть отдельный ужин.",
+    "hours": "Обед 11:30–15:00, кухня до 14:30. Ужин с 17:30, заказы еды до 21:30. Зимний сезон 28 ноября — 6 апреля.",
     "tip": "В обед живая очередь. К бургерам уже прилагается картошка фри из местного картофеля.",
     "photo": "https://d17lca4jrfslmn.cloudfront.net/Lunch/_960xAUTO_crop_center-center_none/An_291125_Winter-Lunch-Menu-Photography_DSC00408.jpg",
     "alt": "Фото · An Dining",
@@ -1043,7 +1243,8 @@
       "Меню An Dining": "https://andining.com/menu/lunch",
       "Зимний прайс": "https://d17lca4jrfslmn.cloudfront.net/general/261211_AD_LunchB4-updated-menu_2026-12-15-005732_pnmx.pdf",
       "EATS 26/27 · с. 10": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=10",
-      "TableCheck": "https://www.tablecheck.com/en/shops/kiniseko-andining/reserve"
+      "TableCheck": "https://www.tablecheck.com/en/shops/kiniseko-andining/reserve",
+      "Доступ со склона": "https://www.kiniseko.com/about-niseko/"
     },
     "estimate": "",
     "pick": true,
@@ -1108,7 +1309,26 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/kiniseko-andining/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До Ki Niseko у King Holiday. В ресторан через отель.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:30",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      }
+    ]
   },
   {
     "id": "bang",
@@ -1127,7 +1347,7 @@
     "price": 3000,
     "full": 2,
     "why": "Шпажки на древесном угле, рыба и сезонные овощи. Удобно поделить набор на двоих и дозаказать картошку со шпинатом или сашими.",
-    "hours": "Зимний ужин. Актуальные сеансы лучше уточнить заранее.",
+    "hours": "Зимой ориентир по Ki Niseko — с 17:30, заказы до 21:30. Перед выходом уточните сеанс.",
     "tip": "В пиковые даты стоит заранее узнать о столике по +81 136-22-4292. Ещё здесь готовят оленину и подают устриц из Аккэси.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2013/08/niseko-bang-bang-1.jpg",
     "alt": "Фото · Bang Bang",
@@ -1186,7 +1406,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/nisekobangbang/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "kumo",
@@ -1214,7 +1446,8 @@
       "Kumo": "https://www.kumoniseko.com/menu/lunch",
       "Обеденное меню": "https://dmugsrhxjp73d.cloudfront.net/documents/261124_KR_LunchFoodB4-2-compressed.pdf",
       "TableCheck": "https://www.tablecheck.com/en/shops/skyeniseko-kumorestaurant/reserve",
-      "Часы и запись Kumo": "https://www.kumoniseko.com/location"
+      "Часы и запись Kumo": "https://www.kumoniseko.com/location",
+      "Доступ со склона": "https://www.skyeniseko.com/hotel/unbeatable-location"
     },
     "estimate": "",
     "pick": true,
@@ -1269,7 +1502,26 @@
         "Забронировать": "https://www.tablecheck.com/en/shops/skyeniseko-kumorestaurant/reserve",
         "На сегодня": "tel:+81136556421"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До здания Skye Niseko между гондолами Ace и King. Дальше пешком через лобби.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:30",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      }
+    ]
   },
   {
     "id": "nest",
@@ -1350,7 +1602,34 @@
         "Grand Hirafu",
         "Setsu Niseko · обед"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "К верху Ace Gondola. Дальше на второй этаж станции.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "09:00",
+        "end": "11:00",
+        "from": "2026-11-28",
+        "until": "2027-05-05"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "15:00",
+        "from": "2026-11-28",
+        "until": "2027-05-05"
+      },
+      {
+        "meal": "lunch",
+        "start": "15:00",
+        "end": "16:00",
+        "from": "2026-12-12",
+        "until": "2027-03-22"
+      }
+    ],
+    "station": "Ace Gondola"
   },
   {
     "id": "ace",
@@ -1435,7 +1714,20 @@
       "sources": [
         "Grand Hirafu"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "К площадке у верха Ace Gondola, до отдельного здания Ace Hill.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "10:00",
+        "end": "15:00",
+        "from": "2026-12-12",
+        "until": "2027-03-14"
+      }
+    ],
+    "station": "Ace Gondola"
   },
   {
     "id": "kamado",
@@ -1534,7 +1826,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/kamado-niseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "18:00",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "green",
@@ -1611,7 +1915,26 @@
         "Niseko Central",
         "Setsu Niseko"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:30",
+        "end": "11:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "15:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "lava",
@@ -1695,7 +2018,11 @@
       "sources": [
         "Зал"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "soup",
@@ -1783,7 +2110,46 @@
         "Забронировать по телефону": "tel:+81136231116",
         "Написать": "mailto:tsubarabooking@gmail.com"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "15:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "skip": [
+          "2026-12-09",
+          "2026-12-23",
+          "2027-01-13",
+          "2027-01-27",
+          "2027-02-10",
+          "2027-02-24",
+          "2027-03-10",
+          "2027-03-24"
+        ]
+      },
+      {
+        "meal": "dinner",
+        "start": "18:00",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "skip": [
+          "2026-12-09",
+          "2026-12-23",
+          "2027-01-13",
+          "2027-01-27",
+          "2027-02-10",
+          "2027-02-24",
+          "2027-03-10",
+          "2027-03-24"
+        ]
+      }
+    ]
   },
   {
     "id": "yamato",
@@ -1792,7 +2158,7 @@
       42.845601,
       140.683534
     ],
-    "area": "other",
+    "area": "base",
     "access": "Niseko Village · Niseko-yo",
     "kind": "meal",
     "meals": [
@@ -1876,7 +2242,26 @@
         "Забронировать по телефону": "tel:+81136442379"
       },
       "archive": "https://www.winedineniseko.com/niseko-restaurants/tonkatsu-yamato"
-    }
+    },
+    "sector": "village",
+    "ski": false,
+    "approach": "От нижней станции Niseko Gondola пешком по торговой улице Niseko-yo у Community Chair.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "cube",
@@ -1968,7 +2353,33 @@
         "NISADE",
         "Setsu Niseko"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:00",
+        "end": "11:00",
+        "from": "2026-12-10",
+        "until": "2027-04-10"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-10",
+        "until": "2027-04-10"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "20:00",
+        "from": "2026-12-10",
+        "until": "2027-04-10"
+      }
+    ]
   },
   {
     "id": "war",
@@ -2052,7 +2463,26 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/izakayawa-r2/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "mmi",
@@ -2145,7 +2575,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/meli-melo/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "14:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "edge",
@@ -2154,7 +2596,7 @@
       42.891729,
       140.699649
     ],
-    "area": "other",
+    "area": "base",
     "access": "Hanazono · у нижней станции Hanazono #1",
     "kind": "meal",
     "meals": [
@@ -2233,7 +2675,26 @@
         "Setsu Niseko · обед",
         "Best Niseko"
       ]
-    }
+    },
+    "sector": "hanazono",
+    "ski": true,
+    "approach": "До нижней станции Hanazono #1. Точка у подножия рядом с посадкой.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "10:00",
+        "end": "15:30",
+        "from": "2026-11-28",
+        "until": "2027-04-11"
+      },
+      {
+        "meal": "dinner",
+        "start": "15:30",
+        "end": "20:00",
+        "from": "2026-12-12",
+        "until": "2027-03-22"
+      }
+    ]
   },
   {
     "id": "look",
@@ -2242,7 +2703,7 @@
       42.8619,
       140.666286
     ],
-    "area": "other",
+    "area": "hill",
     "access": "Niseko Village · верхняя часть склона",
     "kind": "meal",
     "meals": [
@@ -2309,7 +2770,20 @@
         "Niseko Village",
         "Best Niseko"
       ]
-    }
+    },
+    "sector": "village",
+    "ski": true,
+    "approach": "К верхней станции Country Road Chair. Перед подъёмом проверьте погоду и работу кафе.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "10:30",
+        "end": "14:30",
+        "from": "2026-12-15",
+        "until": "2027-03-31"
+      }
+    ],
+    "station": "Country Road Chair"
   },
   {
     "id": "rest",
@@ -2318,7 +2792,7 @@
       42.848524,
       140.646058
     ],
-    "area": "other",
+    "area": "base",
     "access": "Annupuri · у подножия, под треугольной вывеской",
     "kind": "meal",
     "meals": [
@@ -2390,7 +2864,19 @@
       "sources": [
         "Annupuri"
       ]
-    }
+    },
+    "sector": "annupuri",
+    "ski": true,
+    "approach": "К подножию у Dream Quad № 1. Ищите Rest House с треугольной вывеской.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "10:00",
+        "end": "14:30",
+        "from": "2026-12-12",
+        "until": "2027-03-22"
+      }
+    ]
   },
   {
     "id": "nook",
@@ -2399,7 +2885,7 @@
       42.84908,
       140.645217
     ],
-    "area": "other",
+    "area": "base",
     "access": "Annupuri · Center House, 2-й этаж",
     "kind": "meal",
     "meals": [
@@ -2476,7 +2962,26 @@
       "actions": {
         "Уточнить по телефону": "tel:+81136556685"
       }
-    }
+    },
+    "sector": "annupuri",
+    "ski": true,
+    "approach": "Со склона прямо к Center House. Ресторан наверху.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "15:00",
+        "from": "2026-11-28",
+        "until": "2027-05-05"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "19:00",
+        "from": "2026-12-19",
+        "until": "2027-02-28"
+      }
+    ]
   },
   {
     "id": "akaru",
@@ -2560,7 +3065,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/niseko-akaru/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:45",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "kiosk",
@@ -2625,7 +3142,11 @@
       "sources": [
         "Niseko Snow"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "От нижней станции Ace Gondola пешком к Welcome Center.",
+    "schedule": []
   },
   {
     "id": "eijin",
@@ -2695,7 +3216,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/genghis-khan-eijin-bettei/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "grau",
@@ -2790,7 +3315,49 @@
       "actions": {
         "Позвонить на ужин": "tel:+81136233371"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "08:00",
+        "end": "11:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "skip": [
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2027-01-01"
+        ]
+      },
+      {
+        "meal": "breakfast",
+        "start": "10:00",
+        "end": "11:00",
+        "from": "2026-12-23",
+        "until": "2026-12-25"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "skip": [
+          "2027-01-01"
+        ]
+      },
+      {
+        "meal": "dinner",
+        "start": "18:00",
+        "end": "20:00",
+        "from": "2027-01-02",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "pizzeria",
@@ -2799,7 +3366,7 @@
       42.860107,
       140.700957
     ],
-    "area": "town",
+    "area": "base",
     "access": "Хирафудзака · Maples Niseko, 1 этаж",
     "kind": "meal",
     "meals": [
@@ -2810,7 +3377,7 @@
     "price": 2000,
     "full": 2,
     "why": "Неаполитанская пицца из местной пшеницы, с сыром Хоккайдо. Можно разделить пиццу и добавить на стол пасту с морепродуктами.",
-    "hours": "Обед, после катания и ужин. В форме брони разные сеансы.",
+    "hours": "С декабря по март обед 12:00–15:00, ужин 17:00–21:00. Сверьте сеанс в форме записи.",
     "tip": "У сети есть несколько ресторанов. Для заказа с собой выбирайте Pizzeria в Maples.",
     "photo": "https://www.rniseko.com/images/pizza/pizza_egg.jpg",
     "alt": "Фото · Pizzeria R Niseko",
@@ -2819,7 +3386,8 @@
       "Бюджет": "https://www.tablecheck.com/en/r-niseko",
       "Бронь": "https://www.tablecheck.com/ja/shops/r-niseko/reserve",
       "EATS 26/27 · с. 38": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=38",
-      "TableCheck": "https://www.tablecheck.com/en/shops/r-niseko/reserve"
+      "TableCheck": "https://www.tablecheck.com/en/shops/r-niseko/reserve",
+      "Доступ со склона": "https://nisade.com/accommodation/the-maples-niseko"
     },
     "estimate": "budget",
     "pick": false,
@@ -2857,7 +3425,26 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/r-niseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "С Family Run к The Maples у Ace Family Quad. Дальше в здание.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "15:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "kougetsu",
@@ -2949,7 +3536,11 @@
       "actions": {
         "Забронировать": "https://kougetsuniseko.com/en/reservations/"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "war1",
@@ -3027,7 +3618,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/izakaya-wa-r/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "temp",
@@ -3115,7 +3710,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/temporada-niseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "yummys",
@@ -3179,7 +3778,11 @@
       "actions": {
         "Забронировать по телефону": "tel:+815017220278"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "grandpapa",
@@ -3246,7 +3849,11 @@
       "actions": {
         "Запросить столик": "https://niseko-grandpapa.com/fondue"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "koharuya",
@@ -3330,7 +3937,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/niseko-koharuya/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "fuji",
@@ -3400,7 +4011,26 @@
         "Niseko Central",
         "Филиал и часы"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2027-01-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:00",
+        "from": "2027-01-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "tamtam",
@@ -3474,7 +4104,11 @@
       "sources": [
         "Tabelog"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "seven",
@@ -3542,7 +4176,19 @@
       "actions": {
         "Позвонить в кафе": "tel:+81136233334"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "15:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "ebisutei",
@@ -3615,7 +4261,11 @@
         "Забронировать": "https://www.tablecheck.com/en/shops/nisekoebisutei/reserve",
         "Уточнить по телефону": "tel:+81136226544"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "aya",
@@ -3642,7 +4292,8 @@
     "alt": "Фото · AYA Kitchen",
     "sources": {
       "Тарифы AYA": "https://www.ayaniseko.com/amenities/ayakichen-restaurant",
-      "EATS 26/27 · с. 13": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=13"
+      "EATS 26/27 · с. 13": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=13",
+      "Доступ со склона": "https://www.ayaniseko.com/"
     },
     "estimate": "",
     "pick": false,
@@ -3691,7 +4342,33 @@
         "Уточнить по телефону": "tel:+81136556625"
       },
       "archive": "https://e.japanticket.com/shops/4879"
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До AYA Niseko у нижнего участка Family. Дальше через отель.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:00",
+        "end": "10:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "15:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "musu",
@@ -3711,7 +4388,7 @@
     "price": 15000,
     "full": 3,
     "why": "Ужин начинается с закусок на стол, в том числе запечённого сыра и устриц. Затем можно выбрать томлёную говядину или гребешки с чёрным ризотто.",
-    "hours": "Обед и ужин. Для Journey нужен предзаказ.",
+    "hours": "Обед 11:00–15:00. Вечером для Journey нужен предзаказ.",
     "tip": "При бронировании выберите основное блюдо для каждого. На месте выбор не меняют. Днём у бистро другое меню.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2025/03/musu-musu11-min1.jpg",
     "alt": "Фото · Mūsu Bar & Bistro",
@@ -3765,7 +4442,19 @@
       "actions": {
         "Забронировать сет": "https://www.tablecheck.com/en/shops/musu/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "15:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "alpinist",
@@ -3784,7 +4473,7 @@
     "price": 15000,
     "full": 3,
     "why": "После катания здесь можно устроить альпийский вечер. В фиксированном сете перед фондю подают тартар из вагю и краба, в конце — шоколадный десерт.",
-    "hours": "Зимний ужин. С 23 декабря по 2 января включительно действует праздничное меню.",
+    "hours": "Ужин с 17:30, последний заказ в 21:30. С 23 декабря по 2 января включительно действует праздничное меню.",
     "tip": "Классический раклет ищите в дни заказа по отдельным блюдам. Основной сет заказывают заранее. Праздничный состав сверьте по своей дате.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2025/03/theaplinist_photo_0001_Layer71.jpg",
     "alt": "Фото · The Alpinist",
@@ -3843,7 +4532,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/alpinistniseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "kobe",
@@ -3862,7 +4563,7 @@
     "price": 38500,
     "full": 3,
     "why": "Дегустация двух регионов Японии за одним грилем. Сравнить мраморную говядину из Кобе с местной из Сираои можно и в более дешёвом Tsuki, если подходят даты.",
-    "hours": "Ужин по брони. Kotobuki заявлен с 10 декабря по 11 апреля.",
+    "hours": "Ужин по брони с 17:00, последний заказ в 21:00. Kotobuki заявлен с 10 декабря по 11 апреля.",
     "tip": "Для Tsuki указаны окна с 8 января по 4 февраля и с 15 февраля по 11 апреля. Спускайтесь в цокольный этаж.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2025/03/KOBE_TEI-011.jpg",
     "alt": "Фото · Kobetei · Kobe Beef Yakiniku",
@@ -3911,7 +4612,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/koubetei/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:00",
+        "from": "2026-12-10",
+        "until": "2027-04-11"
+      }
+    ]
   },
   {
     "id": "sakura",
@@ -3975,7 +4688,19 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/niseko-sakura/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "20:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "barn",
@@ -4048,7 +4773,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/thebarnniseko/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "kitchen",
@@ -4067,7 +4796,7 @@
     "price": 16500,
     "full": 3,
     "why": "Ресторан с открытой кухней и сезонным меню Хоккайдо. Зимой выбор сводится к длине ужина. За ранним столиком пять подач, в полном омакасе одиннадцать.",
-    "hours": "Early Bird только в 17:30, для остальных сеансов проверяйте бронь.",
+    "hours": "Понедельник — суббота. Early Bird только в 17:30, обычные сеансы с 18:00 до 20:00. Сверьте время в форме записи.",
     "tip": "Если есть ограничения по продуктам, предупредите при бронировании. Ресторан предлагает адаптированные курсы.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2019/11/niseko-kitchen-06.jpg",
     "alt": "Фото · KITCHEN",
@@ -4108,7 +4837,22 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/kitchen/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "18:00",
+        "end": "20:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "off": [
+          0
+        ]
+      }
+    ]
   },
   {
     "id": "shin",
@@ -4117,7 +4861,7 @@
       42.860815,
       140.700142
     ],
-    "area": "town",
+    "area": "base",
     "access": "Хирафудзака · Sansui Niseko, 1 этаж",
     "kind": "meal",
     "meals": [
@@ -4137,7 +4881,8 @@
       "EATS 26/27 · с. 45": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=45",
       "Powderlife": "https://www.powderlife.com/blog/sushi-shin/",
       "TableCheck": "https://www.tablecheck.com/en/shops/sushi-shin/reserve",
-      "Запись Sushi Shin": "https://www.sushishin-niseko.jp/"
+      "Запись Sushi Shin": "https://www.sushishin-niseko.jp/",
+      "Доступ со склона": "https://sansuiniseko.com/experience/ski-facilities/"
     },
     "estimate": "",
     "pick": false,
@@ -4176,7 +4921,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/sushi-shin/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "Со стороны Ace к Sansui Niseko. Лыжный вход отеля может быть доступен только постояльцам.",
+    "schedule": []
   },
   {
     "id": "hashimoto",
@@ -4248,7 +4997,26 @@
         "Забронировать": "https://www.tablecheck.com/en/shops/sushi-hashimoto/reserve",
         "На сегодня": "tel:+81136557555"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "23:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "sushir",
@@ -4316,7 +5084,11 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/sushi-niseko-r/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "kaigetsu",
@@ -4390,7 +5162,11 @@
         "Забронировать": "https://www.tablecheck.com/en/shops/kaigetsu/reserve",
         "Позвонить": "tel:+81136557822"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "kuroushiya",
@@ -4452,7 +5228,11 @@
         "Забронировать": "https://www.tablecheck.com/en/shops/yakiniku-kuroushiya/reserve",
         "На сегодня": "tel:+81136556638"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "gogyo",
@@ -4461,7 +5241,7 @@
       42.845685,
       140.682951
     ],
-    "area": "other",
+    "area": "base",
     "access": "Niseko Village · Niseko-yo",
     "kind": "noodles",
     "meals": [
@@ -4538,7 +5318,26 @@
         "Время и формат"
       ],
       "archive": "https://www.winedineniseko.com/ja/niseko-restaurants/gogyo-powered-by-ippudo-2"
-    }
+    },
+    "sector": "village",
+    "ski": false,
+    "approach": "От нижней станции Niseko Gondola пешком по торговой улице Niseko-yo у Community Chair.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "14:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "ezo",
@@ -4547,7 +5346,7 @@
       42.846632,
       140.684785
     ],
-    "area": "other",
+    "area": "base",
     "access": "Niseko Village · Hilton",
     "kind": "meal",
     "meals": [
@@ -4565,7 +5364,8 @@
     "sources": {
       "Основное меню": "https://niseko-dining.com/api/files/1144b6db-1647-4080-8f66-feb7263fa0da?download=1",
       "Страница Hilton": "https://niseko-dining.com/restaurants/ezo?lang=en",
-      "Powderlife": "https://www.powderlife.com/blog/ezo-pub/"
+      "Powderlife": "https://www.powderlife.com/blog/ezo-pub/",
+      "Доступ со склона": "https://nisekovillage.hiltonjapan.co.jp/activity/winter-information/en"
     },
     "estimate": "",
     "pick": true,
@@ -4607,7 +5407,26 @@
         "Страница Hilton"
       ],
       "archive": "https://www.winedineniseko.com/niseko-restaurants/ezo-pub"
-    }
+    },
+    "sector": "village",
+    "ski": true,
+    "approach": "К нижней станции Niseko Gondola перед Hilton. Дальше через отель.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-12",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "22:00",
+        "from": "2026-12-12",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "baby",
@@ -4616,7 +5435,7 @@
       42.845925,
       140.683278
     ],
-    "area": "other",
+    "area": "base",
     "access": "Niseko Village · Niseko-yo",
     "kind": "snack",
     "meals": [
@@ -4671,7 +5490,26 @@
       "sources": [
         "Формат и часы"
       ]
-    }
+    },
+    "sector": "village",
+    "ski": false,
+    "approach": "От нижней станции Niseko Gondola пешком по торговой улице Niseko-yo у Community Chair.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "20:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "hana1",
@@ -4680,7 +5518,7 @@
       42.891526,
       140.699709
     ],
-    "area": "other",
+    "area": "base",
     "access": "Hanazono · низ Hooded Lift #1",
     "kind": "snack",
     "meals": [
@@ -4736,7 +5574,26 @@
         "Кафе Hanazono",
         "Best Niseko"
       ]
-    }
+    },
+    "sector": "hanazono",
+    "ski": true,
+    "approach": "До нижней станции Hanazono #1. Точка у подножия рядом с посадкой.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "08:00",
+        "end": "11:00",
+        "from": "2026-11-28",
+        "until": "2027-04-11"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "16:00",
+        "from": "2026-11-28",
+        "until": "2027-04-11"
+      }
+    ]
   },
   {
     "id": "sprout",
@@ -4745,7 +5602,7 @@
       42.893213,
       140.699856
     ],
-    "area": "other",
+    "area": "base",
     "access": "Hanazono · Resort Center 308",
     "kind": "cafe",
     "meals": [
@@ -4792,7 +5649,33 @@
         "Кафе Hanazono",
         "Best Niseko"
       ]
-    }
+    },
+    "sector": "hanazono",
+    "ski": false,
+    "approach": "От зоны посадки в Hanazono пешком в Resort Center 308.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "08:00",
+        "end": "11:00",
+        "from": "2026-11-28",
+        "until": "2027-04-11"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "16:30",
+        "from": "2026-11-28",
+        "until": "2027-04-11"
+      },
+      {
+        "meal": "lunch",
+        "start": "16:30",
+        "end": "19:30",
+        "from": "2026-12-12",
+        "until": "2027-03-22"
+      }
+    ]
   },
   {
     "id": "china",
@@ -4801,7 +5684,7 @@
       42.893717,
       140.699772
     ],
-    "area": "other",
+    "area": "base",
     "access": "Hanazono · Park Hyatt",
     "kind": "meal",
     "meals": [
@@ -4818,7 +5701,8 @@
     "alt": "Фото · China Kitchen",
     "sources": {
       "Цены и состав": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-china-kitchen/reserve",
-      "Powderlife": "https://www.powderlife.com/blog/china-kitchen/"
+      "Powderlife": "https://www.powderlife.com/blog/china-kitchen/",
+      "Доступ со склона": "https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono"
     },
     "estimate": "service",
     "pick": false,
@@ -4859,7 +5743,26 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-china-kitchen/reserve"
       }
-    }
+    },
+    "sector": "hanazono",
+    "ski": true,
+    "approach": "К зданию Park Hyatt у Symphony Gondola. Дальше через отель, правила лыжной комнаты уточните на месте.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "14:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "off": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
   },
   {
     "id": "skye",
@@ -4887,7 +5790,8 @@
     "sources": {
       "Зимний прайс": "https://d1c8h3rkrc6r31.cloudfront.net/documents/261116_CD_MenuWinter-1.pdf",
       "Кафе": "https://www.skyeniseko.com/eat-drink/cafe-deli",
-      "EATS 26/27 · с. 42": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=42"
+      "EATS 26/27 · с. 42": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=42",
+      "Доступ со склона": "https://www.skyeniseko.com/hotel/unbeatable-location"
     },
     "estimate": "",
     "pick": false,
@@ -4953,7 +5857,33 @@
       "sources": [
         "Кафе"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До здания Skye Niseko между гондолами Ace и King. Дальше пешком через лобби.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:30",
+        "end": "11:00",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "20:00",
+        "from": "2026-11-28",
+        "until": "2027-04-06"
+      }
+    ]
   },
   {
     "id": "koko",
@@ -5027,7 +5957,11 @@
         "NISADE",
         "Меню KOKO"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   },
   {
     "id": "koya",
@@ -5090,7 +6024,19 @@
       "sources": [
         "Ресторан Koya"
       ]
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "16:00",
+        "end": "22:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
   },
   {
     "id": "mori",
@@ -5165,6 +6111,2327 @@
       "actions": {
         "Забронировать": "https://www.tablecheck.com/en/shops/shabushabumori/reserve"
       }
-    }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
+  },
+  {
+    "id": "naniwatei",
+    "name": "Niseko Naniwatei",
+    "point": [
+      42.860752,
+      140.701781
+    ],
+    "area": "town",
+    "access": "Chalet Ivy · Хирафудзака",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Тонкацу из свинины Русуцу",
+    "price": null,
+    "full": 3,
+    "why": "На обед здесь жарят отбивные из местной свинины. Есть куриное кацу и сэндвичи. Вечером акцент на морепродуктах и вагю на углях.",
+    "hours": "Обед 11:30–14:00, заказы до 13:30. Ужин 17:30–22:00, заказы до 21:00. С декабря по март.",
+    "tip": "Спросите про обеденное меню до записи. Стоимость вечернего курса не подходит для оценки цены тонкацу.",
+    "photo": "https://chaletivy.com/wp-content/uploads/2025/10/752C0670-900x500.jpg",
+    "alt": "Фото · Niseko Naniwatei",
+    "sources": {
+      "Меню отеля": "https://chaletivy.com/hirafu/dining/naniwatei/",
+      "Курсы зимой": "https://robata-naniwatei.com/en/niseko/menu/",
+      "Правила Chalet Ivy": "https://chaletivy.com/hirafu/frequently-asked-questions/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/niseko-naniwatei/reserve"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню отеля",
+      "note": "Цены указаны только для ужина с 1 декабря по 7 января, без налога и обслуживания. На обед цены не опубликованы.",
+      "items": [
+        [
+          "Тонкацу из Русуцу",
+          null
+        ],
+        [
+          "Куриное кацу",
+          null
+        ],
+        [
+          "Сэндвич с отбивной",
+          null
+        ],
+        [
+          "Ужин Annupuri",
+          18000
+        ],
+        [
+          "Ужин Yotei",
+          28000
+        ],
+        [
+          "Ужин Naniwatei",
+          36000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "check",
+        "dinner": "advised"
+      },
+      "note": "Принимают гостей со стороны. На обед уточните условия. Запись открывают за полгода. С 1 декабря по 7 января за OHBAN берут полную предоплату, позже депозит ¥5 000 с гостя.",
+      "advice": "На праздничный ужин смотрите календарь при выборе дат поездки.",
+      "sources": [
+        "Курсы зимой",
+        "Правила Chalet Ivy",
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/niseko-naniwatei/reserve",
+        "Уточнить по телефону": "tel:+815017227280"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "13:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "roketto",
+    "name": "Roketto",
+    "point": [
+      42.860107,
+      140.700957
+    ],
+    "area": "base",
+    "access": "Family Run · The Maples, вход со склона",
+    "kind": "noodles",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Удон лакса по-сингапурски",
+    "price": null,
+    "full": 3,
+    "why": "Из зоны Family можно заехать за лапшой или рисом. Вечером зал превращается в ресторан омакасэ на десять гостей.",
+    "hours": "Обед 11:30–14:30, по воскресеньям обеда нет. Время ужина согласовывают при записи.",
+    "tip": "У лаксы обычно пряный бульон. Если хочется чего-то мягкого, уточните, есть ли сегодня рис и курица карааге.",
+    "photo": "https://assets.nisade.com/restaurants/_1200x630_crop_center-center_82_none/20230302_TMN_Roketto-22.jpg?mtime=1678941240",
+    "alt": "Фото · Roketto",
+    "sources": {
+      "NISADE": "https://www.nisade.com/restaurants/roketto",
+      "EATS 26/27 · с. 40": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=40",
+      "Отзывы": "https://www.tripadvisor.com/Restaurant_Review-g1025639-d15832076-Reviews-Roketto_Niseko-Kutchan_cho_Abuta_gun_Hokkaido.html",
+      "Доступ со склона": "https://nisade.com/accommodation/the-maples-niseko"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "NISADE",
+      "note": "Формат обеда и ужина по NISADE и EATS. Примеры обеденных блюд из отзывов. Цены не подтверждены.",
+      "items": [
+        [
+          "Удон лакса",
+          null
+        ],
+        [
+          "Рисовая миска",
+          null
+        ],
+        [
+          "Курица карааге",
+          null
+        ],
+        [
+          "Вечернее омакасэ из десяти подач",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "check",
+        "dinner": "required"
+      },
+      "note": "NISADE отмечает необходимость брони, EATS отдельно оговаривает её для ужина. Условия обеда лучше уточнить. Вечером всего десять мест.",
+      "advice": "Позвоните насчёт ужина за несколько недель, в праздники — как только определитесь с датами.",
+      "sources": [
+        "EATS 26/27 · с. 40",
+        "Отзывы"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136568800"
+      }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "С Family Run к The Maples у Ace Family Quad. Дальше в здание.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31",
+        "off": [
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "carrotsticks",
+    "name": "Carrotsticks & Cravings",
+    "point": [
+      42.858079,
+      140.703467
+    ],
+    "area": "base",
+    "access": "Низ Ace Family · The Vale, днём",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Тост с авокадо на закваске",
+    "price": null,
+    "full": 2,
+    "why": "Кафе у семейного склона. Здесь можно позавтракать до первого подъёма или взять кофе и тост, когда проголодались между спусками.",
+    "hours": "Зимой с 07:00 до 16:00, обед с 12:00. Вечером в этом зале NORTH Miznon.",
+    "tip": "На авокадо кладут дукку, смесь специй и орехов. Можно попросить подать её отдельно.",
+    "photo": "https://assets.nisade.com/restaurants/_640x960_crop_center-center_60_line/Pancakes.jpg",
+    "alt": "Фото · Carrotsticks & Cravings",
+    "sources": {
+      "Зимняя программа": "https://nisade.com/news/north-miznon-carrotsticks-cravings-coming-soon",
+      "Сайт кафе": "https://www.carrotsticksandcravings.com/niseko",
+      "The Vale": "https://www.thevaleniseko.com/",
+      "NISADE": "https://www.nisade.com/restaurants/carrotsticks-cravings",
+      "Доступ со склона": "https://nisade.com/accommodation/the-vale-niseko/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Зимняя программа",
+      "note": "Зимнее меню меняется. На сайте кафе прайс ещё не опубликован.",
+      "items": [
+        [
+          "Тост с авокадо и дуккой",
+          null
+        ],
+        [
+          "Панкейки",
+          null
+        ],
+        [
+          "Бургер с вагю",
+          null
+        ],
+        [
+          "Кофе и свежие соки",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "check",
+        "lunch": "walk"
+      },
+      "note": "На обед можно зайти без записи. По завтраку источники расходятся. Кафе приглашает без брони, отель просит записаться.",
+      "advice": "Если нужен ранний завтрак, позвоните накануне.",
+      "sources": [
+        "Сайт кафе",
+        "The Vale",
+        "NISADE"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+818059401417"
+      }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "По склону Ace Family к The Vale. Вход в ресторан у подножия.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:00",
+        "end": "12:00",
+        "from": "2026-12-07",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "16:00",
+        "from": "2026-12-07",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "north-miznon",
+    "name": "NORTH Miznon",
+    "point": [
+      42.858079,
+      140.703467
+    ],
+    "area": "base",
+    "access": "Низ Ace Family · The Vale, вечером",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Кебаб из баранины на двоих",
+    "price": null,
+    "full": 3,
+    "why": "Средиземноморский ужин в том же зале, где днём работает Carrotsticks. Блюда ставят в центр стола, выбор зависит от поставок.",
+    "hours": "Зимний сезон с 7 декабря. Ужин 17:00–23:00.",
+    "tip": "Спросите, какие блюда сегодня удобно делить. Пасту и мясо можно сочетать с хумусом.",
+    "photo": "https://assets.nisade.com/restaurants/_1200x630_crop_center-center_82_none/Lamb-Kebab.jpg?mtime=1793861017",
+    "alt": "Фото · NORTH Miznon",
+    "sources": {
+      "Зимняя программа": "https://nisade.com/news/north-miznon-carrotsticks-cravings-coming-soon",
+      "NISADE": "https://nisade.com/restaurants/north-miznon-the-vale-niseko",
+      "Запись The Vale": "https://www.thevaleniseko.com/",
+      "Доступ со склона": "https://nisade.com/accommodation/the-vale-niseko/"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Зимняя программа",
+      "note": "Примеры блюд из анонса и фотографий NISADE. Состав и цены зависят от дня.",
+      "items": [
+        [
+          "Кебаб из баранины",
+          null
+        ],
+        [
+          "Шпинатная паста",
+          null
+        ],
+        [
+          "Хумус",
+          null
+        ],
+        [
+          "Осьминог",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "На ужин нужна бронь. У The Vale кнопка Book Now ведёт в SevenRooms. В старой форме TableCheck запись была недоступна.",
+      "advice": "В праздники проверьте свободные даты сразу. Если форма не показывает мест, позвоните.",
+      "archive": "https://www.tablecheck.com/en/shops/carrotsticksandcravings-northmiznon/reserve",
+      "sources": [
+        "NISADE",
+        "Запись The Vale"
+      ],
+      "actions": {
+        "Запись через отель": "https://www.thevaleniseko.com/",
+        "Позвонить": "tel:+818059401417"
+      }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "По склону Ace Family к The Vale. Вход в ресторан у подножия.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "23:00",
+        "from": "2026-12-07",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "taj-hirafu",
+    "name": "Taj Mahal Niseko Hirafu",
+    "point": [
+      42.859217,
+      140.705046
+    ],
+    "area": "town",
+    "access": "У Seicomart · ресторан на 1-jo 3-3-8",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Taj Set с двумя карри и нааном",
+    "price": 2068,
+    "full": 3,
+    "why": "В обеденном сете два карри, куриное и овощное, плюс наан. Здесь можно попросить уровень VM, самый мягкий из шести.",
+    "hours": "Ежедневно 11:00–22:00, заказы до 21:30. Время окончания обеденных сетов уточняйте.",
+    "tip": "Рядом стоит фудтрак Taj Express. Цены, наборы и часы у них разные.",
+    "photo": "https://cdn.sanity.io/images/fyrboju4/production/198f275c91f061fffcd2e5467b3abc03eaa2d986-2400x1600.png?w=256&fit=max&auto=format&q=75&bg=FDF6EC",
+    "alt": "Фото · Taj Mahal Niseko Hirafu",
+    "sources": {
+      "Меню ресторана": "https://www.tajmahalgroup.com/en/menu/niseko-hirafu/",
+      "Филиалы и часы": "https://www.tajmahalgroup.com/en/locations/",
+      "EATS 26/27 · с. 46": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=46"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню ресторана",
+      "note": "С налогом. Первые три позиции доступны в обед. К отдельному карри гарнир заказывают дополнительно.",
+      "items": [
+        [
+          "Taj Set, обед",
+          2068
+        ],
+        [
+          "Суп-карри с ножкой, рисом и нааном",
+          2035
+        ],
+        [
+          "Executive Set, обед",
+          2915
+        ],
+        [
+          "Taj Special Chicken",
+          2640
+        ],
+        [
+          "Butter Chicken",
+          2904
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Заказ можно забрать без столика. Мест в зале мало, сезонный гид советует брать еду с собой.",
+      "advice": "Если хочется поесть внутри, перед выходом уточните, есть ли свободный стол.",
+      "sources": [
+        "Филиалы и часы",
+        "EATS 26/27 · с. 46"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136557505"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "flats",
+    "name": "The Flats.",
+    "point": [
+      42.860298,
+      140.705739
+    ],
+    "area": "town",
+    "access": "Chatrium Niseko · 1-й этаж",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Стейк из вагю с супом и десертом",
+    "price": 19800,
+    "full": 3,
+    "why": "Основной вариант для любителей стейков. К местной говядине подают домашний суп, салат и крем-брюле.",
+    "hours": "1 декабря — 31 марта. Ужин 17:00–23:00, кухня до 21:00.",
+    "tip": "Если кто-то не ест говядину, при записи можно уточнить замену на оленину или куриную грудку.",
+    "photo": "https://cdn1.tablecheck.com/menu_items/66d992daf929043f964e40ba/images/md/be8f36c5.jpg?1725617516",
+    "alt": "Фото · The Flats.",
+    "sources": {
+      "Цены TableCheck": "https://www.tablecheck.com/en/shops/theflats-restaurantbar/reserve",
+      "Ресторан": "https://www.theflats.jp/",
+      "EATS 26/27 · с. 48": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=48"
+    },
+    "estimate": "service",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Цены TableCheck",
+      "note": "За человека с налогом, плюс 10% за обслуживание. Только позиции зимы 2026/27.",
+      "items": [
+        [
+          "Сет со стейком вагю",
+          19800
+        ],
+        [
+          "Омакасэ",
+          33000
+        ],
+        [
+          "Премиальный курс вагю",
+          55000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "В ресторан бронируют места или сет. В бар заходят без записи, суши бронируют отдельно. За отмену сета в последние 72 часа удерживают от 50%.",
+      "advice": "На ужин закладывайте 1–2 недели. Проверьте раздел Restaurant в форме.",
+      "sources": [
+        "Ресторан",
+        "EATS 26/27 · с. 48"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/theflats-restaurantbar/reserve"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "sansui",
+    "name": "Sansui Dining",
+    "point": [
+      42.860815,
+      140.700142
+    ],
+    "area": "base",
+    "access": "У Ace · Sansui Niseko, нижний этаж",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Мягкое запечённое карри с вагю",
+    "price": 4500,
+    "full": 3,
+    "why": "В японском карри с мягкой остротой есть рис с копчёной редькой, яйцо онсэн и камамбер с Хоккайдо. Полноценный горячий обед.",
+    "hours": "Обед 11:30–14:30, кухня до 14:00. Ужин 17:00–22:00, кухня до 21:30.",
+    "tip": "Альтернатива карри — удон со свиной грудинкой. В том же отеле есть отдельная суши-стойка Sushi Shin.",
+    "photo": "https://sansuiniseko.com/wp-content/uploads/DSC00005-2.jpg",
+    "alt": "Фото · Sansui Dining",
+    "sources": {
+      "Обеденное меню": "https://sansuiniseko.com/wp-content/uploads/Sansui-Dining-Menu-Winter-2026-27-2.pdf",
+      "Правила отеля": "https://sansuiniseko.com/drink-dine/sansui-dining/",
+      "TableCheck": "https://www.tablecheck.com/en/shops/sansui-dining/reserve",
+      "Доступ со склона": "https://sansuiniseko.com/experience/ski-facilities/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Обеденное меню",
+      "note": "Зимнее обеденное меню. На ужин выбор другой.",
+      "items": [
+        [
+          "Удон со свиной грудинкой",
+          3000
+        ],
+        [
+          "Запечённое карри с вагю",
+          4500
+        ],
+        [
+          "Корейка Русуцу с репой",
+          6000
+        ],
+        [
+          "Рис с жирным тунцом и икрой",
+          6500
+        ],
+        [
+          "Стейк из вагю Сираои",
+          8500
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Отель требует бронь и на обед, и на ужин. Завтрак только для проживающих.",
+      "advice": "Проверьте обед за несколько дней, новогодний ужин — сразу после выбора дат.",
+      "sources": [
+        "Правила отеля",
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/sansui-dining/reserve"
+      }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "Со стороны Ace к Sansui Niseko. Лыжный вход отеля может быть доступен только постояльцам.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "rhythm",
+    "name": "Rhythm & Beans Coffee · Base",
+    "point": [
+      42.862088,
+      140.702282
+    ],
+    "area": "town",
+    "access": "Rhythm Base · 1-jo 3-7-6",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Кофе и выпечка",
+    "price": null,
+    "full": 1,
+    "why": "Кофе Allpress, сладкие и несладкие закуски прямо в здании проката. Удобно совместить с получением снаряжения.",
+    "hours": "Зимой утром и днём. Отдельные часы кофейни уточняйте у проката.",
+    "tip": "В Хирафу несколько магазинов Rhythm. Для этой кофейни нужен Rhythm Base.",
+    "photo": "https://rhythmjapan.com/getmedia/643412be-1cf9-46e3-b85a-38ad9eda19cf/_0002_RHYTHM-BASE-day",
+    "alt": "Здание Rhythm Base",
+    "sources": {
+      "EATS 26/27 · с. 39": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=39",
+      "Rhythm Hirafu": "https://rhythmjapan.com/rhythm-hirafu",
+      "Филиалы": "https://rhythmjapan.com/store-finder"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "EATS 26/27 · с. 39",
+      "note": "В зимнем гиде указаны категории. Прайс и ассортимент витрины не опубликованы.",
+      "items": [
+        [
+          "Кофе Allpress",
+          null
+        ],
+        [
+          "Сладкая выпечка",
+          null
+        ],
+        [
+          "Несладкий перекус",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "За кофе подходите к стойке. Рассчитывайте на перекус с собой.",
+      "sources": [
+        "Rhythm Hirafu",
+        "Филиалы"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136230164"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
+  },
+  {
+    "id": "kanon",
+    "name": "Crab Dining Kanon",
+    "point": [
+      42.859905,
+      140.706985
+    ],
+    "area": "town",
+    "access": "Lower Hirafu · 2-jo 1-1-20",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Три вида краба и сябу-сябу с говядиной Кобе",
+    "price": 17000,
+    "full": 3,
+    "why": "В одном ужине варёный волосатый краб, снежный краб с устрицами в набэ и камчатский краб на гриле. Дальше подают говядину A5 и рис.",
+    "hours": "С 1 декабря по 11 апреля. Ужин 17:30–21:30.",
+    "tip": "При бронировании можно заменить говядину на чёрную свинину Кагосимы. Морского ежа заказывают отдельно.",
+    "photo": "https://cdn0.tablecheck.com/menu_items/6aca1e0ca13a756f2b00636d/images/md/ae0db8d7.jpg?1796368567",
+    "alt": "Фото · Crab Dining Kanon",
+    "sources": {
+      "Меню Kanon": "https://www.niseko-crab-kanon.com/menu",
+      "Часы": "https://www.niseko-crab-kanon.com/",
+      "Условия": "https://www.niseko-crab-kanon.com/reservation",
+      "TableCheck": "https://www.tablecheck.com/en/shops/niseko-crab-kanon/reserve"
+    },
+    "estimate": "service",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню Kanon",
+      "note": "За человека с налогом, плюс 10% за обслуживание. Лоток морского ежа рассчитан примерно на двоих.",
+      "items": [
+        [
+          "Курс с тремя крабами и Кобе A5",
+          17000
+        ],
+        [
+          "Замена Кобе на свинину по запросу",
+          null
+        ],
+        [
+          "Сашими из морского ежа, 100 г",
+          15000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Только по предварительной записи. Для двоих выбирайте общий зал Open Area. Форма требует предоплату.",
+      "advice": "На каникулы смотрите запись за несколько недель или раньше.",
+      "sources": [
+        "Часы",
+        "Условия",
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/niseko-crab-kanon/reserve"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-04-11"
+      }
+    ]
+  },
+  {
+    "id": "ryuno",
+    "name": "BBQ Yakiniku Ryuno Mai",
+    "point": [
+      42.86033,
+      140.705174
+    ],
+    "area": "town",
+    "access": "Upper Hirafu · 1-jo 3-2-16",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Говядина с овощами на гриле",
+    "price": 8000,
+    "full": 3,
+    "why": "На столе бездымный гриль. Можно самим выбирать прожарку кусочков говядины и поджарить рядом овощи с Хоккайдо.",
+    "hours": "Зимой вход на обед с 12:00 до 13:00. На ужин три окна посадки — с 16:00, 18:30 и 20:15.",
+    "tip": "Рядом работает Ryunabe. Для мяса на гриле выбирайте адрес 2-16. На 2-17 подают набэ.",
+    "photo": "https://cdn.prod.website-files.com/682fb84de237296e1a6d6b77/682fb84de237296e1a6d7124_BBQ_Yakiniku_Ryuno_Mai-01.jpg",
+    "alt": "Фото · BBQ Yakiniku Ryuno Mai",
+    "sources": {
+      "EATS 26/27 · с. 14": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=14",
+      "Niseko Tourism": "https://www.nisekotourism.com/listing/bbq-yakiniku-ryuno-mai",
+      "TableCheck": "https://www.tablecheck.com/en/shops/bbq-yakiniku-ryuunomai/reserve",
+      "Адрес": "https://www.tablecheck.com/en/bbq-yakiniku-ryuunomai"
+    },
+    "estimate": "budget",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "EATS 26/27 · с. 14",
+      "note": "Состав по EATS. Архивный бюджет Wine & Dine — ¥8 000–18 000 с человека. Цен отдельных порций нет.",
+      "items": [
+        [
+          "Говядина для якинику",
+          null
+        ],
+        [
+          "Овощи Хоккайдо для гриля",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "required",
+        "dinner": "required"
+      },
+      "note": "Запись минимум за 24 часа. С декабря при отмене в пределах 30 дней до визита указана плата ¥5 000 с человека. Время окончания сеанса фиксировано.",
+      "advice": "Для длинного ужина выбирайте начало сеанса. На праздники ищите стол за несколько недель.",
+      "archive": "https://www.winedineniseko.com/ja/niseko-restaurants/bbq-yakiniku-mai",
+      "sources": [
+        "Niseko Tourism",
+        "TableCheck",
+        "Адрес"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/bbq-yakiniku-ryuunomai/reserve",
+        "Позвонить": "tel:+81136555299"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "13:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "16:00",
+        "end": "17:15",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "18:30",
+        "end": "19:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "20:15",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "ryunabe",
+    "name": "Ryunabe",
+    "point": [
+      42.860336,
+      140.705055
+    ],
+    "area": "town",
+    "access": "Upper Hirafu · 1-jo 3-2-17",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Китайский хот-пот с морепродуктами",
+    "price": 15000,
+    "full": 3,
+    "why": "В центр стола приносят кастрюлю с бульоном долгой варки. К нему идут продукты с Хоккайдо, в конце можно добавить лапшу или рис.",
+    "hours": "Зимой первый вход 17:00–17:45, второй 20:30–21:00. В марте отдельный порядок.",
+    "tip": "Уточните, какой бульон самый мягкий. Сначала нужен полный набор, только потом можно дозаказывать отдельные продукты.",
+    "photo": "https://assets.nisade.com/restaurants/_1200x630_crop_center-center_82_none/Niseko-Ryunabe-8.jpg?mtime=1729735114",
+    "alt": "Фото · Ryunabe",
+    "sources": {
+      "NISADE": "https://nisade.com/restaurants/ryunabe",
+      "Блюда и адрес": "https://www.tablecheck.com/en/ryunabe",
+      "TableCheck": "https://www.tablecheck.com/en/shops/ryunabe/reserve"
+    },
+    "estimate": "budget",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "NISADE",
+      "note": "Бюджет NISADE — ¥15 000–30 000 на человека. Взнос в форме записи не является ценой ужина.",
+      "items": [
+        [
+          "Хот-пот с морепродуктами",
+          null
+        ],
+        [
+          "Завершение с лапшой",
+          null
+        ],
+        [
+          "Завершение с рисом",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "При записи берут невозвратный депозит ¥8 000 с гостя. Первый стол освобождают до 20:00, второй до 23:00. В марте дают два часа.",
+      "advice": "Проверьте даты за несколько недель и согласуйте выбор с напарником до оплаты.",
+      "sources": [
+        "Блюда и адрес",
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/ryunabe/reserve",
+        "Позвонить": "tel:+815018094280"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "17:45",
+        "from": "2026-12-01",
+        "until": "2027-02-28"
+      },
+      {
+        "meal": "dinner",
+        "start": "20:30",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-02-28"
+      }
+    ]
+  },
+  {
+    "id": "hirafutei",
+    "name": "Prince Hotel Niseko Hirafutei",
+    "point": [
+      42.859453,
+      140.701407
+    ],
+    "area": "base",
+    "access": "Хирафудзака · ресторан отеля",
+    "kind": "meal",
+    "meals": [
+      "breakfast",
+      "dinner"
+    ],
+    "dish": "Шведский стол",
+    "price": null,
+    "full": 3,
+    "why": "Буфет с японскими, западными и китайскими блюдами. Подойдёт, если хочется самому собрать тарелку и выбрать размер порции.",
+    "hours": "В EATS указаны завтрак и ужин. Часы и доступ без проживания не подтверждены.",
+    "tip": "Отель близко, но до визита нужен звонок. В меню дня могут быть утка или оленина, состав меняется.",
+    "photo": "https://www.powderlife.com/wp-content/uploads/2019/11/niseko-restaurants-prince-hotel-hirafutei-01.jpg",
+    "alt": "Фото · Prince Hotel Niseko Hirafutei",
+    "sources": {
+      "EATS 26/27 · с. 39": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=39",
+      "Обзор Powderlife": "https://www.powderlife.com/blog/prince-hotel-hirafutei/"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "EATS 26/27 · с. 39",
+      "note": "Формат по сезонному справочнику. Старая цена из обзора 2019 года не использована.",
+      "items": [
+        [
+          "Завтрак, шведский стол",
+          null
+        ],
+        [
+          "Ужин с сезонными блюдами",
+          null
+        ],
+        [
+          "Утка по-японски, когда есть в меню",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "check",
+        "dinner": "check"
+      },
+      "note": "Пока не удалось подтвердить, принимают ли гостей без проживания. В подборки без брони и на текущий час ресторан не входит.",
+      "advice": "Сначала позвоните в отель и уточните доступ для двоих и цену.",
+      "sources": [
+        "Обзор Powderlife"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136232239"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "От Ace Family Quad пешком по улицам Хирафу. Закладывайте время на подъём по улице.",
+    "schedule": []
+  },
+  {
+    "id": "hito",
+    "name": "HITO by TACUBO",
+    "point": [
+      42.863372,
+      140.699781
+    ],
+    "area": "base",
+    "access": "MUWA Niseko · со стороны King Holiday",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Бургер из говядины Токати с картофелем",
+    "price": 4200,
+    "full": 3,
+    "why": "Горячий обед у трассы. К бургеру добавляют картошку фри и соленья. В меню четыре пасты и два варианта стейка по 200 г.",
+    "hours": "Обед 11:30–15:00, заказы до 14:30. Ужин с 17:00 до 22:30.",
+    "tip": "Для мягкого варианта уточните соус. Пенне с устрицами готовят с острой аррабьятой. Вечером у ресторана отдельные курсы.",
+    "photo": "https://prcdn.freetls.fastly.net/release_image/126569/23/126569-23-38b2b179e34947b537f10d30d27ff813-486x324.jpg?width=1950&height=1350&quality=85&format=jpeg&auto=webp&fit=bounds&bg-color=fff",
+    "alt": "Фото · HITO by TACUBO",
+    "sources": {
+      "Меню MUWA": "https://prtimes.jp/main/html/rd/p/000000023.000126569.html",
+      "TableCheck": "https://www.tablecheck.com/en/shops/hito-by-tacubo/reserve",
+      "EATS 26/27 · с. 15": "https://assets.experienceniseko.com/documents/261119_EATS_2026_27.pdf#page=15",
+      "Доступ со склона": "https://www.muwaniseko.com/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню MUWA",
+      "note": "Обеденные цены из декабрьского анонса MUWA с налогом и обслуживанием. Праздничный ужин 24–25 декабря и 31 декабря — 3 января.",
+      "items": [
+        [
+          "Паста на выбор",
+          3800
+        ],
+        [
+          "Бургер Токати с гарниром",
+          4200
+        ],
+        [
+          "Стриплойн Токати, 200 г",
+          12000
+        ],
+        [
+          "Вырезка Токати, 200 г",
+          15000
+        ],
+        [
+          "Вечерний курс HITO",
+          36000
+        ],
+        [
+          "Праздничный курс",
+          39000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "advised",
+        "dinner": "advised"
+      },
+      "note": "На обед можно забронировать места без предзаказа. Для ужина выберите курс на свою дату. В праздники в форме отдельное предложение.",
+      "advice": "Для обеда проверьте календарь за несколько дней, для праздничного ужина — за несколько недель.",
+      "sources": [
+        "TableCheck",
+        "EATS 26/27 · с. 15"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/hito-by-tacubo/reserve"
+      }
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До MUWA рядом с King Holiday. Уточните у входа, где оставить снаряжение.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "22:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "godiva",
+    "name": "GODIVA · Alpen Node",
+    "point": [
+      42.861164,
+      140.699144
+    ],
+    "area": "base",
+    "access": "Низ Ace Gondola · фудтрак у Alpen Node",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Горячий молочный шоколад",
+    "price": 900,
+    "full": 1,
+    "why": "Быстрая остановка у гондолы. Есть горячий шоколад с 50% какао и три холодных варианта Chocolixir со взбитыми сливками.",
+    "hours": "С 28 ноября по 4 апреля, 10:00–16:00.",
+    "tip": "Если нужен полноценный обед, в самом Alpen Node есть карри и рис в Powderhood.",
+    "photo": "https://www.grand-hirafu.jp/datas/cache/images/2026/11/05/2160x_ea1e9d427fb5664c32c517a73e421e58_837c177ec404724ef609a0aa2a702201d1d7ab87.jpg",
+    "alt": "Фото · GODIVA · Alpen Node",
+    "sources": {
+      "Меню GODIVA": "https://www.grand-hirafu.jp/datas/cache/images/2026/11/04/1500x_ea1e9d427fb5664c32c517a73e421e58_151e6020774ccd798815e27c89aa41c4e9427e12.jpg",
+      "Grand Hirafu": "https://www.grand-hirafu.jp/snow/restaurants/godiva/"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню GODIVA",
+      "note": "Цена за напиток. Горячий вариант в правом нижнем углу оригинала.",
+      "items": [
+        [
+          "Горячий молочный шоколад, 50% какао",
+          900
+        ],
+        [
+          "Белый Chocolixir",
+          1000
+        ],
+        [
+          "Молочный Chocolixir",
+          1000
+        ],
+        [
+          "Тёмный Chocolixir",
+          1000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Фудтрак у нижней станции. Подходите к окну выдачи, напитки с собой.",
+      "sources": [
+        "Grand Hirafu"
+      ]
+    },
+    "sector": "hirafu",
+    "ski": true,
+    "approach": "До нижней станции Ace Gondola. Дальше пешком к Alpen Node.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "10:00",
+        "end": "11:00",
+        "from": "2026-11-28",
+        "until": "2027-04-04"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "16:00",
+        "from": "2026-11-28",
+        "until": "2027-04-04"
+      }
+    ]
+  },
+  {
+    "id": "bears",
+    "name": "Paradise Hutte · Bears Café",
+    "point": [
+      42.856272,
+      140.652403
+    ],
+    "area": "hill",
+    "access": "Annupuri · чуть ниже верха Jumbo Quad № 1",
+    "kind": "cafe",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Горячий кофе",
+    "price": null,
+    "full": 1,
+    "why": "Небольшое деревянное кафе прямо на склоне. Полезно, если хочется погреться и не спускаться в центр курорта.",
+    "hours": "10:00–16:00, заказы до 15:30. Ориентировочно с середины декабря до конца марта.",
+    "tip": "Внутри всего 26 мест. Для сытного обеда внизу есть Nook и Rest House.",
+    "photo": "https://www.annupuri.info/en/restaurant/img/restaurant-03_01.jpg",
+    "alt": "Фото · Paradise Hutte · Bears Café",
+    "sources": {
+      "Annupuri": "https://www.annupuri.info/en/restaurant/",
+      "Best Niseko": "https://www.bestniseko.com/eat/paradise-hut"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Annupuri",
+      "note": "Оператор подтверждает кофе, местный гид упоминает лёгкую еду. Подробного прайса нет.",
+      "items": [
+        [
+          "Горячий кофе",
+          null
+        ],
+        [
+          "Лёгкие блюда, ассортимент на месте",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "По справочнику здесь живая очередь. Время работы зависит от сезона и работы подъёмников.",
+      "sources": [
+        "Best Niseko"
+      ]
+    },
+    "sector": "annupuri",
+    "ski": true,
+    "approach": "К хижине чуть ниже верхней станции Jumbo Quad № 1. Всего 26 мест.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "10:00",
+        "end": "15:30",
+        "from": "2026-12-15",
+        "until": "2027-03-31"
+      }
+    ],
+    "station": "Jumbo Quad Lift #1"
+  },
+  {
+    "id": "eff",
+    "name": "eff eff",
+    "point": [
+      42.846867,
+      140.645985
+    ],
+    "area": "base",
+    "access": "Annupuri · у подножия, 2-й этаж над мастерской",
+    "kind": "meal",
+    "meals": [
+      "lunch"
+    ],
+    "dish": "Три колбаски, салат и хлеб",
+    "price": 1200,
+    "full": 3,
+    "why": "В маленьком зале над колбасной мастерской зимой топят печь. В обеденный набор входят братвурст, белая колбаска и чоризо.",
+    "hours": "Зимой с января по март, 11:00–15:00, сеты до 14:00. Закрыто по вторникам и средам. В новогодние дни уточняйте.",
+    "tip": "Чоризо может быть острым. Можно заказать по отдельности братвурст и хлеб за ¥820.",
+    "photo": "https://nisekoefef.jp/images/restaurant_memu1.jpg",
+    "alt": "Фото · eff eff",
+    "sources": {
+      "Меню eff eff": "https://nisekoefef.jp/restaurant",
+      "Адрес и выходные": "https://nisekoefef.jp/access"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню eff eff",
+      "note": "Меню ресторана на втором этаже. У магазина и отдельного киоска другие часы и цены.",
+      "items": [
+        [
+          "Набор из трёх колбасок с салатом и хлебом",
+          1200
+        ],
+        [
+          "Карри с колбаской и салатом",
+          1200
+        ],
+        [
+          "Братвурст",
+          700
+        ],
+        [
+          "Белая колбаска",
+          800
+        ],
+        [
+          "Мясной хлеб",
+          900
+        ],
+        [
+          "Хлеб",
+          120
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "walk"
+      },
+      "note": "В обед заходят в зал над мастерской. Отдельной формы записи нет. На сайте отмечены новогодние каникулы без точных дат.",
+      "advice": "Перед поездкой в начале января уточните дату открытия.",
+      "sources": [
+        "Адрес и выходные"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136583162"
+      }
+    },
+    "sector": "annupuri",
+    "ski": false,
+    "approach": "От Dream Quad № 1 пешком за пределы лыжной зоны. Ресторан над магазином.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "14:00",
+        "from": "2027-01-04",
+        "until": "2027-03-31",
+        "off": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eclat",
+    "name": "Fusion Restaurant Eclat",
+    "point": [
+      42.850264,
+      140.644448
+    ],
+    "area": "base",
+    "access": "Annupuri · Northern Resort, 2-й этаж",
+    "kind": "meal",
+    "meals": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Обеденный шведский стол",
+    "price": 3500,
+    "full": 3,
+    "why": "Зимой можно набрать полноценный обед из японских и западных блюд и вернуться на склон. Удобно на двоих с разными вкусами.",
+    "hours": "Обеденный буфет 16 декабря — 22 марта, 11:30–14:30, заказы до 14:00. Завтрак с 07:00, ужин 17:30–21:30, кухня до 21:00.",
+    "tip": "Детские тарифы на сайте вынесены отдельно. На завтрак и ужин действуют свои цены.",
+    "photo": "https://www.niseko-northern.com/restaurants/wp-content/themes/niseko/img/eclat02_pic01.jpg",
+    "alt": "Фото · Fusion Restaurant Eclat",
+    "sources": {
+      "Тарифы отеля": "https://www.niseko-northern.com/restaurants/eclat.php",
+      "Сроки буфета": "https://www.niseko-northern.com/blog/2026/12/03/",
+      "Annupuri": "https://www.annupuri.info/en/restaurant/",
+      "Best Niseko": "https://www.bestniseko.com/eat/eclat",
+      "Доступ со склона": "https://www.niseko-northern.com/faq/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Тарифы отеля",
+      "note": "За взрослого, налог включён. Для обеда указаны даты зимнего буфета.",
+      "items": [
+        [
+          "Взрослый завтрак",
+          3500
+        ],
+        [
+          "Обеденный буфет",
+          3500
+        ],
+        [
+          "Вечерний буфет",
+          5800
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Ужин без записи, проживающие в отеле имеют приоритет. На завтрак и обед отдельная бронь обычно не требуется.",
+      "advice": "Если идёте со стороны в праздники, заранее проверьте доступ в зал.",
+      "sources": [
+        "Сроки буфета",
+        "Annupuri",
+        "Best Niseko"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136583311"
+      }
+    },
+    "sector": "annupuri",
+    "ski": true,
+    "approach": "К Northern Resort со стороны Dream Quad № 1. Лыжный вход через шкафчики отеля, гостевой вход уточните.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:00",
+        "end": "09:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:00",
+        "from": "2026-12-16",
+        "until": "2027-03-22"
+      }
+    ]
+  },
+  {
+    "id": "annon",
+    "name": "Shikisai Dining an-non",
+    "point": [
+      42.850264,
+      140.644448
+    ],
+    "area": "base",
+    "access": "Annupuri · Northern Resort",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Сябу-сябу со свининой",
+    "price": 8000,
+    "full": 3,
+    "why": "Зимний ужин с общей кастрюлей. На выбор свинина тонкими ломтиками или набэ с крабом. В курс входят закуски, блюдо на пару, рис и десерт.",
+    "hours": "10 декабря — 22 марта, 17:30–21:30. Заказы до 21:00.",
+    "tip": "Доплата ¥2 200 на сайте относится только к подходящим ужинным талонам отеля. Для гостя с улицы указана полная цена.",
+    "photo": "https://www.niseko-northern.com/blog/wp-content/uploads/2026/11/3280533a392b622a6253b9baa9a6bc9f-300x171.jpg",
+    "alt": "Фото · Shikisai Dining an-non",
+    "sources": {
+      "Ресторан": "https://www.niseko-northern.com/restaurants/annon.php",
+      "Зимние наборы": "https://www.niseko-northern.com/blog/2026/12/03/",
+      "Доступ со склона": "https://www.niseko-northern.com/faq/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Ресторан",
+      "note": "Стоимость на одного с налогом и обслуживанием.",
+      "items": [
+        [
+          "Сябу-сябу со свининой",
+          8000
+        ],
+        [
+          "Крабовое набэ",
+          8000
+        ],
+        [
+          "Замена риса на суши или футомаки, доплата",
+          4000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "required"
+      },
+      "note": "Строго по записи. В зале 11 столов. Для уточнения на сегодня отель указывает основной телефон.",
+      "advice": "Проверьте места за 1–2 недели. Во время звонка согласуйте выбор набэ и доступ без проживания.",
+      "sources": [
+        "Зимние наборы"
+      ],
+      "actions": {
+        "Позвонить": "tel:+81136583311"
+      }
+    },
+    "sector": "annupuri",
+    "ski": true,
+    "approach": "К Northern Resort со стороны Dream Quad № 1. Лыжный вход через шкафчики отеля, гостевой вход уточните.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:00",
+        "from": "2026-12-10",
+        "until": "2027-03-22"
+      }
+    ]
+  },
+  {
+    "id": "deli",
+    "name": "Deli · Park Hyatt",
+    "point": [
+      42.893717,
+      140.699772
+    ],
+    "area": "base",
+    "access": "Hanazono · Park Hyatt, кондитерская",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Малиновый десерт Madame Figaro",
+    "price": 1080,
+    "full": 1,
+    "why": "Удобно взять выпечку, когда возвращаетесь к гондоле. В кондитерской есть десерты Pierre Hermé и фирменный чизкейк с Хоккайдо.",
+    "hours": "Завтрак 07:00–10:30, кондитерская 11:00–21:00. Зимой Ski Valet Café до 17:00, Grab & Go с 12:00 до 17:00.",
+    "tip": "Чизкейк диаметром 12 см лучше делить. Десерты на заказ и выбор на витрине могут отличаться.",
+    "photo": "https://cdn1.tablecheck.com/menu_items/64edaf0a9346a401222f4dc2/images/md/14c6c472.jpg?1693298443",
+    "alt": "Фото · Deli · Park Hyatt",
+    "sources": {
+      "Заказ десертов": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-deli/reserve",
+      "Часы Park Hyatt": "https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono/dining/deli",
+      "Доступ со склона": "https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Заказ десертов",
+      "note": "Цены заказа навынос, включая налог. Суммы за целые изделия.",
+      "items": [
+        [
+          "Madame Figaro с малиной",
+          1080
+        ],
+        [
+          "Флорентин с лавандой",
+          2700
+        ],
+        [
+          "Чизкейк Хоккайдо, 12 см",
+          5184
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "За выпечкой можно подойти к витрине. В TableCheck оформляют заказ с собой, не столик.",
+      "advice": "Если нужен целый чизкейк, заранее посмотрите доступные даты выдачи.",
+      "sources": [
+        "Часы Park Hyatt"
+      ],
+      "actions": {
+        "Заказать десерт": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-deli/reserve"
+      }
+    },
+    "sector": "hanazono",
+    "ski": true,
+    "approach": "К зданию Park Hyatt у Symphony Gondola. Дальше через отель, правила лыжной комнаты уточните на месте.",
+    "schedule": [
+      {
+        "meal": "breakfast",
+        "start": "07:00",
+        "end": "10:30",
+        "from": "2026-12-07",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-07",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "21:00",
+        "from": "2026-12-07",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "lounge",
+    "name": "The Lounge · Park Hyatt",
+    "point": [
+      42.893717,
+      140.699772
+    ],
+    "area": "base",
+    "access": "Hanazono · Park Hyatt, вид на склон",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Обед с буфетом",
+    "price": 5280,
+    "full": 3,
+    "why": "Обед по формуле semi-buffet. Часть блюд берут с общего стола. Подойдёт для длинного перерыва с видом на горы.",
+    "hours": "Обед 12:00–15:00, ужин 17:00–22:00. На сеанс дают 90 минут. Зимнее предложение 11 декабря — 11 апреля.",
+    "tip": "При бронировании выберите Lunch или Dinner. В соседнем China Kitchen по выходным есть отдельный бранч с димсамами.",
+    "photo": "https://cdn2.tablecheck.com/menu_items/6579ae0f8a5f1500b227f339/images/md/402a6225.jpg?1759457614",
+    "alt": "Фото · The Lounge · Park Hyatt",
+    "sources": {
+      "Цены TableCheck": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-lounge/reserve",
+      "Часы Park Hyatt": "https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono/dining/the-lounge",
+      "Формат приёма": "https://www.tablecheck.com/en/parkhyatt-niseko-lounge",
+      "Доступ со склона": "https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Цены TableCheck",
+      "note": "Взрослые тарифы с налогом. Время на еду ограничено.",
+      "items": [
+        [
+          "Обед, 90 минут",
+          5280
+        ],
+        [
+          "Ужин, 90 минут",
+          9680
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "either",
+        "dinner": "advised"
+      },
+      "note": "На обед принимают и без записи. С 22 по 26 декабря, с 30 декабря по 3 января и 5–6 февраля ужин бронируют только для гостей Park Hyatt.",
+      "advice": "На праздники уточните правила до поездки. Для обеда проверьте места за несколько дней.",
+      "sources": [
+        "Часы Park Hyatt",
+        "Формат приёма"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/parkhyatt-niseko-lounge/reserve"
+      }
+    },
+    "sector": "hanazono",
+    "ski": true,
+    "approach": "К зданию Park Hyatt у Symphony Gondola. Дальше через отель, правила лыжной комнаты уточните на месте.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "12:00",
+        "end": "15:00",
+        "from": "2026-12-11",
+        "until": "2027-04-11"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "22:00",
+        "from": "2026-12-11",
+        "until": "2027-04-11",
+        "skip": [
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03",
+          "2027-02-05",
+          "2027-02-06"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gosh",
+    "name": "Goshiki",
+    "point": [
+      42.846485,
+      140.676185
+    ],
+    "area": "base",
+    "access": "Niseko Village · Green Leaf, 2-й этаж",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Болоньезе",
+    "price": 2800,
+    "full": 3,
+    "why": "Горячий обед с видом на горы. За одним столом можно взять пасту, рамен и японское карри с котлетой. Есть мясной сет на ужин.",
+    "hours": "1 декабря — 31 марта. Обед с 11:30, заказы до 14:30. Ужин с 17:30, заказы до 21:30.",
+    "tip": "Для перекуса на двоих можно разделить гёдза и карааге. Если обед закончился, проверьте Tomioka White этажом ниже.",
+    "photo": "https://niseko-dining.com/api/files/8d90efa6-da3b-4609-b362-576a5f6ccc97",
+    "alt": "Фото · Goshiki",
+    "sources": {
+      "Зимнее меню": "https://niseko-dining.com/api/files/a44c0f28-77da-415c-a896-714862491b13?download=1",
+      "Часы Goshiki": "https://niseko-dining.com/restaurants/goshiki?lang=en",
+      "Схема": "https://webdev.aserious.co/nikoniko/wp-content/uploads/2026/12/NISEKO-YO.MAP_.pdf",
+      "Доступ со склона": "https://www.hilton.com/en/hotels/ctsglup-the-green-leaf-niseko-village/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Зимнее меню",
+      "note": "Налог и обслуживание включены. В разные часы выбор меняется.",
+      "items": [
+        [
+          "Мисо-рамен Нисеко",
+          2000
+        ],
+        [
+          "Карбонара",
+          2700
+        ],
+        [
+          "Болоньезе",
+          2800
+        ],
+        [
+          "Карри с тонкацу",
+          3500
+        ],
+        [
+          "Гёдза",
+          1600
+        ],
+        [
+          "Карааге",
+          1800
+        ],
+        [
+          "Якинику, сет",
+          8000
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "check",
+        "dinner": "check"
+      },
+      "note": "Для посетителей без проживания порядок посадки не указан. Позвоните в Green Leaf перед поездкой, особенно на ужин.",
+      "sources": [
+        "Часы Goshiki",
+        "Схема"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136443311"
+      }
+    },
+    "sector": "village",
+    "ski": true,
+    "approach": "Со склона до Green Leaf у Upper Village Gondola. Внутри отеля пешком.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "14:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "tom",
+    "name": "Tomioka White",
+    "point": [
+      42.846485,
+      140.676185
+    ],
+    "area": "base",
+    "access": "Niseko Village · лобби Green Leaf",
+    "kind": "meal",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Спагетти болоньезе",
+    "price": 2800,
+    "full": 3,
+    "why": "Лаунж с камином и полноценной едой. Удобно встретиться после разных спусков или заказать одну пиццу на двоих и добавить закуски.",
+    "hours": "1 декабря — 31 марта, 11:00–00:00. Время последнего заказа еды уточняйте в баре.",
+    "tip": "Для болоньезе можно выбрать спагетти или пенне. Мисо-рамен дешевле пасты. Если нужна именно пицца, уточните время работы печи.",
+    "photo": "https://niseko-dining.com/api/files/4b473b26-0006-4106-a0dc-386af98c87ef",
+    "alt": "Фото · Tomioka White",
+    "sources": {
+      "Меню бара": "https://niseko-dining.com/api/files/00a85a26-b46a-43a8-bfc4-0fbcb234cdf0?download=1",
+      "Часы Tomioka White": "https://niseko-dining.com/restaurants/tomioka-white?lang=en",
+      "Схема": "https://webdev.aserious.co/nikoniko/wp-content/uploads/2026/12/NISEKO-YO.MAP_.pdf",
+      "Доступ со склона": "https://www.hilton.com/en/hotels/ctsglup-the-green-leaf-niseko-village/"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню бара",
+      "note": "Цены с налогом и обслуживанием. Выбор зависит от времени.",
+      "items": [
+        [
+          "Эдамаме",
+          900
+        ],
+        [
+          "Палочки моцареллы",
+          1800
+        ],
+        [
+          "Мисо-рамен",
+          2000
+        ],
+        [
+          "Наси-горенг",
+          2500
+        ],
+        [
+          "Болоньезе",
+          2800
+        ],
+        [
+          "Карри с тонкацу",
+          3500
+        ],
+        [
+          "Пицца Маргарита",
+          3300
+        ],
+        [
+          "Пицца с курицей терияки",
+          3900
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Лобби-бар, можно подойти за свободным местом. Отдельной формы брони столиков нет.",
+      "sources": [
+        "Часы Tomioka White",
+        "Схема"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136443311"
+      }
+    },
+    "sector": "village",
+    "ski": true,
+    "approach": "Со склона до Green Leaf у Upper Village Gondola. Внутри отеля пешком.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:00",
+        "end": "17:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "24:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "chuya",
+    "name": "Chuya",
+    "point": [
+      42.845565,
+      140.68339
+    ],
+    "area": "base",
+    "access": "Niseko Village · Niseko-yo, № 7 на схеме",
+    "kind": "cafe",
+    "meals": [
+      "lunch",
+      "dinner"
+    ],
+    "dish": "Сэндвич с тонкацу и картофелем",
+    "price": 2000,
+    "full": 3,
+    "why": "В поджаренной бриоши свинина Маккари, капуста и соус. К горячему сэндвичу идут картофельные дольки. В холодный день можно добавить суп на двоих.",
+    "hours": "С 19 декабря по 4 апреля, 11:30–19:30, заказы до 19:00. На странице ресторана часы отличаются от печатного меню.",
+    "tip": "В сэндвиче есть майонез с острой горчицей караси. Попросите без него, а к картофелю возьмите соль с травами.",
+    "photo": "https://niseko-dining.com/api/files/0d32bf44-2f47-48bc-8ae9-2366818931cd",
+    "alt": "Фото · Chuya",
+    "sources": {
+      "Меню Chuya": "https://niseko-dining.com/api/files/31fb428e-c79b-4492-8e94-8d81614b5a21?download=1",
+      "Часы Chuya": "https://niseko-dining.com/restaurants/chuya?lang=en",
+      "Схема Niseko-yo": "https://webdev.aserious.co/nikoniko/wp-content/uploads/2026/12/NISEKO-YO.MAP_.pdf"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню Chuya",
+      "note": "К супам подают домашний хлеб. Метка ориентировочная, сверяйтесь с номером на схеме.",
+      "items": [
+        [
+          "Тонкацу на бриоши",
+          2000
+        ],
+        [
+          "Горячий сэндвич с вагю сукияки",
+          3500
+        ],
+        [
+          "Тыквенный суп",
+          1200
+        ],
+        [
+          "Луковый суп с сыром",
+          1200
+        ],
+        [
+          "Сливочный грибной суп",
+          1400
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "lunch": "walk",
+        "dinner": "walk"
+      },
+      "note": "Кафе для короткой остановки. Можно зайти без записи, в часы пик возможна очередь.",
+      "sources": [
+        "Часы Chuya",
+        "Схема Niseko-yo"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136441111"
+      }
+    },
+    "sector": "village",
+    "ski": false,
+    "approach": "От нижней станции Niseko Gondola пешком по торговой улице Niseko-yo у Community Chair.",
+    "schedule": [
+      {
+        "meal": "lunch",
+        "start": "11:30",
+        "end": "17:00",
+        "from": "2026-12-19",
+        "until": "2027-04-04"
+      },
+      {
+        "meal": "dinner",
+        "start": "17:00",
+        "end": "19:00",
+        "from": "2026-12-19",
+        "until": "2027-04-04"
+      }
+    ]
+  },
+  {
+    "id": "chuan",
+    "name": "Chuan · 川味",
+    "point": [
+      42.8454,
+      140.68281
+    ],
+    "area": "base",
+    "access": "Niseko Village · Niseko-yo, № 4 на схеме",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Сычуаньский хот-пот",
+    "price": 2500,
+    "full": 3,
+    "why": "Китайский ужин с общим котлом. Ингредиенты варят прямо за столом в бульоне со специями. В первую очередь для любителей острого.",
+    "hours": "Зимой с 1 декабря, 18:00–21:00. Уточните последний вход на месте.",
+    "tip": "До посадки узнайте, можно ли взять мягкий бульон. Нижняя граница бюджета не означает, что столько стоит весь хот-пот.",
+    "photo": "https://www.niseko-village.com/wp-content/uploads/2023/09/kawami.jpg",
+    "alt": "Фото · Chuan · 川味",
+    "sources": {
+      "Niseko-yo": "https://www.niseko-village.com/niseko-yo/",
+      "Режим работы": "https://www.niseko-village.com/ja/wp-content/uploads/2026/11/%E3%83%8B%E3%82%BB%E3%82%B3%E4%B8%962026-27%E5%96%B6%E6%A5%AD%E7%8A%B6%E6%B3%81-11.24.pdf",
+      "Схема Niseko-yo": "https://webdev.aserious.co/nikoniko/wp-content/uploads/2026/12/NISEKO-YO.MAP_.pdf",
+      "Wine & Dine": "https://www.winedineniseko.com/niseko-restaurants/chuan-2"
+    },
+    "estimate": "budget",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Niseko-yo",
+      "note": "Wine & Dine указывает диапазон от ¥2 500 до ¥18 000 с человека. Отдельного прайса блюд нет. Положение на схеме приблизительное.",
+      "items": [
+        [
+          "Сычуаньский хот-пот",
+          null
+        ],
+        [
+          "Добавки в бульон по наличию",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "walk"
+      },
+      "note": "Живая очередь по справочнику Wine & Dine. По телефону уточняйте часы и меню.",
+      "archive": "https://www.winedineniseko.com/niseko-restaurants/chuan-2",
+      "sources": [
+        "Режим работы",
+        "Схема Niseko-yo",
+        "Wine & Dine"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136442303"
+      }
+    },
+    "sector": "village",
+    "ski": false,
+    "approach": "От нижней станции Niseko Gondola пешком по торговой улице Niseko-yo у Community Chair.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "18:00",
+        "end": "21:00",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "fire",
+    "name": "Fire on Ice",
+    "point": [
+      42.846632,
+      140.684785
+    ],
+    "area": "base",
+    "access": "Niseko Village · Hilton",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Чурраско без ограничения порций",
+    "price": 11000,
+    "full": 3,
+    "why": "Бразильский гриль. Разные куски мяса подают с шампуров, к ним есть гарниры и десерты. Хороший вариант, если после катания хочется основательно поесть.",
+    "hours": "19 декабря — 28 февраля. Ужин с 17:30, последний заказ в 21:30.",
+    "tip": "Начните с ростбифа или курицы терияки, ягнёнок пряный. К мясу есть картофельное пюре и рис с чесночным маслом.",
+    "photo": "https://niseko-dining.com/api/files/cd423635-b307-42e5-997d-ef8b28c84f21",
+    "alt": "Фото · Fire on Ice",
+    "sources": {
+      "Меню гриля": "https://niseko-dining.com/api/files/ec82c1b4-3b3a-4abb-bbf9-b75acf13d6a8?download=1",
+      "Часы и цены": "https://niseko-dining.com/restaurants/fire-on-ice?lang=en",
+      "Схема": "https://webdev.aserious.co/nikoniko/wp-content/uploads/2026/12/NISEKO-YO.MAP_.pdf",
+      "Доступ со склона": "https://nisekovillage.hiltonjapan.co.jp/activity/winter-information/en"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Меню гриля",
+      "note": "Единый тариф с налогом и обслуживанием. Отдельная цена за каждую подачу не взимается.",
+      "items": [
+        [
+          "Ужин чурраско, взрослый",
+          11000
+        ],
+        [
+          "Стейк и ростбиф в составе ужина",
+          null
+        ],
+        [
+          "Свиная отбивная",
+          null
+        ],
+        [
+          "Куриное бедро терияки",
+          null
+        ],
+        [
+          "Пряный ягнёнок",
+          null
+        ],
+        [
+          "Карамельный флан и мини-чизкейки",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "check"
+      },
+      "note": "Порядок записи для гостей извне не указан. Уточните наличие мест в Hilton до выезда.",
+      "sources": [
+        "Часы и цены",
+        "Схема"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136441111"
+      }
+    },
+    "sector": "village",
+    "ski": true,
+    "approach": "К нижней станции Niseko Gondola перед Hilton. Дальше через отель.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-19",
+        "until": "2027-02-28"
+      }
+    ]
+  },
+  {
+    "id": "melt",
+    "name": "Melt Bar & Grill",
+    "point": [
+      42.846632,
+      140.684785
+    ],
+    "area": "base",
+    "access": "Niseko Village · Hilton",
+    "kind": "meal",
+    "meals": [
+      "dinner"
+    ],
+    "dish": "Вечерний буфет в обычные даты",
+    "price": 9500,
+    "full": 3,
+    "why": "Большой выбор за одним столом. Можно остаться на буфете или дополнить его стейком либо крабом на гриле. Удобно, если хочется разной еды.",
+    "hours": "Ужин с 17:30, заказы до 21:30. Повышенный тариф 22 декабря — 8 января и 5–14 февраля.",
+    "tip": "В праздники базовый ужин стоит ¥11 000, со стейком ¥13 300, с крабом ¥14 900. Сверьте итог для двоих до подтверждения.",
+    "photo": "https://niseko-dining.com/api/files/7da27d2f-f96a-4e0d-af20-b731abf9af46",
+    "alt": "Фото · Melt Bar & Grill",
+    "sources": {
+      "Зимние цены": "https://niseko-dining.com/api/files/785e0f04-67d4-4058-a2f4-5e26eed746b5?download=1",
+      "Праздничные цены": "https://niseko-dining.com/api/files/d11b289e-dbe7-4550-bbd4-351c7183040b?download=1",
+      "Часы Hilton": "https://niseko-dining.com/restaurants/melt?lang=en",
+      "TableCheck": "https://www.tablecheck.com/en/shops/nisekomelt/reserve",
+      "Доступ со склона": "https://nisekovillage.hiltonjapan.co.jp/activity/winter-information/en"
+    },
+    "estimate": "",
+    "pick": true,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Зимние цены",
+      "note": "Полная стоимость на взрослого с налогом и обслуживанием. Праздничные даты приведены в карточке.",
+      "items": [
+        [
+          "Буфет",
+          9500
+        ],
+        [
+          "Буфет и стейк сирлойн",
+          12300
+        ],
+        [
+          "Буфет и камчатский краб",
+          12300
+        ],
+        [
+          "Праздничный буфет",
+          11000
+        ],
+        [
+          "Праздничный буфет со стейком",
+          13300
+        ],
+        [
+          "Праздничный буфет с крабом",
+          14900
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "dinner": "advised"
+      },
+      "note": "Зимой у проживающих в Hilton приоритет. Для гостей извне запись открывается за месяц.",
+      "advice": "На праздничные вечера проверяйте места в день открытия записи. Если в форме нет времени, в Hilton предлагают позвонить.",
+      "sources": [
+        "Праздничные цены",
+        "Часы Hilton",
+        "TableCheck"
+      ],
+      "actions": {
+        "Забронировать": "https://www.tablecheck.com/en/shops/nisekomelt/reserve",
+        "Позвонить": "tel:+81136441111"
+      }
+    },
+    "sector": "village",
+    "ski": true,
+    "approach": "К нижней станции Niseko Gondola перед Hilton. Дальше через отель.",
+    "schedule": [
+      {
+        "meal": "dinner",
+        "start": "17:30",
+        "end": "21:30",
+        "from": "2026-12-01",
+        "until": "2027-03-31"
+      }
+    ]
+  },
+  {
+    "id": "rhythm-summit",
+    "name": "Rhythm & Beans Coffee · Summit",
+    "point": [
+      42.859109,
+      140.70445
+    ],
+    "area": "town",
+    "access": "Rhythm Summit · 1-jo 3-3-19",
+    "kind": "cafe",
+    "meals": [
+      "breakfast",
+      "lunch"
+    ],
+    "dish": "Кофе Allpress",
+    "price": null,
+    "full": 1,
+    "why": "Кофейная стойка и бар в магазине снаряжения в центре Хирафу. Здесь можно встретиться утром или подождать, пока другу подгоняют ботинки.",
+    "hours": "Утром и днём. Часы стойки отличаются от часов магазина. По городскому справочнику ориентир с 08:00 до 13:00, с пятницы по воскресенье до 17:00. Уточните филиал по телефону.",
+    "tip": "У Rhythm две кофейни. Для этой ищите Summit у перекрёстка в центре. В зимнем обзоре упоминают овсяное, соевое и миндальное молоко.",
+    "photo": "https://rhythmjapan.com/getmedia/01b962f6-2548-4b96-bf03-f63684dcf5f0/17-12-24_RhythmSummit_WEBRES_DSC00042_NR.jpg?width=1050&height=480&mode=cover",
+    "alt": "Вход в Rhythm Summit",
+    "sources": {
+      "Кафе Rhythm Summit": "https://rhythmjapan.com/rhythm-summit-niseko",
+      "Филиалы": "https://rhythmjapan.com/store-finder",
+      "Обзор зимы 24/25": "https://static1.squarespace.com/static/5a436e33cd39c33f3140658c/t/67598a1323df1506e3b9e2e1/1733921360821/What%27s%2BOn-issue%2B52-web.pdf",
+      "Гид Куттяна": "https://niseko.co.jp/shops/rhythm-beans-coffee/?hl=en"
+    },
+    "estimate": "",
+    "pick": false,
+    "menu": {
+      "asOf": "2026-12-23",
+      "source": "Кафе Rhythm Summit",
+      "note": "По описанию магазина и зимнему обзору 2024/25. Проверьте варианты молока у стойки. Открытого прайса нет.",
+      "items": [
+        [
+          "Кофе Allpress",
+          null
+        ],
+        [
+          "Кофе на растительном молоке",
+          null
+        ],
+        [
+          "Напитки бара",
+          null
+        ]
+      ]
+    },
+    "booking": {
+      "asOf": "2026-12-23",
+      "byMeal": {
+        "breakfast": "walk",
+        "lunch": "walk"
+      },
+      "note": "Кофе у стойки без записи. Справочник совмещает адрес Summit и телефон Base. Здесь указан прямой номер магазина Summit.",
+      "sources": [
+        "Филиалы",
+        "Обзор зимы 24/25",
+        "Гид Куттяна"
+      ],
+      "actions": {
+        "Уточнить по телефону": "tel:+81136557900"
+      }
+    },
+    "sector": "hirafu",
+    "ski": false,
+    "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
+    "schedule": []
   }
 ]
