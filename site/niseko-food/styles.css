@@ -73,6 +73,13 @@ option { color: var(--text); background: var(--card) }
 .copy { display: flex; flex-direction: column; flex: 1; min-width: 0; align-items: start; gap: 3px }
 .copy b { font-size: 20px; line-height: 1.2; letter-spacing: -.04em }
 small,.muted { color: var(--soft); font-size: 13px; line-height: 1.4 }
+.rating { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap }
+.rating.empty { color: var(--soft); font-weight: 400 }
+.leaflet-tooltip .rating { color: inherit }
+.rating-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin: 0 0 4px }
+.rating-row .rating { font-size: 15px }
+.rating-row a { padding-block: 4px; color: var(--text) }
+.rating-row small { flex: 1 0 100% }
 .copy .dish { margin-top: 3px; line-height: 1.3; font-size: 14px }
 .stats { display: flex; gap: 14px; padding-top: 6px; align-items: center; margin-top: auto; flex-wrap: wrap }
 .price { color: var(--accent); font-weight: 700; font-size: 16px }

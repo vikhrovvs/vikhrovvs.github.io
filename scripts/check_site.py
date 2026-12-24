@@ -151,6 +151,7 @@ def check_niseko() -> None:
     places = json.loads((directory / "places.json").read_text(encoding="utf-8"))
     assert places and len({p["id"] for p in places}) == len(places), "Duplicate Niseko ID"
     assert "tozanken" in {p["id"] for p in places}, "Missing Niseko distance origin"
+    rated = 0
     for p in places:
         assert re.fullmatch(r"[a-z0-9-]+", p["id"]), p["id"]
         lat, lon = p["point"]
@@ -184,6 +185,20 @@ def check_niseko() -> None:
         assert all(p[k].strip() for k in ("name", "dish", "why", "hours", "access", "tip", "alt")), p["id"]
         assert p["sources"], p["id"]
         links = [p["photo"], *p["sources"].values()]
+        rating = p["rating"]
+        assert date.fromisoformat(rating["asOf"]).isoformat() == rating["asOf"], p["id"]
+        assert ("value" in rating) != ("byMeal" in rating), p["id"]
+        if "byMeal" in rating:
+            assert rating["byMeal"].keys() == set(p["meals"]) and "dinner" in rating["byMeal"], p["id"]
+            values = list(rating["byMeal"].values())
+        else:
+            values = [] if rating["value"] is None else [rating["value"]]
+        if values:
+            assert all(type(v) in (float, int) and 1 <= v <= 5 for v in values), p["id"]
+            rated += 1
+        if values or "url" in rating or "source" in rating:
+            assert rating["source"].strip() and rating["url"], p["id"]
+            links.append(rating["url"])
         booking = p["booking"]
         assert date.fromisoformat(booking["asOf"]).isoformat() == booking["asOf"], p["id"]
         assert booking["sources"] and set(booking["sources"]) <= p["sources"].keys(), p["id"]
@@ -211,7 +226,7 @@ def check_niseko() -> None:
     lift_names = {name for name, *_ in geometry["lifts"]}
     assert all(p["station"] in lift_names for p in places if p["area"] == "hill")
     assert (directory / "relief.webp").is_file()
-    print(f"OK: Niseko has {len(places)} places, {len(geometry['lifts'])} lifts")
+    print(f"OK: Niseko has {len(places)} places, {rated} rated, {len(geometry['lifts'])} lifts")
 
 
 def check_wren_places() -> None:

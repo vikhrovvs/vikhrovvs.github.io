@@ -33,6 +33,33 @@ const normalize = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').re
 const fields = ['sector','price','time','booking','full','picks'];
 const quick = ['now','ski'];
 const mealNames = {breakfast:'Завтрак', lunch:'Обед', dinner:'Ужин'};
+const ratingNumber = new Intl.NumberFormat('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+function ratingMeal({rating},time=state.get('time')) {
+  if (!rating.byMeal) return null;
+  return Object.hasOwn(rating.byMeal,time)?time:'dinner';
+}
+function score(p,meal=ratingMeal(p)) {
+  return meal?p.rating.byMeal[meal]:p.rating.value;
+}
+function ratingLabel(p,meal=ratingMeal(p)) {
+  const value=score(p,meal);
+  if (value===null) return 'Нет оценки';
+  return ratingNumber.format(value)+(meal?' за '+mealNames[meal].toLowerCase():'');
+}
+function star(p,meal=ratingMeal(p)) {
+  const label=ratingLabel(p,meal);
+  if (score(p,meal)===null) return `<span class="rating empty">${label}</span>`;
+  return `<span class="rating" role="img" aria-label="Оценка ${label} из 5, ${p.rating.source}">★ ${label}</span>`;
+}
+function ratingRow(p) {
+  const r=p.rating;
+  const marks=r.byMeal?Object.keys(r.byMeal).map(meal=>star(p,meal)).join(' '):star(p);
+  return `<div class="rating-row muted">${marks}
+    ${r.url?`<a href="${r.url}" target="_blank" rel="noopener">${r.source} ↗</a>`:''}
+    <time datetime="${r.asOf}">${dateLabel(r)}</time>
+    ${r.note?`<small>${r.note}</small>`:''}</div>`;
+}
 const bookingNames = {
   walk:'Без брони', either:'Бронь или очередь', advised:'Лучше заранее',
   required:'Бронь обязательна', check:'Нужно уточнить'
@@ -131,11 +158,13 @@ function redraw() {
     }).addTo(group);
     const el=marker.getElement();
     el.dataset.place=p.id;
-    el.setAttribute('aria-label',multi?'Выбрать место · '+count(items.length)+' — '+title:p.name+' · '+price(p));
+    const description=multi?title:[p.name,ratingLabel(p),price(p)].join(' · ');
+    el.setAttribute('aria-label',multi?'Выбрать место · '+count(items.length)+' — '+title:description);
     el.addEventListener('keydown',e=>{
       if (e.key===' ') { e.preventDefault(); marker.fire('click'); }
     });
-    if (matchMedia('(hover:hover)').matches) marker.bindTooltip(multi && items.length<=3 ? title : multi?count(items.length):p.name+' · '+price(p),{direction:'top',offset:[0,-16]});
+    if (matchMedia('(hover:hover)').matches) marker.bindTooltip(multi?(items.length<=3?title:count(items.length)):
+      p.name+' · '+star(p)+' · '+price(p),{direction:'top',offset:[0,-16]});
     for (const {place} of items) markerFor.set(place.id,el.firstElementChild);
     marker.on('click',()=>multi?reveal(items):openPlace(p,false));
     if (focused && items.some(i=>i.place.id===focused)) el.focus({preventScroll:true});
@@ -220,7 +249,7 @@ function refreshDetail(p) {
   if (box.dataset.options===key) return;
   box.dataset.options=key;
   box.innerHTML=`<h3>Рядом без брони</h3>`+options.map(({p,metres,meal,end})=>
-    `<button data-id="${p.id}"><span><strong>${p.name}</strong>
+    `<button data-id="${p.id}"><span><strong>${p.name}</strong> ${star(p,ratingMeal(p,meal))}
       <small>${metres<1?'В том же здании':Math.round(metres)+' м по прямой'} · ${mealNames[meal]}${end?' до '+end:''}</small>
       <small>${p.dish} · ${price(p)}</small></span> →</button>`).join('');
   for (const btn of box.querySelectorAll('button')) {
@@ -237,13 +266,13 @@ function openPlace(p,fromList) {
   selected=p;
   state.set('place',p.id);
   updateURL();
-  const url='https://www.google.com/maps/search/?api=1&query='+p.point.join(',');
+  const url=p.rating.source==='Google Maps'?p.rating.url:'https://www.google.com/maps/search/?api=1&query='+p.point.join(',');
   const detail=$('#detail');
   detail.innerHTML=`<div class="detail-tools"><button class="back">${icon('arrow')} К списку</button>
     <button class="share">Скопировать ссылку</button></div>
     <input class="link-field" aria-label="Ссылка на место" readonly hidden>
     <a target="_blank" rel="noopener" href="${p.photo}">${picture(p,true)}</a>
-    <h2>${p.name}</h2><div class="muted">${p.access}</div>
+    <h2>${p.name}</h2>${ratingRow(p)}<div class="muted">${p.access}</div>
     <div class="approach"><strong>${p.ski?'На лыжах':'Пешком'}</strong> · ${p.approach}</div>
     <div id="service"></div>
     <h3>${p.dish}</h3>${stats(p)}
@@ -304,7 +333,7 @@ function venue(p,q='',near=false) {
   const hit=q && !normalize(p.dish).includes(q) && p.menu.items.find(([item])=>normalize(item).includes(q));
   const distance=near ? Math.round(p.distance)+' м · ' : '';
   return `<button class="venue" data-id="${p.id}">${picture(p)}
-    <span class="copy"><b>${p.name}</b><small>${distance}${p.access}</small>
+    <span class="copy"><b>${p.name}</b><small>${star(p)} · ${distance}${p.access}</small>
     <span class="dish">${p.dish}</span>
     ${hit?`<small class="match">В меню · ${hit[0]}${hit[1]?' · '+yen(hit[1]):''}</small>`:''}
     ${stats(p)}${slot?`<small class="until">По расписанию до ${slot.end}</small>`:''}
@@ -335,6 +364,7 @@ function render(fit=false) {
   }
   if (val('sort')==='price') visible.sort((a,b)=>orderPrice(a)-orderPrice(b));
   if (val('sort')==='full') visible.sort((a,b)=>b.full-a.full || orderPrice(a)-orderPrice(b));
+  if (val('sort')==='rating') visible.sort((a,b)=>(score(b)??-1)-(score(a)??-1));
   $('#sort').options[0].textContent=near?'Сначала ближе':now?'Сначала без брони':'По подборке';
   for (const b of $$('#areas button')) b.setAttribute('aria-pressed',String(b.value===area));
   const filtered=fields.some(val);
@@ -472,7 +502,7 @@ async function start() {
     }
   },true);
   const json=async path=>{
-    const r=await fetch('./'+path+'.json?v='+(path==='places'?4:1));
+    const r=await fetch('./'+path+'.json?v='+(path==='places'?5:1));
     if (!r.ok) throw new Error(path+' '+r.status);
     return r.json();
   };

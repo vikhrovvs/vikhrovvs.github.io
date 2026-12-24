@@ -80,7 +80,13 @@
         "until": "2027-04-04"
       }
     ],
-    "station": "King Gondola"
+    "station": "King Gondola",
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.8,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/King+Bell+Hut(next+to+top+of+hirafu+gondola+)/@42.8706221,140.6806833,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abaa4d09f292f:0xa49ea74b1574d5de!8m2!3d42.8706221!4d140.6806833!16s%2Fg%2F11dx94jhzb"
+    }
   },
   {
     "id": "powder",
@@ -198,7 +204,13 @@
         "from": "2026-12-12",
         "until": "2027-03-22"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/POWDERHOOD+RESTAURANT+%26+TAPROOM/data=!4m7!3m6!1s0x5f0ab16b7ac43fc5:0x8342c834c745e491!8m2!3d42.8611641!4d140.6991444!16s%2Fg%2F11ytq1zg6d!19sChIJxT_EemuxCl8RkeRFxzTIQoM"
+    }
   },
   {
     "id": "tozanken",
@@ -275,7 +287,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Tozanken+Ramen/@42.8599397,140.7027646,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab0127ab648a7:0xfca4337d9e7f18d2!8m2!3d42.8599397!4d140.7027646!16s%2Fg%2F1tdy47x5"
+    }
   },
   {
     "id": "yoteizan",
@@ -395,7 +413,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Yakiniku+Genghis+Khan+Yakiniku+Yotei+YOTEIZAN/data=!4m7!3m6!1s0x5f0ab1b6db4ce559:0x5a97451091670bd6!8m2!3d42.8594605!4d140.7029916!16s%2Fg%2F11wmtw6x6j!19sChIJWeVM27axCl8R1gtnkRBFl1o"
+    }
   },
   {
     "id": "raku",
@@ -512,7 +536,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%E5%B1%85%E9%85%92%E5%B1%8B%E6%A5%BD+(Izakaya+Raku)/@42.8602531,140.7031671,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab00dfb29c959:0xd9cef9edddb9d251!8m2!3d42.8602531!4d140.7031671!16s%2Fg%2F1tlw8wbm"
+    }
   },
   {
     "id": "boyoso",
@@ -589,7 +619,13 @@
     "ski": true,
     "approach": "По склону к верхней станции King Holiday. Ищите отдельный домик.",
     "schedule": [],
-    "station": "King Holiday"
+    "station": "King Holiday",
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Bo-yo-so/@42.868029,140.6933733,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abaa0f9f3016b:0xef68d2efc4754f00!8m2!3d42.868029!4d140.6933733!16s%2Fg%2F11cmtb2rkp"
+    }
   },
   {
     "id": "san",
@@ -692,7 +728,13 @@
         "from": "2026-12-12",
         "until": "2027-04-04"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 2.9,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Sanshoku/data=!4m7!3m6!1s0x5f0ab00ea69bbbd9:0xa07a27d7c3c328bd!8m2!3d42.8641025!4d140.7013803!16s%2Fg%2F12qfpxjvr!19sChIJ2bubpg6wCl8RvSjDw9cneqA"
+    }
   },
   {
     "id": "taj",
@@ -800,7 +842,14 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Tripadvisor",
+      "url": "https://www.tripadvisor.com/Restaurant_Review-g1025639-d3800461-Reviews-Taj_Express_Curry_Van_Hirafu-Kutchan_cho_Abuta_gun_Hokkaido.html",
+      "note": "По 47 отзывам о фудтраке напротив Tamashii. Снимок из поисковой выдачи."
+    }
   },
   {
     "id": "seico",
@@ -892,7 +941,13 @@
         "from": "2026-12-12",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Seicomart+Niseko+Hirafu/@42.8590419,140.7048766,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01218280a5d:0x3ed42681dd2343b0!8m2!3d42.8590419!4d140.7048766!16s%2Fg%2F1tfbbywx"
+    }
   },
   {
     "id": "afu",
@@ -989,7 +1044,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Afuri/@42.8611758,140.7070547,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab11a1dcdbf9d:0x52700d355bc404a6!8m2!3d42.8611758!4d140.7070547!16s%2Fg%2F11s54dd62_"
+    }
   },
   {
     "id": "jam",
@@ -1104,7 +1165,13 @@
         "from": "2026-11-12",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%E5%A4%A7%E8%A1%86%E3%83%90%E3%83%AB+JAM/@42.8608018,140.7039798,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab00d93c702b9:0xe49cfc26a7ad9950!8m2!3d42.8608018!4d140.7039798!16s%2Fg%2F11b7hhdcd3"
+    }
   },
   {
     "id": "tamashii",
@@ -1215,7 +1282,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.6,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Steak+%26+Burger+TAMASHII/@42.859207,140.7057958,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab0123e53137b:0xcff77f0b36a38fd5!8m2!3d42.859207!4d140.7057958!16s%2Fg%2F11c6vcx8rb"
+    }
   },
   {
     "id": "an",
@@ -1328,7 +1401,13 @@
         "from": "2026-11-28",
         "until": "2027-04-06"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/An+Dining/data=!4m7!3m6!1s0x5f0ab00c8340c3d7:0x292e28dc40564090!8m2!3d42.8633745!4d140.7013581!16s%2Fg%2F11b7h9gtk1!19sChIJ18NAgwywCl8RkEBWQNwoLik"
+    }
   },
   {
     "id": "bang",
@@ -1418,7 +1497,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Niseko+Bang+Bang/@42.8599051,140.7017392,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab00e0e9138bb:0xe021a76c0c62b79a!8m2!3d42.8599051!4d140.7017392!16s%2Fg%2F1wfvmfn3"
+    }
   },
   {
     "id": "kumo",
@@ -1521,7 +1606,13 @@
         "from": "2026-11-28",
         "until": "2027-04-06"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Kumo+Restaurant/@42.8628455,140.6981765,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1c40c0a2fb9:0xd0f0e02565ce7401!8m2!3d42.8628455!4d140.6981765!16s%2Fg%2F11h2gny8v9"
+    }
   },
   {
     "id": "nest",
@@ -1629,7 +1720,13 @@
         "until": "2027-03-22"
       }
     ],
-    "station": "Ace Gondola"
+    "station": "Ace Gondola",
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/NEST813/data=!4m7!3m6!1s0x5f0abb0074944375:0xce12ece295b7015f!8m2!3d42.8678153!4d140.6800975!16s%2Fg%2F11ypwnqbg8!19sChIJdUOUdAC7Cl8RXwG3leLsEs4"
+    }
   },
   {
     "id": "ace",
@@ -1727,7 +1824,13 @@
         "until": "2027-03-14"
       }
     ],
-    "station": "Ace Gondola"
+    "station": "Ace Gondola",
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.8,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/AceHill+Cafe/@42.8683356,140.6801858,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abaa59d16ca51:0xc6ef529ebdd7fa1c!8m2!3d42.8683356!4d140.6801858!16s%2Fg%2F11bw4k_6k7"
+    }
   },
   {
     "id": "kamado",
@@ -1838,7 +1941,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Kamado+Restaurant+%26+Bar/data=!4m7!3m6!1s0x5f0ab131b4470d9f:0x7e5961dbdf321aad!8m2!3d42.8582933!4d140.7048962!16s%2Fg%2F11ys1mwyzf!19sChIJnw1HtDGxCl8RrRoy39thWX4"
+    }
   },
   {
     "id": "green",
@@ -1934,7 +2043,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Green+Farm+Deli+Cafe/@42.8601253,140.7059693,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01227fda8fb:0x55458713d14aa8df!8m2!3d42.8601253!4d140.7059693!16s%2Fg%2F1tdqh7zw"
+    }
   },
   {
     "id": "lava",
@@ -2022,7 +2137,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.6,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Lava+Lounge+Pizza/@42.8604297,140.7048728,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab00d891553f9:0x3c4fd70581555d82!8m2!3d42.8604297!4d140.7048728!16s%2Fg%2F11bv5s_1b_"
+    }
   },
   {
     "id": "soup",
@@ -2149,7 +2270,13 @@
           "2027-03-24"
         ]
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Tsubara+Tsubara/@42.8641929,140.7128,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab07212482a4d:0x7f35997904265bf7!8m2!3d42.8641929!4d140.7128!16s%2Fg%2F1vljg3b7"
+    }
   },
   {
     "id": "yamato",
@@ -2261,7 +2388,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.9,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Tonkatsu%EF%BC%88Rusutsu+Yotei+Pork%EF%BC%89+Restaurant+Yamato/@42.8456012,140.6835342,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aafbb9e9e7869:0xa646f1459125c1f5!8m2!3d42.8456012!4d140.6835342!16s%2Fg%2F11y986yqrw"
+    }
   },
   {
     "id": "cube",
@@ -2379,7 +2512,13 @@
         "from": "2026-12-10",
         "until": "2027-04-10"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Cafe+Cubanos+Niseko/@42.8594163,140.7058198,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01241cc0b37:0x51229dd2fc0dbedc!8m2!3d42.8594163!4d140.7058198!16s%2Fg%2F11pz0kvrpx"
+    }
   },
   {
     "id": "war",
@@ -2482,7 +2621,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Izakaya+%E5%92%8C-R+2/data=!4m7!3m6!1s0x5f0ab1fb6525045b:0xc1002f8beeaa967c!8m2!3d42.8647246!4d140.7116606!16s%2Fg%2F11p3757fr1!19sChIJWwQlZfuxCl8RfJaq7osvAME"
+    }
   },
   {
     "id": "mmi",
@@ -2587,7 +2732,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.9,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/m%C3%A9li+m%C3%A9lo+-Yuki+No+Koe-/@42.861655,140.7076479,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab115cc836179:0xb19470dde876f06d!8m2!3d42.861655!4d140.7076479!16s%2Fg%2F11s944pkm6"
+    }
   },
   {
     "id": "edge",
@@ -2694,7 +2845,13 @@
         "from": "2026-12-12",
         "until": "2027-03-22"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Hanazono+EDGE/@42.8916931,140.6996612,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abb9faf6d42fb:0x1010cf8dadc49da0!8m2!3d42.8916931!4d140.6996612!16s%2Fg%2F11j3w7cgqh"
+    }
   },
   {
     "id": "look",
@@ -2783,7 +2940,13 @@
         "until": "2027-03-31"
       }
     ],
-    "station": "Country Road Chair"
+    "station": "Country Road Chair",
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.9,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Lookout+cafe/@42.8618173,140.6662617,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aa5530dcc6197:0xce39fac3a6396aef!8m2!3d42.8618173!4d140.6662617!16s%2Fg%2F11b7g3sp63"
+    }
   },
   {
     "id": "rest",
@@ -2876,7 +3039,13 @@
         "from": "2026-12-12",
         "until": "2027-03-22"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.9,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Rest+House+(Free+Rest+Area+%26+Cafeteria)/@42.848524,140.6460579,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aa561bb7225cb:0xa1973d9fe1b03935!8m2!3d42.848524!4d140.6460579!16s%2Fg%2F11c6df89c5"
+    }
   },
   {
     "id": "nook",
@@ -2981,7 +3150,13 @@
         "from": "2026-12-19",
         "until": "2027-02-28"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Nook+Annupuri/@42.8490799,140.6452165,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aa56108546dfd:0x8c428d729c0c0381!8m2!3d42.8490799!4d140.6452165!16s%2Fg%2F11clvs9_r7"
+    }
   },
   {
     "id": "akaru",
@@ -3077,7 +3252,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Akaru+%E6%98%8E%E3%82%8B+Japanese+Restaurant/@42.8609689,140.7033775,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab00d95b38a65:0xf4819bfcdc7028a1!8m2!3d42.8609689!4d140.7033775!16s%2Fg%2F11gg70j47m"
+    }
   },
   {
     "id": "kiosk",
@@ -3146,7 +3327,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "От нижней станции Ace Gondola пешком к Welcome Center.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/The+Day:+Mountain+Kiosk+Coffee+Stand/data=!4m7!3m6!1s0x5f0ab00c03f70681:0x8bf3015e46078f93!8m2!3d42.8624803!4d140.6986243!16s%2Fg%2F11bccm7jjl!19sChIJgQb3AwywCl8Rk48HRl4B84s"
+    }
   },
   {
     "id": "eijin",
@@ -3220,7 +3407,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Genghis+Khan+Eijin+Bettei+Niseko/@42.8618811,140.7019346,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab15ff7bfe59d:0x6afde4249516381a!8m2!3d42.8618811!4d140.7019346!16s%2Fg%2F11sby5mtdp"
+    }
   },
   {
     "id": "grau",
@@ -3357,7 +3550,13 @@
         "from": "2027-01-02",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Graubunden/@42.8642936,140.7133,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab0720e6a1e0b:0xde8fa2896c407b98!8m2!3d42.8642936!4d140.7133!16s%2Fg%2F1tdg7lc1"
+    }
   },
   {
     "id": "pizzeria",
@@ -3444,7 +3643,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Pizzeria+%E2%80%9CR+Niseko%E2%80%9D/@42.8601073,140.700957,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1d42d295133:0x62b8f601271c336a!8m2!3d42.8601073!4d140.700957!16s%2Fg%2F11tjv0k_bc"
+    }
   },
   {
     "id": "kougetsu",
@@ -3540,7 +3745,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Kougetsu+Izakaya/@42.8590285,140.7060291,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01238c621c9:0xaa17de5515be50fb!8m2!3d42.8590285!4d140.7060291!16s%2Fg%2F11dxdjqdlj"
+    }
   },
   {
     "id": "war1",
@@ -3622,7 +3833,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Izakaya+%E5%92%8C-R/data=!4m7!3m6!1s0x5f0ab119c3f8223d:0xda2e402dfa19766b!8m2!3d42.8580937!4d140.7055095!16s%2Fg%2F11vb_9df4h!19sChIJPSL4wxmxCl8Ra3YZ-i1ALto"
+    }
   },
   {
     "id": "temp",
@@ -3714,7 +3931,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.6,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Temporada/@42.8602611,140.7060413,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1e82231b5cf:0x568dd7a7ce594ce2!8m2!3d42.8602611!4d140.7060413!16s%2Fg%2F11gyyk2y67"
+    }
   },
   {
     "id": "yummys",
@@ -3782,7 +4005,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Niseko+Yummy's+Pizza+(%E3%83%8B%E3%82%BB%E3%82%B3%E3%83%A4%E3%83%9F%E3%83%BC%E3%82%BA%E3%83%94%E3%82%B6)/@42.8582402,140.708532,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab013c60d2d43:0xe5e586138f7bae51!8m2!3d42.8582402!4d140.708532!16s%2Fg%2F1tfh4f_r"
+    }
   },
   {
     "id": "grandpapa",
@@ -3853,7 +4082,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%E3%83%81%E3%83%BC%E3%82%BA%E3%83%95%E3%82%A9%E3%83%B3%E3%83%87%E3%83%A5%E3%83%BC%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3+%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%91%E3%83%91/@42.8573825,140.7085226,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab013ec4ac125:0xf32c94fb69ed85bc!8m2!3d42.8573825!4d140.7085226!16s%2Fg%2F11f3x_xttt"
+    }
   },
   {
     "id": "koharuya",
@@ -3941,7 +4176,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Izakaya+Koharuya/@42.8559215,140.7085798,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab013fc0b7b57:0xeb1326618322f505!8m2!3d42.8559215!4d140.7085798!16s%2Fg%2F11c4tfh00t"
+    }
   },
   {
     "id": "fuji",
@@ -4030,7 +4271,13 @@
         "from": "2027-01-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Fuji+Sushi+Niseko+Branch/@42.8587769,140.7053502,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01224629e55:0x3efa185f8a595b7e!8m2!3d42.8587769!4d140.7053502!16s%2Fg%2F1tglmpmt"
+    }
   },
   {
     "id": "tamtam",
@@ -4108,7 +4355,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%EF%BC%B4%EF%BC%A1%EF%BC%AD+%EF%BC%B4%EF%BC%A1%EF%BC%AD%E3%82%89%E3%83%BC%E3%82%81%E3%82%93/@42.8633374,140.7234022,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab16d33c23143:0x36367bb7d3ab9d6a!8m2!3d42.8633374!4d140.7234022!16s%2Fg%2F11sc0_zvlg"
+    }
   },
   {
     "id": "seven",
@@ -4127,7 +4380,7 @@
     "price": null,
     "full": 3,
     "why": "В говяжий бургер добавляют хрустящий бекон и капустный салат. Сюда же можно заехать за молочным коктейлем.",
-    "hours": "Niseko Tourism указывает 11:00–16:00, заказы до 15:30. В EATS упомянут ужин, на него лучше не рассчитывать без звонка.",
+    "hours": "На 25 декабря в Google Maps стоит отметка «Временно закрыто». Ранее Niseko Tourism указывал 11:00–16:00, заказы до 15:30. Уточните открытие по телефону.",
     "tip": "В стороне от центрального перекрёстка, на пути к My Eco Lodge. Телефон +81 136-23-3334.",
     "photo": "https://www.powderlife.com/wp-content/uploads/2019/12/niseko-restaurants-seven-stars-01.jpg",
     "alt": "Фото · Seven Star’s Café",
@@ -4180,15 +4433,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": [
-      {
-        "meal": "lunch",
-        "start": "11:00",
-        "end": "15:30",
-        "from": "2026-12-01",
-        "until": "2027-03-31"
-      }
-    ]
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Seven+Stars+Cafe/@42.863991,140.7236312,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab06f5c8df9c9:0xb462adddf12d3adb!8m2!3d42.863991!4d140.7236312!16s%2Fg%2F12qfmn614"
+    }
   },
   {
     "id": "ebisutei",
@@ -4265,7 +4516,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Ebisutei/@42.8556002,140.7086758,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab016a4906b2d:0x32b98a30b369f021!8m2!3d42.8556002!4d140.7086758!16s%2Fg%2F1td9q9ph"
+    }
   },
   {
     "id": "aya",
@@ -4368,7 +4625,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/AYA+Kitchen/@42.8578239,140.7028737,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1e41f81dceb:0x30c430d7512f0fb!8m2!3d42.8578239!4d140.7028737!16s%2Fg%2F11lcb_r_h6"
+    }
   },
   {
     "id": "musu",
@@ -4454,7 +4717,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Musu+Bar+%2B+Bistro/@42.8589762,140.7047952,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01222038f0b:0x6cb6e99016f51629!8m2!3d42.8589762!4d140.7047952!16s%2Fg%2F11f38tst6d"
+    }
   },
   {
     "id": "alpinist",
@@ -4544,7 +4813,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/The+Alpinist/@42.8589762,140.7047952,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab0122226378b:0xb0520eef7f593d2e!8m2!3d42.8589762!4d140.7047952!16s%2Fg%2F11f3jw7kkf"
+    }
   },
   {
     "id": "kobe",
@@ -4624,7 +4899,13 @@
         "from": "2026-12-10",
         "until": "2027-04-11"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/KOBE+BEEF+YAKINIKU+KOBETEI/@42.859207,140.7057958,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab17b9c20131b:0x786b6d02be71057f!8m2!3d42.859207!4d140.7057958!16s%2Fg%2F11rf84n61d"
+    }
   },
   {
     "id": "sakura",
@@ -4700,7 +4981,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/NISEKO+SAKURA/@42.859119,140.705898,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab013b6a79a9f:0xdac9855421e3ff32!8m2!3d42.859119!4d140.705898!16s%2Fg%2F11c6ygvnpx"
+    }
   },
   {
     "id": "barn",
@@ -4777,7 +5064,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/The+BARN+BY+ODIN/@42.8583519,140.7070378,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab013c60d2d43:0xd57bb54c46116dc6!8m2!3d42.8583519!4d140.7070378!16s%2Fg%2F1td58djv"
+    }
   },
   {
     "id": "kitchen",
@@ -4852,7 +5145,13 @@
           0
         ]
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Kitchen/@42.8602981,140.7057392,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab18f4deb8b39:0x3a5aa6bbcbfd0718!8m2!3d42.8602981!4d140.7057392!16s%2Fg%2F11h3cpf8yy"
+    }
   },
   {
     "id": "shin",
@@ -4925,7 +5224,13 @@
     "sector": "hirafu",
     "ski": true,
     "approach": "Со стороны Ace к Sansui Niseko. Лыжный вход отеля может быть доступен только постояльцам.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%E9%AE%A8+%E5%BF%83+by+%E5%AE%AE%E5%B7%9D+%E3%83%8B%E3%82%BB%E3%82%B3+%2F+Sushi+Shin+by+Miyakawa+Niseko/@42.8608151,140.7001421,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aaf87e7254911:0xeb672b33c15e1731!8m2!3d42.8608151!4d140.7001421!16s%2Fg%2F11f4qkl00h"
+    }
   },
   {
     "id": "hashimoto",
@@ -5016,7 +5321,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%E9%AE%A8+%E3%81%AF%E3%81%97%E3%82%82%E3%81%A8/@42.8619842,140.7083012,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab12c2020e225:0x1c9cc3dc5d037648!8m2!3d42.8619842!4d140.7083012!16s%2Fg%2F11p36474_m"
+    }
   },
   {
     "id": "sushir",
@@ -5088,7 +5399,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Hokkaido+Sushi+Niseko+R/@42.8578222,140.7063359,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab11cba2284bd:0x1a38b772ffce46c0!8m2!3d42.8578222!4d140.7063359!16s%2Fg%2F11zzclljqc"
+    }
   },
   {
     "id": "kaigetsu",
@@ -5166,7 +5483,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Japanese+cuisine+and+Crab+restaurant+Kaigetsu+%E6%97%A5%E6%9C%AC%E6%96%99%E7%90%86%E3%81%A8%E8%9F%B9+%E6%B5%B7%E6%9C%88+%E3%83%8B%E3%82%BB%E3%82%B3%E5%BA%97/data=!4m7!3m6!1s0x5f0ab1d9f18da04b:0xc9276f7c9a39eb6c!8m2!3d42.8619842!4d140.7083012!16s%2Fg%2F11y9pq__lh!19sChIJS6CN8dmxCl8RbOs5mnxvJ8k"
+    }
   },
   {
     "id": "kuroushiya",
@@ -5232,7 +5555,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.8,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Yakiniku+Kuroushiya/@42.8619842,140.7083012,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab183b71ad88d:0xeb90c0e6166bea9b!8m2!3d42.8619842!4d140.7083012!16s%2Fg%2F11y1_2p6kb"
+    }
   },
   {
     "id": "gogyo",
@@ -5337,7 +5666,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Gogyo+Ramen+Dining+Powered+by+IPPUDO/@42.845685,140.6829511,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aaf5dc72e5a53:0x20e7ac70c097d7b6!8m2!3d42.845685!4d140.6829511!16s%2Fg%2F11vm6fmgm6"
+    }
   },
   {
     "id": "ezo",
@@ -5426,7 +5761,13 @@
         "from": "2026-12-12",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 2.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/EZO+PUB/@42.8466317,140.684785,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aafef1eeec3cb:0x5a5fb18944ab36f6!8m2!3d42.8466317!4d140.684785!16s%2Fg%2F12qgvhzhp"
+    }
   },
   {
     "id": "baby",
@@ -5509,7 +5850,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.8,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Baby+Crosta/@42.8459253,140.6832778,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aaf0042150053:0x3426d5944296fa8e!8m2!3d42.8459253!4d140.6832778!16s%2Fg%2F11lcgv9095"
+    }
   },
   {
     "id": "hana1",
@@ -5593,7 +5940,13 @@
         "from": "2026-11-28",
         "until": "2027-04-11"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Hana1+Caf%C3%A9/@42.8915255,140.6997086,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abb2a17b72f13:0xad45501cf91c867!8m2!3d42.8915255!4d140.6997086!16s%2Fg%2F11j3w753l3"
+    }
   },
   {
     "id": "sprout",
@@ -5675,7 +6028,13 @@
         "from": "2026-12-12",
         "until": "2027-03-22"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Caf%C3%A9+Hanazono+308+by+SPROUT/@42.8932127,140.699856,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abbacc7bf4147:0x56df4ed14fdc1763!8m2!3d42.8932127!4d140.699856!16s%2Fg%2F11v5bxtqby"
+    }
   },
   {
     "id": "china",
@@ -5762,7 +6121,13 @@
           5
         ]
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/China+Kitchen+(%E3%83%81%E3%83%A3%E3%82%A4%E3%83%8A%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3+%E6%82%85%E8%BB%92)/@42.8932027,140.6975686,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abbf60a8b988b:0x691f12e5f30d0bb4!8m2!3d42.8932027!4d140.6975686!16s%2Fg%2F11j2f_q6bm"
+    }
   },
   {
     "id": "skye",
@@ -5883,7 +6248,13 @@
         "from": "2026-11-28",
         "until": "2027-04-06"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Skye+Niseko+Caf%C3%A9+Deli/@42.8628678,140.6981071,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab154052ddce5:0x99b8c0da9a7af62e!8m2!3d42.8628678!4d140.6981071!16s%2Fg%2F11wqm95mwb"
+    }
   },
   {
     "id": "koko",
@@ -5961,7 +6332,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/KOKO+Bakery+%26+Coffee/@42.858904,140.704747,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01218e9eea1:0xbe5375352ff04897!8m2!3d42.858904!4d140.704747!16s%2Fg%2F11f3mblkg9"
+    }
   },
   {
     "id": "koya",
@@ -6036,7 +6413,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Koya+Izakaya+And+Chalet/@42.8589762,140.7047952,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1c3a96814e1:0x81b21d5c08cfc2bd!8m2!3d42.8589762!4d140.7047952!16s%2Fg%2F11p7slqp74"
+    }
   },
   {
     "id": "mori",
@@ -6115,7 +6498,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.6,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Shabu+Shabu+MORI+NISEKO+%E3%81%97%E3%82%83%E3%81%B6%E3%81%97%E3%82%83%E3%81%B6%E6%A3%AE/@42.8595368,140.7071581,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab108ed3f32ad:0xb0b1ab0d58f4bb10!8m2!3d42.8595368!4d140.7071581!16s%2Fg%2F11l2wfmw3s"
+    }
   },
   {
     "id": "naniwatei",
@@ -6214,7 +6603,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Wagyu%26Seafood+Niseko+Naniwatei+%E3%83%8B%E3%82%BB%E3%82%B3%E6%B5%AA%E8%8A%B1%E4%BA%AD/@42.8607377,140.7017771,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aafd15b58ea7b:0xb92804fc60b59339!8m2!3d42.8607377!4d140.7017771!16s%2Fg%2F11c1xd93r3"
+    }
   },
   {
     "id": "roketto",
@@ -6299,7 +6694,13 @@
           0
         ]
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Roketto/@42.8596662,140.7004475,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab14b25370b3d:0x5576f4685e4e8fbc!8m2!3d42.8596662!4d140.7004475!16s%2Fg%2F11g_qtcz86"
+    }
   },
   {
     "id": "carrotsticks",
@@ -6390,7 +6791,13 @@
         "from": "2026-12-07",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Carrotsticks+%26+Cravings/@42.8580469,140.7037388,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1a5512a26a9:0x5887af4945faf316!8m2!3d42.8580469!4d140.7037388!16s%2Fg%2F11zxdvzqwr"
+    }
   },
   {
     "id": "north-miznon",
@@ -6472,7 +6879,13 @@
         "from": "2026-12-07",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/North+Miznon/@42.8578539,140.7035723,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab193c225e691:0xfdd93ac72acaaf1a!8m2!3d42.8578539!4d140.7035723!16s%2Fg%2F11nvv0t02y"
+    }
   },
   {
     "id": "taj-hirafu",
@@ -6564,7 +6977,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Taj+Mahal+Niseko+Hirafu/data=!4m7!3m6!1s0x5f0ab19b856d3361:0x1ac0427463e232e6!8m2!3d42.8592171!4d140.7050462!16s%2Fg%2F11sdpw_lrx!19sChIJYTNthZuxCl8R5jLiY3RCwBo"
+    }
   },
   {
     "id": "flats",
@@ -6639,7 +7058,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/The+Flats.+Restaurant%2FBar/@42.8602332,140.7058478,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab17f23e33577:0x7bf64778b7a79a5c!8m2!3d42.8602332!4d140.7058478!16s%2Fg%2F11ks23k8kj"
+    }
   },
   {
     "id": "sansui",
@@ -6732,7 +7157,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": null,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/SANSUI+DINING/@42.8608151,140.7001421,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab19d27ab7ded:0x1a855e2a32633d3d!8m2!3d42.8608151!4d140.7001421!16s%2Fg%2F11p36drq14"
+    }
   },
   {
     "id": "rhythm",
@@ -6800,7 +7231,13 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.9,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Rhythm+%26+Beans:+Cafe+%26+Bar/@42.8620879,140.7022824,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab01218e01063:0x3422e3a9b8e4544a!8m2!3d42.8620879!4d140.7022824!16s%2Fg%2F11hbfllh3x"
+    }
   },
   {
     "id": "kanon",
@@ -6877,7 +7314,13 @@
         "from": "2026-12-01",
         "until": "2027-04-11"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Crab+Dining+Kanon/@42.859927,140.7069312,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab0126184d69d:0xd248aac2d780636c!8m2!3d42.859927!4d140.7069312!16s%2Fg%2F11bwywj5_j"
+    }
   },
   {
     "id": "ryuno",
@@ -6975,7 +7418,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Yakiniku+RyuMai+%E3%83%BB%E7%84%BC%E8%82%89%E9%BE%8D%E3%81%AE%E8%88%9E/@42.8603281,140.7051745,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab1f8df30d9dd:0xee7a3e7f82661795!8m2!3d42.8603281!4d140.7051745!16s%2Fg%2F11tjj7z_88"
+    }
   },
   {
     "id": "ryunabe",
@@ -7058,7 +7507,13 @@
         "from": "2026-12-01",
         "until": "2027-02-28"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Ryunabe(%E9%BE%8D%E4%B9%8B%E9%8D%8B)/@42.860336,140.7050552,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab00d8813d60b:0x901a5ca67d63c9b6!8m2!3d42.860336!4d140.7050552!16s%2Fg%2F11b6v192dt"
+    }
   },
   {
     "id": "hirafutei",
@@ -7125,7 +7580,17 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "От Ace Family Quad пешком по улицам Хирафу. Закладывайте время на подъём по улице.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "byMeal": {
+        "breakfast": 4,
+        "dinner": 4.1
+      },
+      "source": "Jalan",
+      "url": "https://www.jalan.net/yad326792/kuchikomi/",
+      "note": "Гости отеля отдельно оценивают завтрак и ужин."
+    }
   },
   {
     "id": "hito",
@@ -7222,7 +7687,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/HITO+by+TACUBO/@42.8634019,140.6996479,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0ab155de07ca15:0x3651ea71ebd1b1b7!8m2!3d42.8634019!4d140.6996479!16s%2Fg%2F11vf99hxzs"
+    }
   },
   {
     "id": "godiva",
@@ -7304,7 +7775,11 @@
         "from": "2026-11-28",
         "until": "2027-04-04"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": null
+    }
   },
   {
     "id": "bears",
@@ -7370,7 +7845,13 @@
         "until": "2027-03-31"
       }
     ],
-    "station": "Jumbo Quad Lift #1"
+    "station": "Jumbo Quad Lift #1",
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Bears+Cafe/@42.8562782,140.6524316,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aa585f428802f:0x8f0351b49d53f8b5!8m2!3d42.8562782!4d140.6524316!16s%2Fg%2F11hdp1k8fd"
+    }
   },
   {
     "id": "eff",
@@ -7459,7 +7940,14 @@
           3
         ]
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Eff+Eff/data=!4m7!3m6!1s0x5f0aa561f95a86d3:0xd54697de41202234!8m2!3d42.8468003!4d140.6459668!16s%2Fg%2F1tm8kcmc!19sChIJ04Za-WGlCl8RNCIgQd6XRtU",
+      "note": "Общая оценка магазина колбас и ресторана eff eff."
+    }
   },
   {
     "id": "eclat",
@@ -7555,7 +8043,13 @@
         "from": "2026-12-16",
         "until": "2027-03-22"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.2,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Fusion+Restaurant+ECLAT/@42.8500068,140.644851,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aa5612f798be7:0xd01326c6f1db0141!8m2!3d42.8500068!4d140.644851!16s%2Fg%2F1v9gv7th"
+    }
   },
   {
     "id": "annon",
@@ -7629,7 +8123,13 @@
         "from": "2026-12-10",
         "until": "2027-03-22"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/an-non/data=!4m7!3m6!1s0x5f0aa5612f798be7:0x96f90d6a1a6f12c3!8m2!3d42.8503342!4d140.6445936!16s%2Fg%2F1tgn9dnq!19sChIJ54t5L2GlCl8RwxJvGmoN-ZY"
+    }
   },
   {
     "id": "deli",
@@ -7721,7 +8221,14 @@
         "from": "2026-12-07",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.7,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/PIERRE+HERM%C3%89+Park+Hyatt+Niseko+Hanazono+Shop/@42.8932779,140.6974458,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0abb1300e08357:0xaaa551d5c976788b!8m2!3d42.8932779!4d140.6974458!16s%2Fg%2F11m_g7742t",
+      "note": "Оценка кондитерской Pierre Hermé в Deli."
+    }
   },
   {
     "id": "lounge",
@@ -7816,7 +8323,13 @@
           "2027-02-06"
         ]
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/The+Lounge+%28%E3%82%B6%E3%83%BB%E3%83%A9%E3%82%A6%E3%83%B3%E3%82%B8%29/data=!4m7!3m6!1s0x5f0abbd4fd615673:0x639956b23bb7463f!8m2!3d42.8937977!4d140.6982633!16s%2Fg%2F11fs30w2yx!19sChIJc1Zh_dS7Cl8RP0a3O7JWmWM"
+    }
   },
   {
     "id": "gosh",
@@ -7916,7 +8429,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.3,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/%E3%82%B7%E3%82%B0%E3%83%8D%E3%83%81%E3%83%A3%E3%83%BC%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%E3%80%8C%E4%BA%94%E8%89%B2%E3%80%8D/data=!4m7!3m6!1s0x5f0aafe57d58d4cb:0xb2a9144903c6ec9f!8m2!3d42.846376!4d140.675809!16s%2Fg%2F11g8kr5sp5!19sChIJy9RYfeWvCl8Rn-zGA0kUqbI"
+    }
   },
   {
     "id": "tom",
@@ -8020,7 +8539,11 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": null
+    }
   },
   {
     "id": "chuya",
@@ -8111,7 +8634,13 @@
         "from": "2026-12-19",
         "until": "2027-04-04"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.1,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Chuya/data=!4m7!3m6!1s0x5f0aaf8b6e834a1b:0x2b698268cf9c0684!8m2!3d42.8456341!4d140.6835705!16s%2Fg%2F11vjw7nbvd!19sChIJG0qDbouvCl8RhAacz2iCaSs"
+    }
   },
   {
     "id": "chuan",
@@ -8184,7 +8713,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 3.8,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Chuan+Niseko+Village+%E5%B7%9D%E5%91%B3%E3%83%8B%E3%82%BB%E3%82%B3/data=!4m7!3m6!1s0x5f0aaf00107ccb7f:0x22f9bf7fdcfa4262!8m2!3d42.8453474!4d140.6829739!16s%2Fg%2F11vm4ypfh7!19sChIJf8t8EACvCl8RYkL63H-_-SI"
+    }
   },
   {
     "id": "fire",
@@ -8271,7 +8806,11 @@
         "from": "2026-12-19",
         "until": "2027-02-28"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": null
+    }
   },
   {
     "id": "melt",
@@ -8362,7 +8901,13 @@
         "from": "2026-12-01",
         "until": "2027-03-31"
       }
-    ]
+    ],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 4,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/MELT+BAR+AND+GRILL/@42.8466235,140.6847425,17z/data=!3m1!4b1!4m6!3m5!1s0x5f0aafe6ab71128f:0x8a2501be1ce3703b!8m2!3d42.8466235!4d140.6847425!16s%2Fg%2F12qg8t30k"
+    }
   },
   {
     "id": "rhythm-summit",
@@ -8432,6 +8977,12 @@
     "sector": "hirafu",
     "ski": false,
     "approach": "Пешком по посёлку. Прямой подъезд с трассы не подтверждён.",
-    "schedule": []
+    "schedule": [],
+    "rating": {
+      "asOf": "2026-12-25",
+      "value": 5,
+      "source": "Google Maps",
+      "url": "https://www.google.com/maps/place/Rhythm+%26+Beans+Cafe+%26+Bar/data=!4m7!3m6!1s0x5f0ab14372b39e6b:0xb4e123a6cba00de1!8m2!3d42.8590964!4d140.7045337!16s%2Fg%2F11zwnqy4mb!19sChIJa56zckOxCl8R4Q2gy6Yj4bQ"
+    }
   }
 ]
